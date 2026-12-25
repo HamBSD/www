@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+  </style>
+  <title>APRSD.CONF(5)</title>
+</head>
+<!-- This is an automatically generated file.  Do not edit.
+   Copyright (c) 2026 Iain R. Learmonth <irl@hambsd.org>
+  
+   Permission to use, copy, modify, and distribute this software for any
+   purpose with or without fee is hereby granted, provided that the above
+   copyright notice and this permission notice appear in all copies.
+  
+   THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+   WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+   MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+   ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+   WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+   ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+   OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+   -->
+<body>
+<div class="head" role="doc-pageheader" aria-label="Manual header
+  line"><span class="head-ltitle">APRSD.CONF(5)</span>
+  <span class="head-vol">File Formats Manual</span>
+  <span class="head-rtitle">APRSD.CONF(5)</span></div>
+<main class="manual-text">
+<section class="Sh">
+<h2 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h2>
+<p class="Pp"><code class="Nm">aprsd.conf</code> &#x2014;
+    <span class="Nd" role="doc-subtitle">APRS daemon configuration
+  file</span></p>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="DESCRIPTION"><a class="permalink" href="#DESCRIPTION">DESCRIPTION</a></h2>
+<p class="Pp"><a class="Xr" aria-label="aprsd, section 8">aprsd(8)</a> reads its
+    configuration from <code class="Nm">aprsd.conf</code>. The file sets the
+    station's callsign and has a block for each port, and optional blocks for
+    the connection to APRS-IS, for filters, and for what the station sends about
+    itself. The order of these does not matter, except that a macro must be
+    defined before it is used.</p>
+<p class="Pp">Blank lines and text from a &#x2018;#&#x2019; to the end of a line
+    are ignored. A line ending in a backslash continues on the next line. Text
+    must be quoted if it is a number or a keyword, or contains anything other
+    than letters, digits and the characters &#x2018;-&#x2019;,
+    &#x2018;.&#x2019;, &#x2018;:&#x2019;, &#x2018;/&#x2019; and
+    &#x2018;_&#x2019;.</p>
+<p class="Pp">A <var class="Ar">time</var> is a number of seconds, or a number
+    followed by &#x2018;s&#x2019;, &#x2018;m&#x2019; or &#x2018;h&#x2019; for
+    seconds, minutes or hours. The names in a list of ports in braces may be
+    separated by commas.</p>
+<p class="Pp">An option may be given once in a block, except for
+    <code class="Ic">digipeat</code>, and <code class="Ic">gate from</code> in
+    the <code class="Ic">aprsis</code> block, which may have several lines.</p>
+<section class="Ss">
+<h3 class="Ss" id="Macros"><a class="permalink" href="#Macros">Macros</a></h3>
+<p class="Pp">A macro is defined as <var class="Ar">name</var>
+    <span class="No">=</span> <var class="Ar">value</var> and is expanded where
+    <span class="No">$</span><var class="Ar">name</var> appears outside quotes.
+    Macro names may contain only letters, digits and underscores.</p>
+<div class="Bd Pp Bd-indent Li">
+<pre>call = &quot;N0CALL-10&quot;
+mycall $call</pre>
+</div>
+</section>
+<section class="Ss">
+<h3 class="Ss" id="Station"><a class="permalink" href="#Station">Station</a></h3>
+<dl class="Bl-tag">
+  <dt id="mycall"><a class="permalink" href="#mycall"><code class="Ic">mycall</code></a>
+    <var class="Ar">callsign</var></dt>
+  <dd>The station's callsign, with an optional SSID from 0 to 15. It is
+      required.</dd>
+</dl>
+</section>
+<section class="Ss">
+<h3 class="Ss" id="Ports"><a class="permalink" href="#Ports">Ports</a></h3>
+<p class="Pp">At least one port or an <code class="Ic">aprsis</code> block is
+    required, and at most 16 ports may be defined.</p>
+<dl class="Bl-tag">
+  <dt id="port"><a class="permalink" href="#port"><code class="Ic">port</code></a>
+    <var class="Ar">name</var> {...}</dt>
+  <dd>A port, with a unique <var class="Ar">name</var> shorter than 16
+      characters, other than &#x201C;self&#x201D;, &#x201C;engine&#x201D; or
+      &#x201C;aprsis&#x201D;. It needs a <code class="Ic">protocol</code> and
+      either <code class="Ic">connect</code> or
+    <code class="Ic">listen</code>.</dd>
+</dl>
+<div class="Bd Pp Bd-indent Li">
+<pre>port vhf0 {
+	protocol kiss-tcp
+	connect 127.0.0.1 8001
+	transmit via &quot;WIDE1-1&quot;
+}</pre>
+</div>
+<p class="Pp">The options are:</p>
+<dl class="Bl-tag">
+  <dt id="protocol"><a class="permalink" href="#protocol"><code class="Ic">protocol
+    kiss-tcp</code></a></dt>
+  <dd>KISS over TCP.</dd>
+  <dt id="connect"><a class="permalink" href="#connect"><code class="Ic">connect</code></a>
+    [<var class="Ar">address</var>] <var class="Ar">port</var></dt>
+  <dd>Connect to a TNC, or to a software modem such as Dire Wolf, that serves
+      KISS over TCP on <var class="Ar">address</var> and TCP
+      <var class="Ar">port</var>. The <var class="Ar">address</var> is a numeric
+      IPv4 or IPv6 address, not a host name, and defaults to 127.0.0.1.
+    <p class="Pp">If the connection cannot be made or is lost, the port is down
+        and <a class="Xr" aria-label="aprsd, section 8">aprsd(8)</a> tries again
+        after 5 seconds, waiting longer after each failed attempt, up to a
+        minute. Beacons, objects and items wait until the port is up, but
+        anything else that would have been sent on it is dropped.</p>
+    <p class="Pp">Settings such as TXDELAY must be made in the TNC or modem.
+        KISS has no authentication or encryption, so the connection should not
+        cross an untrusted network.</p>
+  </dd>
+  <dt id="listen"><a class="permalink" href="#listen"><code class="Ic">listen</code></a>
+    [<var class="Ar">address</var>] <var class="Ar">port</var></dt>
+  <dd>Simulate a radio channel for programs such as Xastir, which connect to
+      <var class="Ar">address</var>, as above, and TCP
+      <var class="Ar">port</var> as they would to a TNC. A frame sent by a
+      client is heard on the port, and by the other clients connected to
+    it.</dd>
+  <dt id="kiss-port"><a class="permalink" href="#kiss-port"><code class="Ic">kiss-port</code></a>
+    <var class="Ar">number</var></dt>
+  <dd>With <code class="Ic">connect</code>, the channel to use of a TNC with
+      several, each of which has its own KISS port number from 0 to 15. Frames
+      from the others are ignored. The default is 0.</dd>
+  <dt id="callsign"><a class="permalink" href="#callsign"><code class="Ic">callsign</code></a>
+    <var class="Ar">callsign</var></dt>
+  <dd>The callsign of this port, by default <code class="Ic">mycall</code>. The
+      station's position and status are sent from it, and it is the callsign
+      that a digipeated packet carries. Everything else, including objects,
+      items, messages and the APRS-IS login, uses
+      <code class="Ic">mycall</code>.</dd>
+  <dt id="receive-only"><a class="permalink" href="#receive-only"><code class="Ic">receive-only</code></a></dt>
+  <dd>Never transmit on this port. It may not have a
+      <code class="Ic">callsign</code>, <code class="Ic">batch</code>,
+      <code class="Ic">gap</code>, <code class="Ic">queue</code>,
+      <code class="Ic">net-time</code>, <code class="Ic">transmit via</code>,
+      <code class="Ic">digipeat</code> or <code class="Ic">gate from
+      aprsis</code>.</dd>
+  <dt id="batch"><a class="permalink" href="#batch"><code class="Ic">batch</code></a>
+    <var class="Ar">number</var></dt>
+  <dd>Send at most this many packets in each <code class="Ic">gap</code>, from 1
+      to 16. A TNC sends packets queued together in one transmission. This saves
+      time at 1200 baud, but use 1 on a channel where a digipeater must repeat
+      each packet before it can hear another, such as LoRa. The default is
+    4.</dd>
+  <dt id="gap"><a class="permalink" href="#gap"><code class="Ic">gap</code></a>
+    <var class="Ar">time</var></dt>
+  <dd>The shortest time from the start of one batch to the start of the next, up
+      to 10 minutes. With 0, packets are sent at once and
+      <code class="Ic">batch</code> has no effect. The default is 15
+    seconds.</dd>
+  <dt id="queue"><a class="permalink" href="#queue"><code class="Ic">queue</code></a>
+    <var class="Ar">number</var></dt>
+  <dd>How many packets may wait to be sent, from 0 to 64. When the queue is
+      full, new packets are dropped and that is logged. The station's own
+      beacons, objects and items do not use the queue. The default is 8.</dd>
+  <dt id="net-time"><a class="permalink" href="#net-time"><code class="Ic">net-time</code></a>
+    <var class="Ar">time</var></dt>
+  <dd>How often to send each beacon, object and item on this port, from 5
+      minutes to 24 hours. This is also the longest that a station that has just
+      started to listen should wait to hear them all. They are spread evenly
+      over this time, in as few groups as <code class="Ic">batch</code> allows.
+      It is an error if there are more than <code class="Ic">batch</code> and
+      <code class="Ic">gap</code> leave time for.
+    <p class="Pp">The default depends on the <code class="Ic">transmit
+        via</code> path: 10 minutes for one hop or none, 20 minutes for two and
+        30 minutes for more.</p>
+  </dd>
+  <dt id="transmit"><a class="permalink" href="#transmit"><code class="Ic">transmit
+    via</code></a> <var class="Ar">path</var> |
+    <a class="permalink" href="#none"><code class="Ic" id="none">none</code></a></dt>
+  <dd>The digipeater path of the beacons, objects, items and replies to queries
+      sent on this port, such as &quot;WIDE2-1&quot; or
+      &quot;WIDE1-1,WIDE2-1&quot;. The default is
+    <code class="Ic">none</code>.</dd>
+  <dt id="gate"><a class="permalink" href="#gate"><code class="Ic">gate from
+    aprsis</code></a> [<code class="Ic">via</code> <var class="Ar">path</var> |
+    <code class="Ic">via none</code>]</dt>
+  <dd>Send messages from APRS-IS on this port, for stations that are local to
+      it. They are sent through <var class="Ar">path</var>, which by default is
+      the <code class="Ic">transmit via</code> path of the port. An
+      <code class="Ic">aprsis</code> block with a passcode is required. See
+      <a class="Sx" href="#Gating_messages">Gating messages</a>.</dd>
+  <dt id="digipeat"><a class="permalink" href="#digipeat"><code class="Ic">digipeat</code></a>
+    [<code class="Ic">from</code> <var class="Ar">port</var> |
+    {<var class="Ar">port ...</var>}]</dt>
+  <dd>Digipeat packets that have the port's own <code class="Ic">callsign</code>
+      in their path. This and the other forms of
+      <code class="Ic">digipeat</code> are described in
+      <a class="Sx" href="#Digipeating">Digipeating</a>.</dd>
+  <dt><code class="Ic">digipeat alias</code> <var class="Ar">name</var>
+    [<code class="Ic">from</code> <var class="Ar">port</var> |
+    {<var class="Ar">port ...</var>}] [<code class="Ic">preempt</code>]</dt>
+  <dd>Digipeat packets with the alias <var class="Ar">name</var>, such as
+      &#x201C;LORA&#x201D;, in their path.</dd>
+  <dt><code class="Ic">digipeat wide</code> [<code class="Ic">max-hops</code>
+    <var class="Ar">number</var>] [<code class="Ic">from</code>
+    <var class="Ar">port</var> | {<var class="Ar">port ...</var>}]</dt>
+  <dd>Digipeat packets with WIDEn-N or TRACEn-N in their path, where n is no
+      more than <var class="Ar">number</var>, from 1 to 7. The default is 1,
+      which answers only WIDE1-1 and TRACE1-1, as a fill-in digipeater does.
+      RELAY is also answered, and WIDE and TRACE if <var class="Ar">number</var>
+      is more than 1.</dd>
+</dl>
+</section>
+<section class="Ss">
+<h3 class="Ss" id="Digipeating"><a class="permalink" href="#Digipeating">Digipeating</a></h3>
+<p class="Pp">A packet carries the path that its sender asks for, and each
+    <code class="Ic">digipeat</code> line names a kind of hop that a port
+    answers. A port with no such line does not digipeat.</p>
+<p class="Pp">The line goes in the port that sends the packet, and
+    <code class="Ic">from</code> lists the ports that the packet may be heard
+    on. There, <code class="Ic">self</code> is the port that the line is in, and
+    it is the default.</p>
+<div class="Bd Pp Bd-indent Li">
+<pre>mycall N0CALL-10
+
+port vhf0 {
+	protocol kiss-tcp
+	connect 8001
+	digipeat from { self, lora0 }
+	digipeat wide max-hops 2
+	digipeat wide from lora0
+}
+
+port lora0 {
+	callsign N0CALL-11
+	protocol kiss-tcp
+	connect 8002
+	digipeat from { self, vhf0 }
+	digipeat alias LORA from vhf0 preempt
+}</pre>
+</div>
+<p class="Pp">A port may have more than one <code class="Ic">digipeat
+    wide</code> line, but not for the same port in <code class="Ic">from</code>.
+    A port that digipeats from another needs a different callsign from it,
+    unless the other is <code class="Ic">receive-only</code>.</p>
+<p class="Pp">A port answers the next hop in the path that has not been used. It
+    answers a later one only if that is its own callsign, or an alias with
+    <code class="Ic">preempt</code>; the unused hops before it are then removed
+    from the path. Above, a packet heard on vhf0 with the path WIDE1-1,LORA goes
+    out on vhf0 as N0CALL-10*,LORA and on lora0 as N0CALL-11*.</p>
+<p class="Pp">The hop is replaced by the <code class="Ic">callsign</code> of the
+    port that sends the packet, marked as used. A WIDEn-N or TRACEn-N with hops
+    left stays after it, one lower. If that would make the path longer than
+    eight hops, the packet is not digipeated.</p>
+<p class="Pp">A packet is sent on each port at most once in 30 seconds, however
+    many copies of it are heard. Packets from <code class="Ic">mycall</code> and
+    from the callsign of any port are not digipeated.</p>
+</section>
+<section class="Ss">
+<h3 class="Ss" id="Gating_messages"><a class="permalink" href="#Gating_messages">Gating
+  messages</a></h3>
+<p class="Pp">A port with <code class="Ic">gate from aprsis</code> sends a
+    message from APRS-IS when:</p>
+<p class="Pp"></p>
+<ul class="Bl-bullet Bl-compact">
+  <li>its addressee is local to the port;</li>
+  <li>its sender has not been heard on RF within three times the port's
+      <code class="Ic">net-time</code>;</li>
+  <li>its path has no NOGATE, RFONLY or TCPXX; and</li>
+  <li>it is not to or from <code class="Ic">mycall</code> or the callsign of a
+      port.</li>
+</ul>
+<p class="Pp">A station is local to a port if, within three times the port's
+    <code class="Ic">net-time</code>, it was heard there through no more
+    digipeaters than there are hops in the path for messages, and was not heard
+    via the Internet. An IGate that is heard sending packets from the Internet
+    counts as heard that way. WIDEn-N and TRACEn-N count as N hops, and anything
+    else as one. With no path, only stations heard directly are local, so most
+    two-way IGates need <code class="Ic">transmit via</code> or
+    <code class="Ic">via</code>.</p>
+<p class="Pp">If the addressee is local to several ports, the message goes to
+    the one that heard it through the fewest digipeaters, or if that is equal,
+    to the one that heard it last. If the sender repeats a numbered message and
+    no acknowledgement or rejection has been heard, it goes to all of them.</p>
+<p class="Pp">A message is sent from <code class="Ic">mycall</code> as a
+    third-party packet, &#x201C;}SENDER&gt;DEST,TCPIP,MYCALL*:message&#x201D;.
+    The sender's last position from APRS-IS is sent after it, at most every 30
+    minutes, so that stations on RF can see where the sender is. At most 10
+    packets a minute are gated to each port, and none that was sent there in the
+    last 30 seconds.</p>
+<p class="Pp">When a message for a station that has been heard on RF is not
+    sent, the reason is logged.</p>
+</section>
+<section class="Ss">
+<h3 class="Ss" id="APRS-IS"><a class="permalink" href="#APRS-IS">APRS-IS</a></h3>
+<p class="Pp">An <code class="Ic">aprsis</code> block connects
+    <a class="Xr" aria-label="aprsd, section 8">aprsd(8)</a> to the APRS
+    Internet Service. With <code class="Ic">gate from</code> the station is a
+    receive-only IGate, and with <code class="Ic">gate from aprsis</code> in a
+    port as well it is a two-way one.</p>
+<div class="Bd Pp Bd-indent Li">
+<pre>aprsis {
+	server &quot;rotate.aprs2.net&quot; port 14580
+	passcode 12345
+	filter &quot;m/50&quot;
+	gate from { vhf0, lora0 }
+}</pre>
+</div>
+<p class="Pp">The options are:</p>
+<dl class="Bl-tag">
+  <dt id="server"><a class="permalink" href="#server"><code class="Ic">server</code></a>
+    <var class="Ar">host</var> [<code class="Ic">port</code>
+    <var class="Ar">port</var>]</dt>
+  <dd>The APRS-IS server to connect to. The default is rotate.aprs2.net port
+      14580. If the server sends nothing for 45 seconds,
+      <a class="Xr" aria-label="aprsd, section 8">aprsd(8)</a> connects again,
+      waiting longer after each failed attempt, up to five minutes.</dd>
+  <dt id="passcode"><a class="permalink" href="#passcode"><code class="Ic">passcode</code></a>
+    <var class="Ar">number</var></dt>
+  <dd>The passcode for <code class="Ic">mycall</code>. Without a correct
+      passcode the server ignores uploads; if so, this is logged at login.</dd>
+  <dt id="filter"><a class="permalink" href="#filter"><code class="Ic">filter</code></a>
+    <var class="Ar">filter</var></dt>
+  <dd>Ask the server for more than it sends to an IGate by itself. For example,
+      &quot;m/50&quot; adds what is within 50 km of the station's last position
+      on APRS-IS, for <a class="Xr" aria-label="aprsctl, section
+      8">aprsctl(8)</a> to show. The filters are described in
+      <a class="Lk" href="http://www.aprs-is.net/javAPRSFilter.aspx">Server-side
+      Filter Commands</a>. Messages can be gated without one.</dd>
+  <dt id="net-time~2"><a class="permalink" href="#net-time~2"><code class="Ic">net-time</code></a>
+    <var class="Ar">time</var></dt>
+  <dd>How often to upload each of the station's beacons, objects and items, from
+      5 minutes to 24 hours. The default is 10 minutes.</dd>
+  <dt id="gate~2"><a class="permalink" href="#gate~2"><code class="Ic">gate
+    from</code></a> <var class="Ar">port</var> | {<var class="Ar">port
+    ...</var>} [<code class="Ic">delay</code> <var class="Ar">time</var>]</dt>
+  <dd>Upload what is heard on these ports. A passcode is required. Packets with
+      NOGATE, RFONLY, TCPIP or TCPXX in their path, general queries and
+      malformed third-party packets are not uploaded.
+    <p class="Pp">With <code class="Ic">delay</code>, a packet heard directly
+        from its sender is held for <var class="Ar">time</var>, from 1 to 30
+        seconds. If a copy from a digipeater is heard and uploaded meanwhile,
+        the one held is dropped, so APRS-IS shows that the digipeater was heard.
+        This suits a port that listens to a digipeater such as the one on the
+        International Space Station.</p>
+  </dd>
+</dl>
+</section>
+<section class="Ss">
+<h3 class="Ss" id="Filters"><a class="permalink" href="#Filters">Filters</a></h3>
+<p class="Pp">Rules in a <code class="Ic">filter</code> block stop packets from
+    being sent on a port or to APRS-IS, whether they are digipeated, gated or
+    the station's own.</p>
+<div class="Bd Pp Bd-indent Li">
+<pre>filter {
+	# Keep VHF objects, and anything far away, off a slow channel.
+	block from vhf0 to lora0 type object
+	block to lora0 distance over 50km
+	# Do not send our own objects and items on HF.
+	block from engine to hf0 type { object, item }
+	# Do not upload anything from this callsign.
+	block source &quot;N0CALL-7&quot; to aprsis
+}</pre>
+</div>
+<p class="Pp">Each rule is <code class="Ic">block</code> and one or more of
+    these, in any order. A packet is blocked if it matches all of them in any
+    one rule.</p>
+<dl class="Bl-tag">
+  <dt id="from"><a class="permalink" href="#from"><code class="Ic">from</code></a>
+    <var class="Ar">port</var> | {<var class="Ar">port ...</var>}</dt>
+  <dd>The packet came from one of these ports. They may include
+      <code class="Ic">aprsis</code>, and <code class="Ic">engine</code>, which
+      is <a class="Xr" aria-label="aprsd, section 8">aprsd(8)</a> itself.
+      Without <code class="Ic">from</code>, the rule covers packets from
+      anywhere, including the station's own.</dd>
+  <dt id="to"><a class="permalink" href="#to"><code class="Ic">to</code></a>
+    <var class="Ar">port</var> | {<var class="Ar">port ...</var>}</dt>
+  <dd>The packet is to be sent on one of these ports, which may include
+      <code class="Ic">aprsis</code>. Without <code class="Ic">to</code>, the
+      rule covers them all.</dd>
+  <dt id="type"><a class="permalink" href="#type"><code class="Ic">type</code></a>
+    <var class="Ar">type</var> | {<var class="Ar">type ...</var>}</dt>
+  <dd>The packet is one of these: <code class="Ic">position</code>,
+      <code class="Ic">object</code>, <code class="Ic">item</code>,
+      <code class="Ic">message</code>, <code class="Ic">query</code>,
+      <code class="Ic">status</code>, <code class="Ic">telemetry</code> or
+      <code class="Ic">weather</code>. Acknowledgements and bulletins are
+      messages, and a weather station's position is both a position and weather.
+      A third-party packet has the type and position of the packet it
+    carries.</dd>
+  <dt id="source"><a class="permalink" href="#source"><code class="Ic">source</code></a>
+    <var class="Ar">callsign</var></dt>
+  <dd>The packet is from <var class="Ar">callsign</var>, with its SSID, or
+      carries a third-party packet from it. A &#x2018;*&#x2019; at the end
+      matches any ending.</dd>
+  <dt id="path"><a class="permalink" href="#path"><code class="Ic">path</code></a>
+    <var class="Ar">callsign</var></dt>
+  <dd>The path that the packet is about to be sent with includes
+      <var class="Ar">callsign</var>, used or not. It may end in
+      &#x2018;*&#x2019; too, as in &quot;WIDE*&quot;.</dd>
+  <dt id="distance"><a class="permalink" href="#distance"><code class="Ic">distance
+    over</code></a> <var class="Ar">number</var>km</dt>
+  <dd>The packet has a position more than this many kilometres from the one in
+      the <code class="Ic">beacon</code> block. This does not match a packet
+      with no position of its own, such as a message.</dd>
+  <dt id="direct"><a class="permalink" href="#direct"><code class="Ic">direct</code></a></dt>
+  <dd>The packet was heard from its sender, and not through a digipeater.</dd>
+  <dt id="digipeated"><a class="permalink" href="#digipeated"><code class="Ic">digipeated</code></a></dt>
+  <dd>The packet was heard through a digipeater. A rule cannot have both.</dd>
+</dl>
+<p class="Pp">There may be 64 rules. A blocked packet is logged, with the line
+    number of a rule that blocks it.</p>
+</section>
+<section class="Ss">
+<h3 class="Ss" id="Beacons"><a class="permalink" href="#Beacons">Beacons</a></h3>
+<p class="Pp"><a class="Xr" aria-label="aprsd, section 8">aprsd(8)</a> can send
+    the station's position and status, and objects and items, on its ports, and
+    to APRS-IS when there is an <code class="Ic">aprsis</code> block. Each is
+    sent once in the <code class="Ic">net-time</code> of each port and of
+    APRS-IS. There may be 64 of them in all.</p>
+<p class="Pp">The position and status are sent from the
+    <code class="Ic">callsign</code> of each port. They are uploaded to APRS-IS
+    from <code class="Ic">mycall</code> and from each other callsign that a port
+    has, so that each shows on maps.</p>
+<dl class="Bl-tag">
+  <dt id="transmit~2"><a class="permalink" href="#transmit~2"><code class="Ic">transmit
+    on</code></a> <var class="Ar">port</var> | {<var class="Ar">port ...</var> |
+    <code class="Ic">none</code>}</dt>
+  <dd>The ports that beacons, objects and items are sent on, unless their block
+      says otherwise. Those added with <a class="Xr" aria-label="aprsctl,
+      section 8">aprsctl(8)</a> always use these. The ports may not be
+      <code class="Ic">receive-only</code>. With <code class="Ic">none</code>,
+      they go to APRS-IS only. The default is every port that is not
+      receive-only.</dd>
+  <dt id="beacon"><a class="permalink" href="#beacon"><code class="Ic">beacon</code></a>
+    {...}</dt>
+  <dd>The station's own beacons. It needs a <code class="Ic">position</code>, a
+      <code class="Ic">status</code>, or both, and takes:
+    <dl class="Bl-tag">
+      <dt id="position"><a class="permalink" href="#position"><code class="Ic">position</code></a>
+        <var class="Ar">lat lon</var> <code class="Ic">symbol</code>
+        <var class="Ar">symbol</var></dt>
+      <dd>The position in decimal degrees with up to six places, each followed
+          by its hemisphere, as in <code class="Ic">position 57.1795N
+          2.1106W</code>, and the symbol table and code, such as
+          &quot;/&amp;&quot; for a gateway.</dd>
+      <dt id="comment"><a class="permalink" href="#comment"><code class="Ic">comment</code></a>
+        <var class="Ar">text</var></dt>
+      <dd>Sent with the position: up to 43 printable characters other than
+          &#x2018;|&#x2019; and &#x2018;~&#x2019;.</dd>
+      <dt id="status"><a class="permalink" href="#status"><code class="Ic">status</code></a>
+        <var class="Ar">text</var></dt>
+      <dd>A status report of up to 62 such characters.</dd>
+      <dt id="transmit~3"><a class="permalink" href="#transmit~3"><code class="Ic">transmit
+        on</code></a> <var class="Ar">port</var> | {<var class="Ar">port
+        ...</var> | <code class="Ic">none</code>}</dt>
+      <dd>As above, for this block only.</dd>
+    </dl>
+  </dd>
+  <dt id="object"><a class="permalink" href="#object"><code class="Ic">object</code></a>
+    <var class="Ar">name</var> {...}</dt>
+  <dd>An object, named with 1 to 9 printable characters, the last of which is
+      not a space. It needs a <code class="Ic">position</code> and takes a
+      <code class="Ic">comment</code> and <code class="Ic">transmit
+    on</code>.</dd>
+  <dt id="item"><a class="permalink" href="#item"><code class="Ic">item</code></a>
+    <var class="Ar">name</var> {...}</dt>
+  <dd>An item, named with 3 to 9 printable characters other than
+      &#x2018;!&#x2019; and &#x2018;_&#x2019;, and otherwise like an object. An
+      object and an item may not have the same name.</dd>
+</dl>
+<p class="Pp">Objects and items can also be added, replaced and killed with
+    <a class="Xr" aria-label="aprsctl, section 8">aprsctl(8)</a>. Such a change
+    is sent at once and repeated at growing intervals, starting at a 32nd of the
+    port's <code class="Ic">net-time</code> or at its
+    <code class="Ic">gap</code>, whichever is longer, until they reach the
+    <code class="Ic">net-time</code>. It is uploaded to APRS-IS once.</p>
+<p class="Pp">If another station sends or kills an object or item with the same
+    name as one of this station's, on RF or on APRS-IS, it has taken the name
+    over. This station then stops sending its own, and logs that. To take the
+    name back, add it again with <a class="Xr" aria-label="aprsctl, section
+    8">aprsctl(8)</a>. One that is in <code class="Nm">aprsd.conf</code> is also
+    sent again after a restart, until the other is next heard.</p>
+</section>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="FILES"><a class="permalink" href="#FILES">FILES</a></h2>
+<dl class="Bl-tag Bl-compact">
+  <dt><span class="Pa">/etc/aprsd.conf</span></dt>
+  <dd>Default configuration file.</dd>
+</dl>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="EXAMPLES"><a class="permalink" href="#EXAMPLES">EXAMPLES</a></h2>
+<p class="Pp">A simulated channel for programs on the same machine, with no
+    radio:</p>
+<div class="Bd Pp Bd-indent Li">
+<pre>mycall N0CALL-10
+
+port sim0 {
+	protocol kiss-tcp
+	listen 8001
+}</pre>
+</div>
+<p class="Pp">A receive-only IGate that listens to a radio through Dire Wolf on
+    the same machine, and shows on maps:</p>
+<div class="Bd Pp Bd-indent Li">
+<pre>mycall N0CALL-10
+
+port vhf0 {
+	protocol kiss-tcp
+	connect 8001
+	receive-only
+}
+
+aprsis {
+	passcode 12345
+	gate from vhf0
+}
+
+beacon {
+	position 57.1795N 2.1106W symbol &quot;/&amp;&quot;
+	status &quot;Receive-only IGate&quot;
+}</pre>
+</div>
+<p class="Pp">A two-way IGate that is also a fill-in digipeater:</p>
+<div class="Bd Pp Bd-indent Li">
+<pre>mycall N0CALL-10
+
+port vhf0 {
+	protocol kiss-tcp
+	connect 8001
+	transmit via &quot;WIDE1-1&quot;
+	digipeat
+	digipeat wide
+	gate from aprsis
+}
+
+aprsis {
+	passcode 12345
+	gate from vhf0
+}
+
+beacon {
+	position 57.1795N 2.1106W symbol &quot;/&amp;&quot;
+	comment &quot;IGate and fill-in digipeater&quot;
+}</pre>
+</div>
+<p class="Pp">A port for a LoRa modem, which sends packets one at a time with
+    room for a digipeater to repeat each:</p>
+<div class="Bd Pp Bd-indent Li">
+<pre>port lora0 {
+	protocol kiss-tcp
+	connect 192.0.2.2 8001
+	batch 1
+	gap 10s
+	net-time 30m
+}</pre>
+</div>
+<p class="Pp">Two objects, the second sent to APRS-IS only, and an item:</p>
+<div class="Bd Pp Bd-indent Li">
+<pre>object &quot;PARK&quot; {
+	position 57.1303N 2.1039W symbol &quot;\;&quot;
+	comment &quot;Duthie Park&quot;
+}
+
+object &quot;EGPD&quot; {
+	position 57.2025N 2.1981W symbol &quot;AD&quot;
+	comment &quot;Aberdeen Airport&quot;
+	transmit on none
+}
+
+item &quot;MARISCHAL&quot; {
+	position 57.1495N 2.0964W symbol &quot;Gz&quot;
+	comment &quot;Marischal College&quot;
+}</pre>
+</div>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="SEE_ALSO"><a class="permalink" href="#SEE_ALSO">SEE
+  ALSO</a></h2>
+<p class="Pp"><a class="Xr" aria-label="aprsctl, section 8">aprsctl(8)</a>,
+    <a class="Xr" aria-label="aprsd, section 8">aprsd(8)</a></p>
+</section>
+</main>
+<div class="foot" role="doc-pagefooter" aria-label="Manual footer
+  line"><span class="foot-left">OpenBSD 8.0</span>
+  <span class="foot-date">December 25, 2026</span>
+  <span class="foot-right">APRSD.CONF(5)</span></div>
+</body>
+</html>

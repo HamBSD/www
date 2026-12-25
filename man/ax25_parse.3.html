@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+  </style>
+  <title>AX25_PARSE(3)</title>
+</head>
+<!-- This is an automatically generated file.  Do not edit.
+   Copyright (c) 2026 Iain R. Learmonth <irl@hambsd.org>
+  
+   Permission to use, copy, modify, and distribute this software for any
+   purpose with or without fee is hereby granted, provided that the above
+   copyright notice and this permission notice appear in all copies.
+  
+   THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+   WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+   MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+   ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+   WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+   ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+   OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+   -->
+<body>
+<div class="head" role="doc-pageheader" aria-label="Manual header
+  line"><span class="head-ltitle">AX25_PARSE(3)</span>
+  <span class="head-vol">Library Functions Manual</span>
+  <span class="head-rtitle">AX25_PARSE(3)</span></div>
+<main class="manual-text">
+<section class="Sh">
+<h2 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h2>
+<p class="Pp"><code class="Nm">ax25_parse</code>,
+    <code class="Nm">ax25_encode</code>,
+    <code class="Nm">ax25_set_command</code> &#x2014;
+    <span class="Nd" role="doc-subtitle">read and build AX.25 frames</span></p>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="SYNOPSIS"><a class="permalink" href="#SYNOPSIS">SYNOPSIS</a></h2>
+<p class="Pp"><code class="In">#include
+    &lt;<a class="In">ham/ax25.h</a>&gt;</code></p>
+<p class="Pp"><var class="Ft">int</var>
+  <br/>
+  <code class="Fn">ax25_parse</code>(<var class="Fa" style="white-space: nowrap;">const
+    uint8_t *buf</var>, <var class="Fa" style="white-space: nowrap;">size_t
+    len</var>, <var class="Fa" style="white-space: nowrap;">struct ax25_frame
+    *frame</var>);</p>
+<p class="Pp"><var class="Ft">ssize_t</var>
+  <br/>
+  <code class="Fn">ax25_encode</code>(<var class="Fa" style="white-space: nowrap;">const
+    struct ax25_frame *frame</var>,
+    <var class="Fa" style="white-space: nowrap;">uint8_t *buf</var>,
+    <var class="Fa" style="white-space: nowrap;">size_t len</var>);</p>
+<p class="Pp"><var class="Ft">void</var>
+  <br/>
+  <code class="Fn">ax25_set_command</code>(<var class="Fa" style="white-space: nowrap;">struct
+    ax25_frame *frame</var>, <var class="Fa" style="white-space: nowrap;">int
+    command</var>);</p>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="DESCRIPTION"><a class="permalink" href="#DESCRIPTION">DESCRIPTION</a></h2>
+<p class="Pp">These functions convert between an AX.25 frame and
+    <var class="Vt">struct ax25_frame</var>. The frame is as KISS carries it,
+    without flags or a frame check sequence.</p>
+<div class="Bd Pp Bd-indent Li">
+<pre>struct ax25_frame {
+	struct ax25_addr	 dst;
+	struct ax25_addr	 src;
+	struct ax25_addr	 digis[AX25_MAX_DIGIS];
+	int			 ndigis;
+	uint8_t			 ctrl;
+	uint8_t			 pid;
+	const uint8_t		*info;
+	size_t			 infolen;
+};</pre>
+</div>
+<p class="Pp"><var class="Fa">dst</var> and <var class="Fa">src</var> are the
+    destination and the source, and <var class="Fa">digis</var> the
+    <var class="Fa">ndigis</var> digipeaters in the path.
+    <var class="Fa">ctrl</var> and <var class="Fa">pid</var> are the control
+    field and the protocol identifier, which are
+    <code class="Dv">AX25_CTRL_UI</code> and
+    <code class="Dv">AX25_PID_NOL3</code> in APRS packets.
+    <var class="Fa">info</var> is the information field, of
+    <var class="Fa">infolen</var> bytes. It can hold any bytes and does not end
+    with a NUL.</p>
+<p class="Pp">Programs that use these functions must be linked with
+    <code class="Fl">-lham</code>.</p>
+<p class="Pp" id="ax25_parse"><a class="permalink" href="#ax25_parse"><code class="Fn">ax25_parse</code></a>()
+    reads the frame of <var class="Fa">len</var> bytes in
+    <var class="Fa">buf</var> and fills in <var class="Fa">frame</var>.
+    <var class="Fa">info</var> then points into <var class="Fa">buf</var>, so it
+    can be used only for as long as <var class="Fa">buf</var> can. It reads
+    every type of frame, whether from a connection or not. Only I and UI frames
+    have a protocol identifier. In others, <var class="Fa">pid</var> is 0.
+    Whether a frame of its type can have an information field is not checked.
+    Only the length of the whole frame is limited, so
+    <var class="Fa">infolen</var> can be more than
+    <code class="Dv">AX25_MAX_INFO</code>.</p>
+<p class="Pp" id="ax25_encode"><a class="permalink" href="#ax25_encode"><code class="Fn">ax25_encode</code></a>()
+    writes <var class="Fa">frame</var> to <var class="Fa">buf</var>, which is
+    <var class="Fa">len</var> bytes long. <code class="Dv">AX25_MAX_FRAME</code>
+    bytes are always enough. <var class="Fa">info</var> must not point into
+    <var class="Fa">buf</var>, so a frame cannot be written over the one it was
+    read from. <code class="Fn">ax25_encode</code>() sets the bits that mark the
+    last address, so the caller does not have to. It ignores
+    <var class="Fa">pid</var> if <var class="Fa">ctrl</var> is that of a frame
+    without a protocol identifier.</p>
+<p class="Pp" id="ax25_set_command"><a class="permalink" href="#ax25_set_command"><code class="Fn">ax25_set_command</code></a>()
+    marks <var class="Fa">frame</var> as an AX.25 command if
+    <var class="Fa">command</var> is not 0, or as a response if it is 0. It sets
+    a bit in <var class="Fa">dst</var> and <var class="Fa">src</var>, so it must
+    be called after they are filled in.</p>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="RETURN_VALUES"><a class="permalink" href="#RETURN_VALUES">RETURN
+  VALUES</a></h2>
+<p class="Pp"><code class="Fn">ax25_parse</code>() returns 0, or -1 if the frame
+    is not plausible AX.25: if it is shorter than
+    <code class="Dv">AX25_MIN_FRAME</code> bytes, longer than
+    <code class="Dv">AX25_MAX_FRAME</code> bytes or cut short, or if it has an
+    address that is not valid or more than
+    <code class="Dv">AX25_MAX_DIGIS</code> digipeaters.</p>
+<p class="Pp"><code class="Fn">ax25_encode</code>() returns the number of bytes
+    written, or -1 if the frame does not fit in <var class="Fa">buf</var>, has
+    an address that is not valid or too many digipeaters, or if
+    <var class="Fa">infolen</var> is more than
+    <code class="Dv">AX25_MAX_INFO</code>.</p>
+<p class="Pp">Neither function sets <var class="Va">errno</var>.</p>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="EXAMPLES"><a class="permalink" href="#EXAMPLES">EXAMPLES</a></h2>
+<p class="Pp">Build an APRS status report:</p>
+<div class="Bd Pp Bd-indent Li">
+<pre>const char *text = &quot;&gt;Hello&quot;;
+struct ax25_frame f;
+uint8_t buf[AX25_MAX_FRAME];
+ssize_t n;
+
+memset(&amp;f, 0, sizeof(f));
+if (!ax25_aton(&quot;N0CALL-10&quot;, &amp;f.src) ||
+    !ax25_aton(&quot;APZ001&quot;, &amp;f.dst) ||
+    !ax25_aton(&quot;WIDE1-1&quot;, &amp;f.digis[0]))
+	errx(1, &quot;bad address&quot;);
+ax25_set_command(&amp;f, 1);
+f.ndigis = 1;
+f.ctrl = AX25_CTRL_UI;
+f.pid = AX25_PID_NOL3;
+f.info = (const uint8_t *)text;
+f.infolen = strlen(text);
+if ((n = ax25_encode(&amp;f, buf, sizeof(buf))) == -1)
+	errx(1, &quot;bad frame&quot;);</pre>
+</div>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="SEE_ALSO"><a class="permalink" href="#SEE_ALSO">SEE
+  ALSO</a></h2>
+<p class="Pp"><a class="Xr" aria-label="ax25_aton, section 3">ax25_aton(3)</a>,
+    <a class="Xr" aria-label="kiss_decode, section 3">kiss_decode(3)</a>,
+    <a class="Xr" aria-label="tnc2_parse, section 3">tnc2_parse(3)</a></p>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="STANDARDS"><a class="permalink" href="#STANDARDS">STANDARDS</a></h2>
+<p class="Pp"><span class="Rs"><cite class="RsB">AX.25 Link Access Protocol for
+    Amateur Packet Radio</cite>, <span class="RsD">1998</span>,
+    <span class="RsO">Version 2.2</span>.</span></p>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="CAVEATS"><a class="permalink" href="#CAVEATS">CAVEATS</a></h2>
+<p class="Pp">The control field is one byte, as in a modulo 8 connection. In a
+    modulo 128 connection, I and S frames have two, but nothing in the frame
+    says so. <code class="Fn">ax25_parse</code>() takes the second one for the
+    protocol identifier or the start of the information field.</p>
+</section>
+</main>
+<div class="foot" role="doc-pagefooter" aria-label="Manual footer
+  line"><span class="foot-left">OpenBSD 8.0</span>
+  <span class="foot-date">December 24, 2026</span>
+  <span class="foot-right">AX25_PARSE(3)</span></div>
+</body>
+</html>

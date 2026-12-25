@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+  </style>
+  <title>KISS_DECODE(3)</title>
+</head>
+<!-- This is an automatically generated file.  Do not edit.
+   Copyright (c) 2026 Iain R. Learmonth <irl@hambsd.org>
+  
+   Permission to use, copy, modify, and distribute this software for any
+   purpose with or without fee is hereby granted, provided that the above
+   copyright notice and this permission notice appear in all copies.
+  
+   THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+   WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+   MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+   ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+   WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+   ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+   OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+   -->
+<body>
+<div class="head" role="doc-pageheader" aria-label="Manual header
+  line"><span class="head-ltitle">KISS_DECODE(3)</span>
+  <span class="head-vol">Library Functions Manual</span>
+  <span class="head-rtitle">KISS_DECODE(3)</span></div>
+<main class="manual-text">
+<section class="Sh">
+<h2 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h2>
+<p class="Pp"><code class="Nm">kiss_decoder_new</code>,
+    <code class="Nm">kiss_decoder_free</code>,
+    <code class="Nm">kiss_decode</code>,
+    <code class="Nm">kiss_decoder_frames</code>,
+    <code class="Nm">kiss_decoder_errors</code>,
+    <code class="Nm">kiss_encode</code>, <code class="Nm">KISS_PORT</code>,
+    <code class="Nm">KISS_TYPE</code>, <code class="Nm">KISS_MKCMD</code>
+    &#x2014; <span class="Nd" role="doc-subtitle">exchange frames with a KISS
+    TNC</span></p>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="SYNOPSIS"><a class="permalink" href="#SYNOPSIS">SYNOPSIS</a></h2>
+<p class="Pp"><code class="In">#include
+    &lt;<a class="In">ham/kiss.h</a>&gt;</code></p>
+<p class="Pp"><var class="Ft">typedef void</var>
+  <br/>
+  <code class="Fn">(*kiss_frame_cb)</code>(<var class="Fa" style="white-space: nowrap;">void
+    *arg</var>, <var class="Fa" style="white-space: nowrap;">uint8_t cmd</var>,
+    <var class="Fa" style="white-space: nowrap;">const uint8_t *data</var>,
+    <var class="Fa" style="white-space: nowrap;">size_t len</var>);</p>
+<p class="Pp"><var class="Ft">struct kiss_decoder *</var>
+  <br/>
+  <code class="Fn">kiss_decoder_new</code>(<var class="Fa" style="white-space: nowrap;">void</var>);</p>
+<p class="Pp"><var class="Ft">void</var>
+  <br/>
+  <code class="Fn">kiss_decoder_free</code>(<var class="Fa" style="white-space: nowrap;">struct
+    kiss_decoder *decoder</var>);</p>
+<p class="Pp"><var class="Ft">void</var>
+  <br/>
+  <code class="Fn">kiss_decode</code>(<var class="Fa" style="white-space: nowrap;">struct
+    kiss_decoder *decoder</var>,
+    <var class="Fa" style="white-space: nowrap;">const uint8_t *in</var>,
+    <var class="Fa" style="white-space: nowrap;">size_t inlen</var>,
+    <var class="Fa" style="white-space: nowrap;">kiss_frame_cb cb</var>,
+    <var class="Fa" style="white-space: nowrap;">void *arg</var>);</p>
+<p class="Pp"><var class="Ft">unsigned long</var>
+  <br/>
+  <code class="Fn">kiss_decoder_frames</code>(<var class="Fa" style="white-space: nowrap;">const
+    struct kiss_decoder *decoder</var>);</p>
+<p class="Pp"><var class="Ft">unsigned long</var>
+  <br/>
+  <code class="Fn">kiss_decoder_errors</code>(<var class="Fa" style="white-space: nowrap;">const
+    struct kiss_decoder *decoder</var>);</p>
+<p class="Pp"><var class="Ft">ssize_t</var>
+  <br/>
+  <code class="Fn">kiss_encode</code>(<var class="Fa" style="white-space: nowrap;">uint8_t
+    cmd</var>, <var class="Fa" style="white-space: nowrap;">const uint8_t
+    *data</var>, <var class="Fa" style="white-space: nowrap;">size_t len</var>,
+    <var class="Fa" style="white-space: nowrap;">uint8_t *out</var>,
+    <var class="Fa" style="white-space: nowrap;">size_t outlen</var>);</p>
+<p class="Pp"><code class="Fn">KISS_PORT</code>(<var class="Fa" style="white-space: nowrap;">cmd</var>);</p>
+<p class="Pp"><code class="Fn">KISS_TYPE</code>(<var class="Fa" style="white-space: nowrap;">cmd</var>);</p>
+<p class="Pp"><code class="Fn">KISS_MKCMD</code>(<var class="Fa" style="white-space: nowrap;">port</var>,
+    <var class="Fa" style="white-space: nowrap;">type</var>);</p>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="DESCRIPTION"><a class="permalink" href="#DESCRIPTION">DESCRIPTION</a></h2>
+<p class="Pp">KISS is a protocol for exchanging frames with a terminal node
+    controller (TNC) or a software modem over a stream, such as a serial line or
+    a TCP connection. Each KISS frame is a command byte followed by data. These
+    functions do no input or output of their own.</p>
+<p class="Pp">Programs that use these functions must be linked with
+    <code class="Fl">-lham</code>.</p>
+<p class="Pp" id="kiss_decoder_new"><a class="permalink" href="#kiss_decoder_new"><code class="Fn">kiss_decoder_new</code></a>()
+    allocates a decoder. Each stream needs its own, as a decoder holds a frame
+    until all of it has been read.
+    <a class="permalink" href="#kiss_decoder_free"><code class="Fn" id="kiss_decoder_free">kiss_decoder_free</code></a>()
+    frees it. If <var class="Fa">decoder</var> is <code class="Dv">NULL</code>,
+    it does nothing.</p>
+<p class="Pp" id="kiss_decode"><a class="permalink" href="#kiss_decode"><code class="Fn">kiss_decode</code></a>()
+    takes the next <var class="Fa">inlen</var> bytes read from a stream, which
+    can start and end anywhere in a frame. It calls <var class="Fa">cb</var> for
+    each frame completed, with <var class="Fa">arg</var>, the command byte in
+    <var class="Fa">cmd</var>, and the <var class="Fa">len</var> bytes that
+    follow it in <var class="Fa">data</var>. <var class="Fa">data</var> can be
+    used only until <var class="Fa">cb</var> returns, and
+    <var class="Fa">cb</var> must not free the decoder. Anything before the
+    start of the first frame is ignored, and so are empty frames. A frame with a
+    bad escape sequence, or longer than <code class="Dv">KISS_MAX_FRAME</code>
+    bytes with its command byte, is dropped.</p>
+<p class="Pp" id="kiss_decoder_frames"><a class="permalink" href="#kiss_decoder_frames"><code class="Fn">kiss_decoder_frames</code></a>()
+    returns how many frames have been passed to <var class="Fa">cb</var>, and
+    <a class="permalink" href="#kiss_decoder_errors"><code class="Fn" id="kiss_decoder_errors">kiss_decoder_errors</code></a>()
+    how many were dropped.</p>
+<p class="Pp" id="kiss_encode"><a class="permalink" href="#kiss_encode"><code class="Fn">kiss_encode</code></a>()
+    writes a KISS frame to <var class="Fa">out</var>, which is
+    <var class="Fa">outlen</var> bytes long, with the command byte
+    <var class="Fa">cmd</var> and the <var class="Fa">len</var> bytes in
+    <var class="Fa">data</var>. <code class="Dv">KISS_MAX_ENCODED</code> bytes
+    are always enough.</p>
+<p class="Pp" id="KISS_PORT">The command byte holds a type and the number of a
+    port, from 0 to 15, for TNCs that have several.
+    <a class="permalink" href="#KISS_PORT"><code class="Fn">KISS_PORT</code></a>()
+    and
+    <a class="permalink" href="#KISS_TYPE"><code class="Fn" id="KISS_TYPE">KISS_TYPE</code></a>()
+    take them from the command byte <var class="Fa">cmd</var>, and
+    <a class="permalink" href="#KISS_MKCMD"><code class="Fn" id="KISS_MKCMD">KISS_MKCMD</code></a>()
+    makes a command byte from them. The types are:</p>
+<p class="Pp"></p>
+<div class="Bd-indent">
+<dl class="Bl-tag Bl-compact">
+  <dt id="KISS_CMD_DATA"><a class="permalink" href="#KISS_CMD_DATA"><code class="Dv">KISS_CMD_DATA</code></a></dt>
+  <dd>A frame to send, or one that was received.</dd>
+  <dt id="KISS_CMD_TXDELAY"><a class="permalink" href="#KISS_CMD_TXDELAY"><code class="Dv">KISS_CMD_TXDELAY</code></a></dt>
+  <dd>How long to wait between keying the transmitter and sending, in units of
+      10 milliseconds.</dd>
+  <dt id="KISS_CMD_PERSIST"><a class="permalink" href="#KISS_CMD_PERSIST"><code class="Dv">KISS_CMD_PERSIST</code></a></dt>
+  <dd>The persistence parameter.</dd>
+  <dt id="KISS_CMD_SLOTTIME"><a class="permalink" href="#KISS_CMD_SLOTTIME"><code class="Dv">KISS_CMD_SLOTTIME</code></a></dt>
+  <dd>The slot time, in units of 10 milliseconds.</dd>
+  <dt id="KISS_CMD_TXTAIL"><a class="permalink" href="#KISS_CMD_TXTAIL"><code class="Dv">KISS_CMD_TXTAIL</code></a></dt>
+  <dd>How long to keep transmitting after a frame, in units of 10
+    milliseconds.</dd>
+  <dt id="KISS_CMD_FULLDUPLEX"><a class="permalink" href="#KISS_CMD_FULLDUPLEX"><code class="Dv">KISS_CMD_FULLDUPLEX</code></a></dt>
+  <dd>Full duplex if the data is not 0.</dd>
+  <dt id="KISS_CMD_SETHW"><a class="permalink" href="#KISS_CMD_SETHW"><code class="Dv">KISS_CMD_SETHW</code></a></dt>
+  <dd>Settings specific to the TNC.</dd>
+</dl>
+</div>
+<p class="Pp"><code class="Dv">KISS_CMD_RETURN</code> is a whole command byte
+    and not a type. It tells a TNC to leave KISS mode.</p>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="RETURN_VALUES"><a class="permalink" href="#RETURN_VALUES">RETURN
+  VALUES</a></h2>
+<p class="Pp"><code class="Fn">kiss_decoder_new</code>() returns a decoder, or
+    <code class="Dv">NULL</code> with <var class="Va">errno</var> set if there
+    is not enough memory.</p>
+<p class="Pp"><code class="Fn">kiss_encode</code>() returns the number of bytes
+    written, or -1 if the frame does not fit in <var class="Fa">out</var> or is
+    longer than <code class="Dv">KISS_MAX_FRAME</code> bytes with its command
+    byte. It does not set <var class="Va">errno</var>.</p>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="EXAMPLES"><a class="permalink" href="#EXAMPLES">EXAMPLES</a></h2>
+<p class="Pp">Print the source of each AX.25 frame read from
+    <var class="Va">fd</var>:</p>
+<div class="Bd Pp Bd-indent Li">
+<pre>static void
+heard(void *arg, uint8_t cmd, const uint8_t *data, size_t len)
+{
+	struct ax25_frame f;
+	char src[AX25_ADDRSTRLEN];
+
+	if (cmd == KISS_CMD_RETURN || KISS_TYPE(cmd) != KISS_CMD_DATA)
+		return;
+	if (ax25_parse(data, len, &amp;f) == -1 ||
+	    ax25_ntop(&amp;f.src, src, sizeof(src)) == NULL)
+		return;
+	printf(&quot;port %d: %s\n&quot;, KISS_PORT(cmd), src);
+}
+
+...
+	struct kiss_decoder *d;
+	uint8_t buf[1024];
+	ssize_t n;
+
+	if ((d = kiss_decoder_new()) == NULL)
+		err(1, NULL);
+	while ((n = read(fd, buf, sizeof(buf))) &gt; 0)
+		kiss_decode(d, buf, n, heard, NULL);
+	kiss_decoder_free(d);</pre>
+</div>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="SEE_ALSO"><a class="permalink" href="#SEE_ALSO">SEE
+  ALSO</a></h2>
+<p class="Pp"><a class="Xr" aria-label="ax25_parse, section
+  3">ax25_parse(3)</a></p>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="STANDARDS"><a class="permalink" href="#STANDARDS">STANDARDS</a></h2>
+<p class="Pp"><span class="Rs"><span class="RsA">Mike Chepponis</span> and
+    <span class="RsA">Phil Karn</span>, <cite class="RsB">The KISS TNC: A simple
+    Host-to-TNC communications protocol</cite>,
+    <span class="RsD">1987</span>.</span></p>
+</section>
+</main>
+<div class="foot" role="doc-pagefooter" aria-label="Manual footer
+  line"><span class="foot-left">OpenBSD 8.0</span>
+  <span class="foot-date">December 24, 2026</span>
+  <span class="foot-right">KISS_DECODE(3)</span></div>
+</body>
+</html>

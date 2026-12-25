@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+  </style>
+  <title>APRSCTL(8)</title>
+</head>
+<!-- This is an automatically generated file.  Do not edit.
+   Copyright (c) 2026 Iain R. Learmonth <irl@hambsd.org>
+  
+   Permission to use, copy, modify, and distribute this software for any
+   purpose with or without fee is hereby granted, provided that the above
+   copyright notice and this permission notice appear in all copies.
+  
+   THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+   WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+   MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+   ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+   WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+   ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+   OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+   -->
+<body>
+<div class="head" role="doc-pageheader" aria-label="Manual header
+  line"><span class="head-ltitle">APRSCTL(8)</span>
+  <span class="head-vol">System Manager's Manual</span>
+  <span class="head-rtitle">APRSCTL(8)</span></div>
+<main class="manual-text">
+<section class="Sh">
+<h2 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h2>
+<p class="Pp"><code class="Nm">aprsctl</code> &#x2014;
+    <span class="Nd" role="doc-subtitle">control the APRS daemon</span></p>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="SYNOPSIS"><a class="permalink" href="#SYNOPSIS">SYNOPSIS</a></h2>
+<table class="Nm">
+  <tr>
+    <td><code class="Nm">aprsctl</code></td>
+    <td>[<code class="Fl">-s</code> <var class="Ar">socket</var>]
+      <var class="Ar">command</var> [<var class="Ar">argument ...</var>]</td>
+  </tr>
+</table>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="DESCRIPTION"><a class="permalink" href="#DESCRIPTION">DESCRIPTION</a></h2>
+<p class="Pp">The <code class="Nm">aprsctl</code> program queries and controls a
+    running <a class="Xr" aria-label="aprsd, section 8">aprsd(8)</a> over its
+    control socket. Root and members of the &#x201C;_aprsd&#x201D; group may use
+    it, but only root may add and kill objects and items.</p>
+<p class="Pp">The options are as follows:</p>
+<dl class="Bl-tag">
+  <dt id="s"><a class="permalink" href="#s"><code class="Fl">-s</code></a>
+    <var class="Ar">socket</var></dt>
+  <dd>Use <var class="Ar">socket</var> instead of the default
+      <span class="Pa">/var/run/aprsd.sock</span>.</dd>
+</dl>
+<p class="Pp">The commands are as follows:</p>
+<dl class="Bl-tag">
+  <dt id="station"><a class="permalink" href="#station"><code class="Cm">station
+    list</code></a> [<var class="Ar">port</var>]</dt>
+  <dd>List the stations heard on RF and on APRS-IS, and the objects and items
+      they sent, most recently heard first. Each is shown with its kind, the
+      port it was last heard on or &#x201C;aprsis&#x201D; for APRS-IS, how long
+      ago that was, the number of packets heard and the path of the last one.
+      &#x201C;direct&#x201D; means that no digipeater had repeated it. An object
+      or item shows who sent it in place of a path. With
+      <var class="Ar">port</var>, which may be <code class="Cm">aprsis</code>,
+      list only what was last heard there.
+    <p class="Pp">Entries not heard for 2 hours, or for three times the longest
+        <code class="Ic">net-time</code> of any port if that is more, are
+        forgotten. A killed object or item is forgotten at once.</p>
+  </dd>
+  <dt id="station~2"><a class="permalink" href="#station~2"><code class="Cm">station
+    show</code></a> <var class="Ar">name</var></dt>
+  <dd>Show a station, object or item in full: when it was first and last heard,
+      its path, when it was last heard on RF and through how many digipeaters,
+      when it was last heard via the Internet, and its last position, comment
+      and status. Case is ignored.</dd>
+  <dt id="msg"><a class="permalink" href="#msg"><code class="Cm">msg
+    list</code></a> [<code class="Fl">-a</code>]
+    [<var class="Ar">port</var>]</dt>
+  <dd>List the messages heard for this station, newest first: those for
+      <code class="Ic">mycall</code> with any SSID, or for the
+      <code class="Ic">callsign</code> of a port. With
+      <code class="Fl">-a</code>, list every message heard. With
+      <var class="Ar">port</var>, which may be <code class="Cm">aprsis</code>,
+      list only those first heard there. The last 500 messages are kept.
+    <p class="Pp">The ACK column shows whether a numbered message has been
+        answered: &#x201C;yes&#x201D; if it has been acknowledged,
+        &#x201C;rej&#x201D; if it has been rejected, and &#x201C;no&#x201D; if
+        neither has been heard.</p>
+  </dd>
+  <dt id="port"><a class="permalink" href="#port"><code class="Cm">port
+    list</code></a></dt>
+  <dd>List the ports, and <code class="Cm">aprsis</code> if there is an
+      <code class="Ic">aprsis</code> block, with their callsign, type, address,
+      flags, the number of packets heard, sent and lost, net time, and the path
+      of the beacons, objects and items sent there. Lost packets are those that
+      a port heard but could not read, and those that should have been uploaded
+      to APRS-IS but were not, as it was down or too slow. The flags are:
+    <p class="Pp"></p>
+    <dl class="Bl-tag Bl-compact">
+      <dt>down</dt>
+      <dd>not connected to its TNC, or for <code class="Cm">aprsis</code>, not
+          logged in with a correct passcode</dd>
+      <dt>digi</dt>
+      <dd>digipeats</dd>
+      <dt>gate</dt>
+      <dd>gated to APRS-IS</dd>
+      <dt>msgs</dt>
+      <dd>sends messages from APRS-IS</dd>
+      <dt>rx-only</dt>
+      <dd>never transmits</dd>
+    </dl>
+  </dd>
+  <dt id="monitor"><a class="permalink" href="#monitor"><code class="Cm">monitor</code></a>
+    [<var class="Ar">port</var>]</dt>
+  <dd>Show each packet heard on the ports, or on <var class="Ar">port</var>, as
+      text until interrupted. What comes from APRS-IS, or is sent, is not
+    shown.</dd>
+  <dt id="beacon"><a class="permalink" href="#beacon"><code class="Cm">beacon
+    list</code></a></dt>
+  <dd>List the station's position and status, and its objects and items: where
+      each is, when it was last sent, how long until it is next sent, and its
+      ports, with its comment or status text below. The next time is not shown
+      while there is nowhere up to send it.</dd>
+  <dt id="object"><a class="permalink" href="#object"><code class="Cm">object
+    list</code></a></dt>
+  <dd style="width: auto;">&#x00A0;</dd>
+  <dt id="item"><a class="permalink" href="#item"><code class="Cm">item
+    list</code></a></dt>
+  <dd>List only the objects, or only the items.</dd>
+  <dt id="object~2"><a class="permalink" href="#object~2"><code class="Cm">object
+    add</code></a> <var class="Ar">name lat lon symbol</var>
+    [<var class="Ar">comment ...</var>]</dt>
+  <dd style="width: auto;">&#x00A0;</dd>
+  <dt id="item~2"><a class="permalink" href="#item~2"><code class="Cm">item
+    add</code></a> <var class="Ar">name lat lon symbol</var>
+    [<var class="Ar">comment ...</var>]</dt>
+  <dd>Add an object or item, or replace the object or item with that name. Upper
+      and lower case are different in <var class="Ar">name</var>.
+      <var class="Ar">lat</var> and <var class="Ar">lon</var> are in decimal
+      degrees followed by the hemisphere, as in
+      &#x2018;<code class="Li">57.1303N 2.1039W</code>&#x2019;, and
+      <var class="Ar">symbol</var> is the symbol table and code, such as
+      &#x2018;<code class="Li">\;</code>&#x2019; for a park or picnic area. The
+      remaining arguments form the comment.
+    <p class="Pp">It is sent at once to APRS-IS and on the ports of the
+        top-level <code class="Ic">transmit on</code> line in
+        <a class="Xr" aria-label="aprsd.conf, section 5">aprsd.conf(5)</a>,
+        which also describes how it is repeated, and what happens if another
+        station uses the same name. It is refused if one of the ports has no
+        room for it in its <code class="Ic">net-time</code>.</p>
+  </dd>
+  <dt id="object~3"><a class="permalink" href="#object~3"><code class="Cm">object
+    kill</code></a> <var class="Ar">name</var></dt>
+  <dd style="width: auto;">&#x00A0;</dd>
+  <dt id="item~3"><a class="permalink" href="#item~3"><code class="Cm">item
+    kill</code></a> <var class="Ar">name</var></dt>
+  <dd>Kill the object or item with that name, so that it is taken off maps. It
+      is sent marked as killed at once, again more often for a while, and a last
+      time after the port's <code class="Ic">net-time</code>, and then
+      forgotten.</dd>
+</dl>
+<p class="Pp">Objects and items added or killed with
+    <code class="Nm">aprsctl</code> are not saved: when
+    <a class="Xr" aria-label="aprsd, section 8">aprsd(8)</a> restarts it starts
+    again from <a class="Xr" aria-label="aprsd.conf, section
+    5">aprsd.conf(5)</a>.</p>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="FILES"><a class="permalink" href="#FILES">FILES</a></h2>
+<dl class="Bl-tag Bl-compact">
+  <dt><span class="Pa">/var/run/aprsd.sock</span></dt>
+  <dd>Default control socket.</dd>
+</dl>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="EXAMPLES"><a class="permalink" href="#EXAMPLES">EXAMPLES</a></h2>
+<div class="Bd Bd-indent Li">
+<pre>$ aprsctl station show n0call-9
+Station N0CALL-9
+  Heard on vhf0, 5 packets, last 00:00:42 ago, first 00:31:07 ago
+  Path: WIDE1-1*,WIDE2-1
+  Heard via digipeater
+  Digipeater hops on RF: 1
+  Position: 57.149500N 2.096400W, symbol /&gt;, 00:00:42 ago
+  Comment: mobile</pre>
+</div>
+<p class="Pp">Put a picnic area on the map for an afternoon, then take it
+  off:</p>
+<div class="Bd Pp Bd-indent Li">
+<pre># aprsctl object add PARK 57.1303N 2.1039W '\;' Duthie Park picnic
+# aprsctl object kill PARK</pre>
+</div>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="SEE_ALSO"><a class="permalink" href="#SEE_ALSO">SEE
+  ALSO</a></h2>
+<p class="Pp"><a class="Xr" aria-label="aprsd.conf, section
+    5">aprsd.conf(5)</a>, <a class="Xr" aria-label="aprsd, section
+    8">aprsd(8)</a></p>
+</section>
+</main>
+<div class="foot" role="doc-pagefooter" aria-label="Manual footer
+  line"><span class="foot-left">OpenBSD 8.0</span>
+  <span class="foot-date">December 25, 2026</span>
+  <span class="foot-right">APRSCTL(8)</span></div>
+</body>
+</html>

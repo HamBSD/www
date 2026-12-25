@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+  </style>
+  <title>AX25_ATON(3)</title>
+</head>
+<!-- This is an automatically generated file.  Do not edit.
+   Copyright (c) 2026 Iain R. Learmonth <irl@hambsd.org>
+  
+   Permission to use, copy, modify, and distribute this software for any
+   purpose with or without fee is hereby granted, provided that the above
+   copyright notice and this permission notice appear in all copies.
+  
+   THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+   WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+   MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+   ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+   WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+   ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+   OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+   -->
+<body>
+<div class="head" role="doc-pageheader" aria-label="Manual header
+  line"><span class="head-ltitle">AX25_ATON(3)</span>
+  <span class="head-vol">Library Functions Manual</span>
+  <span class="head-rtitle">AX25_ATON(3)</span></div>
+<main class="manual-text">
+<section class="Sh">
+<h2 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h2>
+<p class="Pp"><code class="Nm">ax25_aton</code>,
+    <code class="Nm">ax25_ntoa</code>, <code class="Nm">ax25_ntop</code>,
+    <code class="Nm">ax25_addr_valid</code>,
+    <code class="Nm">ax25_addr_ssid</code>,
+    <code class="Nm">ax25_addr_set_ssid</code>,
+    <code class="Nm">ax25_addr_eq</code>, <code class="Nm">ax25_call_eq</code>,
+    <code class="Nm">ax25_addr_is</code>,
+    <code class="Nm">ax25_digi_used</code>,
+    <code class="Nm">ax25_digi_set_used</code> &#x2014;
+    <span class="Nd" role="doc-subtitle">convert, compare and change AX.25
+    addresses</span></p>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="SYNOPSIS"><a class="permalink" href="#SYNOPSIS">SYNOPSIS</a></h2>
+<p class="Pp"><code class="In">#include
+    &lt;<a class="In">ham/ax25.h</a>&gt;</code></p>
+<p class="Pp"><var class="Ft">int</var>
+  <br/>
+  <code class="Fn">ax25_aton</code>(<var class="Fa" style="white-space: nowrap;">const
+    char *s</var>, <var class="Fa" style="white-space: nowrap;">struct ax25_addr
+    *addr</var>);</p>
+<p class="Pp"><var class="Ft">char *</var>
+  <br/>
+  <code class="Fn">ax25_ntoa</code>(<var class="Fa" style="white-space: nowrap;">const
+    struct ax25_addr *addr</var>);</p>
+<p class="Pp"><var class="Ft">const char *</var>
+  <br/>
+  <code class="Fn">ax25_ntop</code>(<var class="Fa" style="white-space: nowrap;">const
+    struct ax25_addr *addr</var>,
+    <var class="Fa" style="white-space: nowrap;">char *buf</var>,
+    <var class="Fa" style="white-space: nowrap;">size_t len</var>);</p>
+<p class="Pp"><var class="Ft">int</var>
+  <br/>
+  <code class="Fn">ax25_addr_valid</code>(<var class="Fa" style="white-space: nowrap;">const
+    struct ax25_addr *addr</var>);</p>
+<p class="Pp"><var class="Ft">int</var>
+  <br/>
+  <code class="Fn">ax25_addr_ssid</code>(<var class="Fa" style="white-space: nowrap;">const
+    struct ax25_addr *addr</var>);</p>
+<p class="Pp"><var class="Ft">int</var>
+  <br/>
+  <code class="Fn">ax25_addr_set_ssid</code>(<var class="Fa" style="white-space: nowrap;">struct
+    ax25_addr *addr</var>, <var class="Fa" style="white-space: nowrap;">int
+    ssid</var>);</p>
+<p class="Pp"><var class="Ft">int</var>
+  <br/>
+  <code class="Fn">ax25_addr_eq</code>(<var class="Fa" style="white-space: nowrap;">const
+    struct ax25_addr *a</var>,
+    <var class="Fa" style="white-space: nowrap;">const struct ax25_addr
+    *b</var>);</p>
+<p class="Pp"><var class="Ft">int</var>
+  <br/>
+  <code class="Fn">ax25_call_eq</code>(<var class="Fa" style="white-space: nowrap;">const
+    struct ax25_addr *a</var>,
+    <var class="Fa" style="white-space: nowrap;">const struct ax25_addr
+    *b</var>);</p>
+<p class="Pp"><var class="Ft">int</var>
+  <br/>
+  <code class="Fn">ax25_addr_is</code>(<var class="Fa" style="white-space: nowrap;">const
+    struct ax25_addr *addr</var>,
+    <var class="Fa" style="white-space: nowrap;">const char *call</var>);</p>
+<p class="Pp"><var class="Ft">int</var>
+  <br/>
+  <code class="Fn">ax25_digi_used</code>(<var class="Fa" style="white-space: nowrap;">const
+    struct ax25_addr *addr</var>);</p>
+<p class="Pp"><var class="Ft">void</var>
+  <br/>
+  <code class="Fn">ax25_digi_set_used</code>(<var class="Fa" style="white-space: nowrap;">struct
+    ax25_addr *addr</var>, <var class="Fa" style="white-space: nowrap;">int
+    used</var>);</p>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="DESCRIPTION"><a class="permalink" href="#DESCRIPTION">DESCRIPTION</a></h2>
+<p class="Pp">An AX.25 address is a callsign of up to six letters and digits,
+    and a secondary station identifier (SSID) from 0 to 15.
+    <var class="Vt">struct ax25_addr</var> holds one in the form that is sent in
+    a frame:</p>
+<div class="Bd Pp Bd-indent Li">
+<pre>struct ax25_addr {
+	uint8_t	 octet[AX25_ADDR_LEN];
+};</pre>
+</div>
+<p class="Pp">The last octet holds the SSID, and bits that depend on where in
+    the frame the address is.</p>
+<p class="Pp">Programs that use these functions must be linked with
+    <code class="Fl">-lham</code>.</p>
+<p class="Pp" id="ax25_aton"><a class="permalink" href="#ax25_aton"><code class="Fn">ax25_aton</code></a>()
+    converts the string <var class="Fa">s</var>, such as &#x201C;N0CALL&#x201D;
+    or &#x201C;N0CALL-10&#x201D;, to an address and stores it in
+    <var class="Fa">addr</var>. Lower case letters are converted to upper
+  case.</p>
+<p class="Pp" id="ax25_ntop"><a class="permalink" href="#ax25_ntop"><code class="Fn">ax25_ntop</code></a>()
+    writes <var class="Fa">addr</var> as a string to <var class="Fa">buf</var>,
+    which is <var class="Fa">len</var> bytes long.
+    <code class="Dv">AX25_ADDRSTRLEN</code> bytes are always enough. An SSID of
+    0 is left out.</p>
+<p class="Pp" id="ax25_ntoa"><a class="permalink" href="#ax25_ntoa"><code class="Fn">ax25_ntoa</code></a>()
+    returns the same string in a static buffer.</p>
+<p class="Pp" id="ax25_addr_valid"><a class="permalink" href="#ax25_addr_valid"><code class="Fn">ax25_addr_valid</code></a>()
+    checks that the callsign in <var class="Fa">addr</var> is one or more upper
+    case letters or digits, padded with spaces.</p>
+<p class="Pp" id="ax25_addr_ssid"><a class="permalink" href="#ax25_addr_ssid"><code class="Fn">ax25_addr_ssid</code></a>()
+    returns the SSID of <var class="Fa">addr</var>.
+    <a class="permalink" href="#ax25_addr_set_ssid"><code class="Fn" id="ax25_addr_set_ssid">ax25_addr_set_ssid</code></a>()
+    changes it to <var class="Fa">ssid</var>, and nothing else in the
+  address.</p>
+<p class="Pp" id="ax25_addr_eq"><a class="permalink" href="#ax25_addr_eq"><code class="Fn">ax25_addr_eq</code></a>()
+    checks if two addresses have the same callsign and SSID. The other bits of
+    the last octet are ignored, so addresses should be compared with this
+    function and not with <a class="Xr" aria-label="memcmp, section
+    3">memcmp(3)</a>.
+    <a class="permalink" href="#ax25_call_eq"><code class="Fn" id="ax25_call_eq">ax25_call_eq</code></a>()
+    ignores the SSID as well.</p>
+<p class="Pp" id="ax25_addr_is"><a class="permalink" href="#ax25_addr_is"><code class="Fn">ax25_addr_is</code></a>()
+    checks if the callsign in <var class="Fa">addr</var> is
+    <var class="Fa">call</var>, which must be 1 to 6 upper case characters with
+    no SSID. The SSID of <var class="Fa">addr</var> is ignored.</p>
+<p class="Pp" id="ax25_digi_used"><a class="permalink" href="#ax25_digi_used"><code class="Fn">ax25_digi_used</code></a>()
+    checks if a digipeater has repeated the frame that the address
+    <var class="Fa">addr</var> is from.
+    <a class="permalink" href="#ax25_digi_set_used"><code class="Fn" id="ax25_digi_set_used">ax25_digi_set_used</code></a>()
+    marks the digipeater as one that has if <var class="Fa">used</var> is not 0,
+    or as one that has not if it is 0. These two are only meaningful for the
+    address of a digipeater.</p>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="RETURN_VALUES"><a class="permalink" href="#RETURN_VALUES">RETURN
+  VALUES</a></h2>
+<p class="Pp"><code class="Fn">ax25_aton</code>() returns 1, or 0 if
+    <var class="Fa">s</var> is not a valid address, in which case
+    <var class="Fa">addr</var> is not changed.</p>
+<p class="Pp"><code class="Fn">ax25_ntoa</code>() returns the string, or
+    <code class="Dv">NULL</code> with <var class="Va">errno</var> set if
+    <var class="Fa">addr</var> is not valid.</p>
+<p class="Pp"><code class="Fn">ax25_ntop</code>() returns
+    <var class="Fa">buf</var>, or <code class="Dv">NULL</code> with
+    <var class="Va">errno</var> set if <var class="Fa">addr</var> is not valid
+    or does not fit in <var class="Fa">buf</var>.</p>
+<p class="Pp"><code class="Fn">ax25_addr_ssid</code>() returns a number from 0
+    to 15. <code class="Fn">ax25_addr_set_ssid</code>() returns 0, or -1 if
+    <var class="Fa">ssid</var> is not such a number, in which case
+    <var class="Fa">addr</var> is not changed.</p>
+<p class="Pp"><code class="Fn">ax25_addr_valid</code>(),
+    <code class="Fn">ax25_addr_eq</code>(),
+    <code class="Fn">ax25_call_eq</code>(),
+    <code class="Fn">ax25_addr_is</code>() and
+    <code class="Fn">ax25_digi_used</code>() return 1 if what they check is true
+    and 0 if not.</p>
+<p class="Pp"><code class="Fn">ax25_aton</code>(),
+    <code class="Fn">ax25_ntoa</code>() and <code class="Fn">ax25_ntop</code>()
+    follow the conventions of <a class="Xr" aria-label="inet_aton, section
+    3">inet_aton(3)</a>, <a class="Xr" aria-label="inet_ntoa, section
+    3">inet_ntoa(3)</a> and <a class="Xr" aria-label="inet_ntop, section
+    3">inet_ntop(3)</a>, except that <code class="Fn">ax25_ntoa</code>() can
+    fail.</p>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="ERRORS"><a class="permalink" href="#ERRORS">ERRORS</a></h2>
+<p class="Pp"><code class="Fn">ax25_ntoa</code>() and
+    <code class="Fn">ax25_ntop</code>() set <var class="Va">errno</var> as
+    follows:</p>
+<dl class="Bl-tag">
+  <dt id="EINVAL">[<a class="permalink" href="#EINVAL"><code class="Er">EINVAL</code></a>]</dt>
+  <dd><var class="Fa">addr</var> is not valid.</dd>
+  <dt id="ENOSPC">[<a class="permalink" href="#ENOSPC"><code class="Er">ENOSPC</code></a>]</dt>
+  <dd><var class="Fa">buf</var> is too small. Only
+      <code class="Fn">ax25_ntop</code>() sets this.</dd>
+</dl>
+<p class="Pp">The other functions do not set <var class="Va">errno</var>.</p>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="SEE_ALSO"><a class="permalink" href="#SEE_ALSO">SEE
+  ALSO</a></h2>
+<p class="Pp"><a class="Xr" aria-label="ax25_parse, section
+    3">ax25_parse(3)</a>, <a class="Xr" aria-label="inet_aton, section
+    3">inet_aton(3)</a>, <a class="Xr" aria-label="inet_ntop, section
+    3">inet_ntop(3)</a>, <a class="Xr" aria-label="tnc2_parse, section
+    3">tnc2_parse(3)</a></p>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="STANDARDS"><a class="permalink" href="#STANDARDS">STANDARDS</a></h2>
+<p class="Pp"><span class="Rs"><cite class="RsB">AX.25 Link Access Protocol for
+    Amateur Packet Radio</cite>, <span class="RsD">1998</span>,
+    <span class="RsO">Version 2.2</span>.</span></p>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="CAVEATS"><a class="permalink" href="#CAVEATS">CAVEATS</a></h2>
+<p class="Pp">Each call of <code class="Fn">ax25_ntoa</code>() overwrites the
+    string that the last one returned, so it cannot be used twice in one call of
+    <a class="Xr" aria-label="printf, section 3">printf(3)</a>, or in more than
+    one thread. Use <code class="Fn">ax25_ntop</code>() there.</p>
+</section>
+</main>
+<div class="foot" role="doc-pagefooter" aria-label="Manual footer
+  line"><span class="foot-left">OpenBSD 8.0</span>
+  <span class="foot-date">December 24, 2026</span>
+  <span class="foot-right">AX25_ATON(3)</span></div>
+</body>
+</html>

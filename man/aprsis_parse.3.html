@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+  </style>
+  <title>APRSIS_PARSE(3)</title>
+</head>
+<!-- This is an automatically generated file.  Do not edit.
+   Copyright (c) 2026 Iain R. Learmonth <irl@hambsd.org>
+  
+   Permission to use, copy, modify, and distribute this software for any
+   purpose with or without fee is hereby granted, provided that the above
+   copyright notice and this permission notice appear in all copies.
+  
+   THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+   WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+   MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+   ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+   WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+   ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+   OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+   -->
+<body>
+<div class="head" role="doc-pageheader" aria-label="Manual header
+  line"><span class="head-ltitle">APRSIS_PARSE(3)</span>
+  <span class="head-vol">Library Functions Manual</span>
+  <span class="head-rtitle">APRSIS_PARSE(3)</span></div>
+<main class="manual-text">
+<section class="Sh">
+<h2 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h2>
+<p class="Pp"><code class="Nm">aprsis_parse</code> &#x2014;
+    <span class="Nd" role="doc-subtitle">read packets from APRS-IS</span></p>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="SYNOPSIS"><a class="permalink" href="#SYNOPSIS">SYNOPSIS</a></h2>
+<p class="Pp"><code class="In">#include
+    &lt;<a class="In">ham/aprsis.h</a>&gt;</code></p>
+<p class="Pp"><var class="Ft">int</var>
+  <br/>
+  <code class="Fn">aprsis_parse</code>(<var class="Fa" style="white-space: nowrap;">const
+    char *line</var>, <var class="Fa" style="white-space: nowrap;">size_t
+    len</var>, <var class="Fa" style="white-space: nowrap;">struct aprsis_packet
+    *packet</var>);</p>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="DESCRIPTION"><a class="permalink" href="#DESCRIPTION">DESCRIPTION</a></h2>
+<p class="Pp">The APRS Internet Service (APRS-IS) carries packets as lines of
+    text, in the TNC2 format:</p>
+<p class="Pp"></p>
+<div class="Bd
+  Bd-indent"><code class="Li">N0CALL-9&gt;APRS,WIDE1*,qAR,N0CALL-10:&gt;Hello</code></div>
+<p class="Pp">APRS-IS allows callsigns that AX.25 does not, and adds a q
+    construct to the path, which says how the packet came to APRS-IS.</p>
+<p class="Pp">Programs that use this function must be linked with
+    <code class="Fl">-lham</code>.</p>
+<p class="Pp" id="aprsis_parse"><a class="permalink" href="#aprsis_parse"><code class="Fn">aprsis_parse</code></a>()
+    reads the <var class="Fa">len</var> bytes of <var class="Fa">line</var>, a
+    line without its CR and LF, and fills in <var class="Fa">packet</var>:</p>
+<div class="Bd Pp Bd-indent Li">
+<pre>struct aprsis_packet {
+	char		 src[APRSIS_CALL_MAX + 1];
+	char		 dst[APRSIS_CALL_MAX + 1];
+	const char	*path[APRSIS_PATH_MAX];
+	int		 npath;
+	int		 q;
+	const char	*info;
+	size_t		 infolen;
+	/* and private members */
+};</pre>
+</div>
+<p class="Pp"><var class="Fa">src</var>, <var class="Fa">dst</var> and the
+    <var class="Fa">npath</var> elements of <var class="Fa">path</var> are
+    strings. The elements of <var class="Fa">path</var> point into
+    <var class="Fa">packet</var>, so it must not be copied by assignment. An
+    element keeps its asterisk, if it has one. <var class="Fa">q</var> is the
+    index in <var class="Fa">path</var> of the q construct, or -1 if there is
+    none. The elements before it are the path that the packet had when it came
+    to APRS-IS, and those after it are callsigns and the names or addresses of
+    servers. <var class="Fa">info</var> is the information field, of
+    <var class="Fa">infolen</var> bytes. It points into
+    <var class="Fa">line</var> and does not end with a NUL.</p>
+<p class="Pp">A line is a packet if:</p>
+<ul class="Bl-bullet">
+  <li>It is at most <code class="Dv">APRSIS_MAXLINE</code> bytes long, and has
+      no CR or LF.</li>
+  <li>The source, the destination and each element of the path are callsigns of
+      up to <code class="Dv">APRSIS_CALL_MAX</code> characters: letters of
+      either case and digits, which can be followed by one hyphen and an SSID of
+      letters and digits. In the path, the SSID is one or two characters and not
+      &#x2018;<code class="Li">0</code>&#x2019;, and an element can end with an
+      asterisk, which is not counted.</li>
+  <li>There is at most one q construct, and it is not the last element of the
+      path. After it, an element can also be an IPv4 address (8 hexadecimal
+      digits) or an IPv6 address (32 hexadecimal digits).</li>
+  <li>The information field is not empty.</li>
+</ul>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="RETURN_VALUES"><a class="permalink" href="#RETURN_VALUES">RETURN
+  VALUES</a></h2>
+<p class="Pp"><code class="Fn">aprsis_parse</code>() returns 0, or -1 if the
+    line is not a packet, such as a comment from the server, which starts with
+    &#x2018;<code class="Li">#</code>&#x2019;. In that case,
+    <var class="Fa">packet</var> must not be used. <var class="Va">errno</var>
+    is not set.</p>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="SEE_ALSO"><a class="permalink" href="#SEE_ALSO">SEE
+  ALSO</a></h2>
+<p class="Pp"><a class="Xr" aria-label="tnc2_parse, section
+  3">tnc2_parse(3)</a></p>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="STANDARDS"><a class="permalink" href="#STANDARDS">STANDARDS</a></h2>
+<p class="Pp"><span class="Rs"><cite class="RsB">Connecting to APRS-IS</cite>,
+    <a class="RsU" href="http://www.aprs-is.net/Connecting.aspx">http://www.aprs-is.net/Connecting.aspx</a>.</span></p>
+<p class="Pp"><code class="Fn">aprsis_parse</code>() accepts some packets that
+    break the rules on that page, as aprsc relays them. A callsign can be
+    shorter than three characters, and the SSID of the source or the destination
+    can be &#x2018;<code class="Li">0</code>&#x2019; or longer than two
+    characters.</p>
+</section>
+</main>
+<div class="foot" role="doc-pagefooter" aria-label="Manual footer
+  line"><span class="foot-left">OpenBSD 8.0</span>
+  <span class="foot-date">December 24, 2026</span>
+  <span class="foot-right">APRSIS_PARSE(3)</span></div>
+</body>
+</html>
