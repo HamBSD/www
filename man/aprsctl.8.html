@@ -119,9 +119,14 @@
   </dd>
   <dt id="monitor"><a class="permalink" href="#monitor"><code class="Cm">monitor</code></a>
     [<var class="Ar">port</var>]</dt>
-  <dd>Show each packet heard on the ports, or on <var class="Ar">port</var>, as
-      text until interrupted. Anything but printable ASCII is shown as an octal
-      escape. What comes from APRS-IS, or is sent, is not shown.</dd>
+  <dd>Show each packet heard or sent on the ports, or on
+      <var class="Ar">port</var>, as text until interrupted. After the time and
+      the port, &#x201C;rx&#x201D; marks a packet that was heard, and
+      &#x201C;tx&#x201D; one that was sent. Sent packets are beacons, objects
+      and items, replies to queries, and what is digipeated or gated from
+      APRS-IS. A packet that has to wait is shown when it is sent, and one that
+      is dropped is not shown. Anything but printable ASCII is shown as an octal
+      escape. Traffic to and from APRS-IS cannot be monitored.</dd>
   <dt id="beacon"><a class="permalink" href="#beacon"><code class="Cm">beacon
     list</code></a></dt>
   <dd>List the station's position and status, and its objects and items: where
@@ -204,6 +209,12 @@ Station N0CALL-9
   Position: 57.149500N 2.096400W, symbol /&gt;, 00:00:42 ago
   Comment: mobile</pre>
 </div>
+<p class="Pp">Watch a packet being digipeated:</p>
+<div class="Bd Pp Bd-indent Li">
+<pre>$ aprsctl monitor vhf0
+14:02:31 vhf0: rx G4AAA&gt;APRS,WIDE1-1:&gt;testing
+14:02:31 vhf0: tx G4AAA&gt;APRS,N0CALL-10*:&gt;testing</pre>
+</div>
 <p class="Pp">Put a picnic area on the map for an afternoon, then take it
   off:</p>
 <div class="Bd Pp Bd-indent Li">
@@ -222,6 +233,6 @@ Station N0CALL-9
 </main>
 <div class="foot" role="doc-pagefooter" aria-label="Manual footer
   line"><span class="foot-left">HamBSD</span> <span class="foot-date">December
-  25, 2026</span> <span class="foot-right">APRSCTL(8)</span></div>
+  26, 2026</span> <span class="foot-right">APRSCTL(8)</span></div>
 </body>
 </html>
