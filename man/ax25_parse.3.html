@@ -1,5 +1,11 @@
 <!DOCTYPE html>
 <html>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="stylesheet" href="mandoc.css" type="text/css" media="all"/>
+  <title>AX25_PARSE(3)</title>
+</head>
 <!-- This is an automatically generated file.  Do not edit.
    Copyright (c) 2026 Iain R. Learmonth <irl@hambsd.org>
   
@@ -15,40 +21,21 @@
    ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
    OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
    -->
-<head>
-  <meta charset="utf-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <style>
-    table.head, table.foot { width: 100%; }
-    td.head-rtitle, td.foot-os { text-align: right; }
-    td.head-vol { text-align: center; }
-    .Nd, .Bf, .Op { display: inline; }
-    .Pa, .Ad { font-style: italic; }
-    .Ms { font-weight: bold; }
-    .Bl-diag > dt { font-weight: bold; }
-    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
-      font-family: inherit; }
-  </style>
-  <title>AX25_PARSE(3)</title>
-</head>
 <body>
-<table class="head">
-  <tr>
-    <td class="head-ltitle">AX25_PARSE(3)</td>
-    <td class="head-vol">Library Functions Manual</td>
-    <td class="head-rtitle">AX25_PARSE(3)</td>
-  </tr>
-</table>
-<div class="manual-text">
+<div class="head" role="doc-pageheader" aria-label="Manual header
+  line"><span class="head-ltitle">AX25_PARSE(3)</span>
+  <span class="head-vol">Library Functions Manual</span>
+  <span class="head-rtitle">AX25_PARSE(3)</span></div>
+<main class="manual-text">
 <section class="Sh">
-<h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+<h2 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h2>
 <p class="Pp"><code class="Nm">ax25_parse</code>,
     <code class="Nm">ax25_encode</code>,
-    <code class="Nm">ax25_set_command</code> &#x2014; <span class="Nd">read and
-    build AX.25 frames</span></p>
+    <code class="Nm">ax25_set_command</code> &#x2014;
+    <span class="Nd" role="doc-subtitle">read and build AX.25 frames</span></p>
 </section>
 <section class="Sh">
-<h1 class="Sh" id="SYNOPSIS"><a class="permalink" href="#SYNOPSIS">SYNOPSIS</a></h1>
+<h2 class="Sh" id="SYNOPSIS"><a class="permalink" href="#SYNOPSIS">SYNOPSIS</a></h2>
 <p class="Pp"><code class="In">#include
     &lt;<a class="In">ham/ax25.h</a>&gt;</code></p>
 <p class="Pp"><var class="Ft">int</var>
@@ -70,7 +57,7 @@
     command</var>);</p>
 </section>
 <section class="Sh">
-<h1 class="Sh" id="DESCRIPTION"><a class="permalink" href="#DESCRIPTION">DESCRIPTION</a></h1>
+<h2 class="Sh" id="DESCRIPTION"><a class="permalink" href="#DESCRIPTION">DESCRIPTION</a></h2>
 <p class="Pp">These functions convert between an AX.25 frame and
     <var class="Vt">struct ax25_frame</var>. The frame is as KISS carries it,
     without flags or a frame check sequence.</p>
@@ -125,8 +112,8 @@
     be called after they are filled in.</p>
 </section>
 <section class="Sh">
-<h1 class="Sh" id="RETURN_VALUES"><a class="permalink" href="#RETURN_VALUES">RETURN
-  VALUES</a></h1>
+<h2 class="Sh" id="RETURN_VALUES"><a class="permalink" href="#RETURN_VALUES">RETURN
+  VALUES</a></h2>
 <p class="Pp"><code class="Fn">ax25_parse</code>() returns 0, or -1 if the frame
     is not plausible AX.25: if it is shorter than
     <code class="Dv">AX25_MIN_FRAME</code> bytes, longer than
@@ -141,7 +128,7 @@
 <p class="Pp">Neither function sets <var class="Va">errno</var>.</p>
 </section>
 <section class="Sh">
-<h1 class="Sh" id="EXAMPLES"><a class="permalink" href="#EXAMPLES">EXAMPLES</a></h1>
+<h2 class="Sh" id="EXAMPLES"><a class="permalink" href="#EXAMPLES">EXAMPLES</a></h2>
 <p class="Pp">Build an APRS status report:</p>
 <div class="Bd Pp Bd-indent Li">
 <pre>const char *text = &quot;&gt;Hello&quot;;
@@ -165,31 +152,31 @@ if ((n = ax25_encode(&amp;f, buf, sizeof(buf))) == -1)
 </div>
 </section>
 <section class="Sh">
-<h1 class="Sh" id="SEE_ALSO"><a class="permalink" href="#SEE_ALSO">SEE
-  ALSO</a></h1>
-<p class="Pp"><a class="Xr" href="ax25_aton.3.html">ax25_aton(3)</a>,
-    <a class="Xr" href="kiss_decode.3.html">kiss_decode(3)</a>,
-    <a class="Xr" href="tnc2_parse.3.html">tnc2_parse(3)</a></p>
+<h2 class="Sh" id="SEE_ALSO"><a class="permalink" href="#SEE_ALSO">SEE
+  ALSO</a></h2>
+<p class="Pp"><a class="Xr" href="ax25_aton.3.html" aria-label="ax25_aton,
+    section 3">ax25_aton(3)</a>,
+    <a class="Xr" href="kiss_decode.3.html" aria-label="kiss_decode,
+    section 3">kiss_decode(3)</a>,
+    <a class="Xr" href="tnc2_parse.3.html" aria-label="tnc2_parse,
+    section 3">tnc2_parse(3)</a></p>
 </section>
 <section class="Sh">
-<h1 class="Sh" id="STANDARDS"><a class="permalink" href="#STANDARDS">STANDARDS</a></h1>
-<p class="Pp"><cite class="Rs"><span class="RsT">AX.25 Link Access Protocol for
-    Amateur Packet Radio</span>, <span class="RsD">1998</span>,
-    <span class="RsO">Version 2.2</span>.</cite></p>
+<h2 class="Sh" id="STANDARDS"><a class="permalink" href="#STANDARDS">STANDARDS</a></h2>
+<p class="Pp"><span class="Rs"><cite class="RsB">AX.25 Link Access Protocol for
+    Amateur Packet Radio</cite>, <span class="RsD">1998</span>,
+    <span class="RsO">Version 2.2</span>.</span></p>
 </section>
 <section class="Sh">
-<h1 class="Sh" id="CAVEATS"><a class="permalink" href="#CAVEATS">CAVEATS</a></h1>
+<h2 class="Sh" id="CAVEATS"><a class="permalink" href="#CAVEATS">CAVEATS</a></h2>
 <p class="Pp">The control field is one byte, as in a modulo 8 connection. In a
     modulo 128 connection, I and S frames have two, but nothing in the frame
     says so. <code class="Fn">ax25_parse</code>() takes the second one for the
     protocol identifier or the start of the information field.</p>
 </section>
-</div>
-<table class="foot">
-  <tr>
-    <td class="foot-date">December 24, 2026</td>
-    <td class="foot-os">OpenBSD</td>
-  </tr>
-</table>
+</main>
+<div class="foot" role="doc-pagefooter" aria-label="Manual footer
+  line"><span class="foot-left">OpenBSD</span> <span class="foot-date">December
+  24, 2026</span> <span class="foot-right">AX25_PARSE(3)</span></div>
 </body>
 </html>

@@ -1,5 +1,11 @@
 <!DOCTYPE html>
 <html>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="stylesheet" href="mandoc.css" type="text/css" media="all"/>
+  <title>KISS_DECODE(3)</title>
+</head>
 <!-- This is an automatically generated file.  Do not edit.
    Copyright (c) 2026 Iain R. Learmonth <irl@hambsd.org>
   
@@ -15,33 +21,14 @@
    ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
    OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
    -->
-<head>
-  <meta charset="utf-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <style>
-    table.head, table.foot { width: 100%; }
-    td.head-rtitle, td.foot-os { text-align: right; }
-    td.head-vol { text-align: center; }
-    .Nd, .Bf, .Op { display: inline; }
-    .Pa, .Ad { font-style: italic; }
-    .Ms { font-weight: bold; }
-    .Bl-diag > dt { font-weight: bold; }
-    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
-      font-family: inherit; }
-  </style>
-  <title>KISS_DECODE(3)</title>
-</head>
 <body>
-<table class="head">
-  <tr>
-    <td class="head-ltitle">KISS_DECODE(3)</td>
-    <td class="head-vol">Library Functions Manual</td>
-    <td class="head-rtitle">KISS_DECODE(3)</td>
-  </tr>
-</table>
-<div class="manual-text">
+<div class="head" role="doc-pageheader" aria-label="Manual header
+  line"><span class="head-ltitle">KISS_DECODE(3)</span>
+  <span class="head-vol">Library Functions Manual</span>
+  <span class="head-rtitle">KISS_DECODE(3)</span></div>
+<main class="manual-text">
 <section class="Sh">
-<h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+<h2 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h2>
 <p class="Pp"><code class="Nm">kiss_decoder_new</code>,
     <code class="Nm">kiss_decoder_free</code>,
     <code class="Nm">kiss_decode</code>,
@@ -49,10 +36,11 @@
     <code class="Nm">kiss_decoder_errors</code>,
     <code class="Nm">kiss_encode</code>, <code class="Nm">KISS_PORT</code>,
     <code class="Nm">KISS_TYPE</code>, <code class="Nm">KISS_MKCMD</code>
-    &#x2014; <span class="Nd">exchange frames with a KISS TNC</span></p>
+    &#x2014; <span class="Nd" role="doc-subtitle">exchange frames with a KISS
+    TNC</span></p>
 </section>
 <section class="Sh">
-<h1 class="Sh" id="SYNOPSIS"><a class="permalink" href="#SYNOPSIS">SYNOPSIS</a></h1>
+<h2 class="Sh" id="SYNOPSIS"><a class="permalink" href="#SYNOPSIS">SYNOPSIS</a></h2>
 <p class="Pp"><code class="In">#include
     &lt;<a class="In">ham/kiss.h</a>&gt;</code></p>
 <p class="Pp"><var class="Ft">typedef void</var>
@@ -97,7 +85,7 @@
     <var class="Fa" style="white-space: nowrap;">type</var>);</p>
 </section>
 <section class="Sh">
-<h1 class="Sh" id="DESCRIPTION"><a class="permalink" href="#DESCRIPTION">DESCRIPTION</a></h1>
+<h2 class="Sh" id="DESCRIPTION"><a class="permalink" href="#DESCRIPTION">DESCRIPTION</a></h2>
 <p class="Pp">KISS is a protocol for exchanging frames with a terminal node
     controller (TNC) or a software modem over a stream, such as a serial line or
     a TCP connection. Each KISS frame is a command byte followed by data. These
@@ -164,8 +152,8 @@
     and not a type. It tells a TNC to leave KISS mode.</p>
 </section>
 <section class="Sh">
-<h1 class="Sh" id="RETURN_VALUES"><a class="permalink" href="#RETURN_VALUES">RETURN
-  VALUES</a></h1>
+<h2 class="Sh" id="RETURN_VALUES"><a class="permalink" href="#RETURN_VALUES">RETURN
+  VALUES</a></h2>
 <p class="Pp"><code class="Fn">kiss_decoder_new</code>() returns a decoder, or
     <code class="Dv">NULL</code> with <var class="Va">errno</var> set if there
     is not enough memory.</p>
@@ -175,7 +163,7 @@
     byte. It does not set <var class="Va">errno</var>.</p>
 </section>
 <section class="Sh">
-<h1 class="Sh" id="EXAMPLES"><a class="permalink" href="#EXAMPLES">EXAMPLES</a></h1>
+<h2 class="Sh" id="EXAMPLES"><a class="permalink" href="#EXAMPLES">EXAMPLES</a></h2>
 <p class="Pp">Print the source of each AX.25 frame read from
     <var class="Va">fd</var>:</p>
 <div class="Bd Pp Bd-indent Li">
@@ -206,23 +194,21 @@ heard(void *arg, uint8_t cmd, const uint8_t *data, size_t len)
 </div>
 </section>
 <section class="Sh">
-<h1 class="Sh" id="SEE_ALSO"><a class="permalink" href="#SEE_ALSO">SEE
-  ALSO</a></h1>
-<p class="Pp"><a class="Xr" href="ax25_parse.3.html">ax25_parse(3)</a></p>
+<h2 class="Sh" id="SEE_ALSO"><a class="permalink" href="#SEE_ALSO">SEE
+  ALSO</a></h2>
+<p class="Pp"><a class="Xr" href="ax25_parse.3.html" aria-label="ax25_parse,
+    section 3">ax25_parse(3)</a></p>
 </section>
 <section class="Sh">
-<h1 class="Sh" id="STANDARDS"><a class="permalink" href="#STANDARDS">STANDARDS</a></h1>
-<p class="Pp"><cite class="Rs"><span class="RsA">Mike Chepponis</span> and
-    <span class="RsA">Phil Karn</span>, <span class="RsT">The KISS TNC: A simple
-    Host-to-TNC communications protocol</span>,
-    <span class="RsD">1987</span>.</cite></p>
+<h2 class="Sh" id="STANDARDS"><a class="permalink" href="#STANDARDS">STANDARDS</a></h2>
+<p class="Pp"><span class="Rs"><span class="RsA">Mike Chepponis</span> and
+    <span class="RsA">Phil Karn</span>, <cite class="RsB">The KISS TNC: A simple
+    Host-to-TNC communications protocol</cite>,
+    <span class="RsD">1987</span>.</span></p>
 </section>
-</div>
-<table class="foot">
-  <tr>
-    <td class="foot-date">December 24, 2026</td>
-    <td class="foot-os">OpenBSD</td>
-  </tr>
-</table>
+</main>
+<div class="foot" role="doc-pagefooter" aria-label="Manual footer
+  line"><span class="foot-left">OpenBSD</span> <span class="foot-date">December
+  24, 2026</span> <span class="foot-right">KISS_DECODE(3)</span></div>
 </body>
 </html>
