@@ -1,11 +1,5 @@
 <!DOCTYPE html>
 <html>
-<head>
-  <meta charset="utf-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <link rel="stylesheet" href="/man/mandoc.css" type="text/css" media="all"/>
-  <title>APRSD(8)</title>
-</head>
 <!-- This is an automatically generated file.  Do not edit.
    Copyright (c) 2026 Iain R. Learmonth <irl@hambsd.org>
   
@@ -21,18 +15,38 @@
    ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
    OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
    -->
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+  </style>
+  <title>APRSD(8)</title>
+</head>
 <body>
-<div class="head" role="doc-pageheader" aria-label="Manual header
-  line"><span class="head-ltitle">APRSD(8)</span> <span class="head-vol">System
-  Manager's Manual</span> <span class="head-rtitle">APRSD(8)</span></div>
-<main class="manual-text">
+<table class="head">
+  <tr>
+    <td class="head-ltitle">APRSD(8)</td>
+    <td class="head-vol">System Manager's Manual</td>
+    <td class="head-rtitle">APRSD(8)</td>
+  </tr>
+</table>
+<div class="manual-text">
 <section class="Sh">
-<h2 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h2>
-<p class="Pp"><code class="Nm">aprsd</code> &#x2014;
-    <span class="Nd" role="doc-subtitle">APRS daemon</span></p>
+<h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+<p class="Pp"><code class="Nm">aprsd</code> &#x2014; <span class="Nd">APRS
+    daemon</span></p>
 </section>
 <section class="Sh">
-<h2 class="Sh" id="SYNOPSIS"><a class="permalink" href="#SYNOPSIS">SYNOPSIS</a></h2>
+<h1 class="Sh" id="SYNOPSIS"><a class="permalink" href="#SYNOPSIS">SYNOPSIS</a></h1>
 <table class="Nm">
   <tr>
     <td><code class="Nm">aprsd</code></td>
@@ -43,7 +57,7 @@
 </table>
 </section>
 <section class="Sh">
-<h2 class="Sh" id="DESCRIPTION"><a class="permalink" href="#DESCRIPTION">DESCRIPTION</a></h2>
+<h1 class="Sh" id="DESCRIPTION"><a class="permalink" href="#DESCRIPTION">DESCRIPTION</a></h1>
 <p class="Pp"><code class="Nm">aprsd</code> runs an Automatic Packet Reporting
     System (APRS) station. It connects to radios through TNCs and software
     modems that serve KISS over TCP, such as Dire Wolf, and can:</p>
@@ -57,19 +71,21 @@
       and messages from it;</li>
   <li>accept connections from programs such as Xastir, as a TNC would.</li>
 </ul>
-<p class="Pp">All of this is set up in <a class="Xr" aria-label="aprsd.conf,
-    section 5">aprsd.conf(5)</a>. <code class="Nm">aprsd</code> must be
-    restarted to read a changed configuration.</p>
+<p class="Pp">All of this is set up in
+    <a class="Xr" href="aprsd.conf.5.html">aprsd.conf(5)</a>.
+    <code class="Nm">aprsd</code> must be restarted to read a changed
+    configuration.</p>
 <p class="Pp">What has been heard is kept in memory only, and is lost when
-    <code class="Nm">aprsd</code> stops. <a class="Xr" aria-label="aprsctl,
-    section 8">aprsctl(8)</a> shows it, and adds and kills objects and
-  items.</p>
+    <code class="Nm">aprsd</code> stops.
+    <a class="Xr" href="aprsctl.8.html">aprsctl(8)</a> shows
+    it, and adds and kills objects and items.</p>
 <p class="Pp"><code class="Nm">aprsd</code> must be started as root. The
     processes that handle packets and network connections run as the
     &#x201C;_aprsd&#x201D; user.</p>
 <p class="Pp">Every packet that is heard, sent, or uploaded to APRS-IS is
-    logged, by default to <a class="Xr" aria-label="syslogd, section
-    8">syslogd(8)</a> with the &#x201C;daemon&#x201D; facility.</p>
+    logged, by default to
+    <a class="Xr" href="https://man.openbsd.org/syslogd.8">syslogd(8)</a> with
+    the &#x201C;daemon&#x201D; facility.</p>
 <p class="Pp">The options are as follows:</p>
 <dl class="Bl-tag">
   <dt id="d"><a class="permalink" href="#d"><code class="Fl">-d</code></a></dt>
@@ -89,7 +105,7 @@
     APRS-IS.</dd>
 </dl>
 <section class="Ss">
-<h3 class="Ss" id="Queries"><a class="permalink" href="#Queries">Queries</a></h3>
+<h2 class="Ss" id="Queries"><a class="permalink" href="#Queries">Queries</a></h2>
 <p class="Pp"><code class="Nm">aprsd</code> answers these queries when they are
     heard on a port that is not <code class="Ic">receive-only</code>:</p>
 <dl class="Bl-tag">
@@ -119,9 +135,10 @@
 </dl>
 <p class="Pp">At most one query a minute is answered on each port, and none for
     which there is nothing to send. The position, status, objects and items are
-    those of <a class="Xr" aria-label="aprsd.conf, section 5">aprsd.conf(5)</a>
-    and <a class="Xr" aria-label="aprsctl, section 8">aprsctl(8)</a>. After
-    being sent as a reply, each is next sent on that port one
+    those of
+    <a class="Xr" href="aprsd.conf.5.html">aprsd.conf(5)</a>
+    and <a class="Xr" href="aprsctl.8.html">aprsctl(8)</a>.
+    After being sent as a reply, each is next sent on that port one
     <code class="Ic">net-time</code> later. Other replies are sent from
     <code class="Ic">mycall</code>. All of them take the
     <code class="Ic">transmit via</code> path of the port, whichever way the
@@ -129,47 +146,42 @@
 </section>
 </section>
 <section class="Sh">
-<h2 class="Sh" id="FILES"><a class="permalink" href="#FILES">FILES</a></h2>
+<h1 class="Sh" id="FILES"><a class="permalink" href="#FILES">FILES</a></h1>
 <dl class="Bl-tag Bl-compact">
   <dt><span class="Pa">/etc/aprsd.conf</span></dt>
   <dd>Default configuration file.</dd>
   <dt><span class="Pa">/var/run/aprsd.sock</span></dt>
-  <dd>Default control socket, for <a class="Xr" aria-label="aprsctl, section
-      8">aprsctl(8)</a>.</dd>
+  <dd>Default control socket, for
+      <a class="Xr" href="aprsctl.8.html">aprsctl(8)</a>.</dd>
 </dl>
 </section>
 <section class="Sh">
-<h2 class="Sh" id="SEE_ALSO"><a class="permalink" href="#SEE_ALSO">SEE
-  ALSO</a></h2>
-<p class="Pp"><a class="Xr" aria-label="aprsd.conf, section
-    5">aprsd.conf(5)</a>, <a class="Xr" aria-label="aprsctl, section
-    8">aprsctl(8)</a>, <a class="Xr" aria-label="syslogd, section
-    8">syslogd(8)</a></p>
+<h1 class="Sh" id="SEE_ALSO"><a class="permalink" href="#SEE_ALSO">SEE
+  ALSO</a></h1>
+<p class="Pp"><a class="Xr" href="aprsd.conf.5.html">aprsd.conf(5)</a>,
+    <a class="Xr" href="aprsctl.8.html">aprsctl(8)</a>,
+    <a class="Xr" href="https://man.openbsd.org/syslogd.8">syslogd(8)</a></p>
 </section>
 <section class="Sh">
-<h2 class="Sh" id="STANDARDS"><a class="permalink" href="#STANDARDS">STANDARDS</a></h2>
-<p class="Pp"><span class="Rs"><cite class="RsB">APRS-IS IGate Details</cite>,
-    <a class="RsU" href="http://www.aprs-is.net/IGateDetails.aspx">http://www.aprs-is.net/IGateDetails.aspx</a>.</span></p>
-<p class="Pp"><span class="Rs"><cite class="RsB">APRS Protocol Reference</cite>,
+<h1 class="Sh" id="STANDARDS"><a class="permalink" href="#STANDARDS">STANDARDS</a></h1>
+<p class="Pp"><cite class="Rs"><span class="RsT">APRS-IS IGate Details</span>,
+    <a class="RsU" href="http://www.aprs-is.net/IGateDetails.aspx">http://www.aprs-is.net/IGateDetails.aspx</a>.</cite></p>
+<p class="Pp"><cite class="Rs"><span class="RsT">APRS Protocol Reference</span>,
     <span class="RsD">2000</span>, <span class="RsO">Version
-    1.0.1</span>.</span></p>
-<p class="Pp"><span class="Rs"><cite class="RsB">The New REPLY-ACK
-    Protocol</cite>,
-    <a class="RsU" href="http://www.aprs.org/aprs11/replyacks.txt">http://www.aprs.org/aprs11/replyacks.txt</a>.</span></p>
-<p class="Pp"><span class="Rs"><cite class="RsB">AX.25 Link Access Protocol for
-    Amateur Packet Radio</cite>, <span class="RsD">1998</span>,
-    <span class="RsO">Version 2.2</span>.</span></p>
+    1.0.1</span>.</cite></p>
+<p class="Pp"><cite class="Rs"><span class="RsT">The New REPLY-ACK
+    Protocol</span>,
+    <a class="RsU" href="http://www.aprs.org/aprs11/replyacks.txt">http://www.aprs.org/aprs11/replyacks.txt</a>.</cite></p>
+<p class="Pp"><cite class="Rs"><span class="RsT">AX.25 Link Access Protocol for
+    Amateur Packet Radio</span>, <span class="RsD">1998</span>,
+    <span class="RsO">Version 2.2</span>.</cite></p>
 </section>
-<section class="Sh">
-<h2 class="Sh" id="HISTORY"><a class="permalink" href="#HISTORY">HISTORY</a></h2>
-<p class="Pp"><code class="Nm">aprsd</code> replaces the
-    <code class="Nm">aprsd</code>, <code class="Nm">aprsisd</code> and
-    <code class="Nm">tncd</code> daemons from HamBSD.</p>
-</section>
-</main>
-<div class="foot" role="doc-pagefooter" aria-label="Manual footer
-  line"><span class="foot-left">OpenBSD 8.0</span>
-  <span class="foot-date">December 25, 2026</span>
-  <span class="foot-right">APRSD(8)</span></div>
+</div>
+<table class="foot">
+  <tr>
+    <td class="foot-date">December 25, 2026</td>
+    <td class="foot-os">OpenBSD</td>
+  </tr>
+</table>
 </body>
 </html>
