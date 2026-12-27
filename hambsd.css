@@ -1,0 +1,52 @@
+/* HamBSD's additions to openbsd.css, which is OpenBSD's file, unchanged. */
+
+#HamBSD {
+	color: #057D9F;
+}
+
+#HamBSD :link i, #HamBSD :visited i {
+	color: #8106A9;
+}
+
+#HamBSD :link b, #HamBSD :visited b {
+	color: #FF8100;
+}
+
+#HamBSD small {
+	font-weight: normal;
+	float: right;
+}
+
+/* index.html */
+
+#current-goal {
+	color: #E00000;
+	text-align: center;
+}
+
+#current-status {
+	color: #00A000;
+	text-align: center;
+}
+
+@media (prefers-color-scheme: dark) {
+	#HamBSD {
+		color: #5CC4E0;
+	}
+
+	#HamBSD :link {
+		text-decoration-color: #FF8100;
+	}
+
+	#HamBSD :link i, #HamBSD :visited i {
+		color: #D08CF0;
+	}
+
+	#current-goal {
+		color: var(--red);
+	}
+
+	#current-status {
+		color: var(--green);
+	}
+}

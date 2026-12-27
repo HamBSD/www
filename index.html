@@ -1,42 +1,52 @@
 <!doctype html>
-<html lang=en>
+<html lang=en id=project-main class=not-openbsd>
     <meta charset=utf-8>
     <title>HamBSD</title>
     <meta name="description" content="the main HamBSD page">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
     <link rel="canonical" href="https://hambsd.org/index.html">
     <link rel="stylesheet" href="openbsd.css">
+    <link rel="stylesheet" href="hambsd.css">
 
-<table id="project-main" class="not-openbsd">
-  <tr class="align-top">
-    <td>
+<main>
+<nav>
 
-      <h1>About HamBSD</h1>
-      <ul>
-        <li><a href="goals.html">Project Goals</a>
+<header>About HamBSD</header>
+<ul>
+	<li><a href="goals.html">Project Goals</a>
 	<li><a href="events.html">Events and Papers</a> <a href="press.html">Press</a>
 	<li><a href="mb7vx.html">MB7VX</a>
-      </ul>
-      <h1>Getting Source</h1>
-      <ul>
-        <li><a href="code.html">Get Source Code</a>
-      </ul>
-      <h1>HamBSD Resources</h1>
-      <ul>
-        <li><a href="manual.html">Manual Pages</a>
-        <!-- li><a href="faq.html">FAQ</a -->
-        <li><a href="ircs://irc.libera.chat/hambsd">IRC Channel</a></li>
-      </ul>
-      <h1>Supporting HamBSD</h1>
-      <ul>
-        <li><a href="https://patreon.com/fossirl">Patreon</a></li>
-        <li><a href="want.html">Hardware Wanted</a></li>
-      </ul>
+</ul>
 
-    <td>
-      <h1 class="header">
-        <img src="logos/hambsd-scaled.png" height=227 width=400 alt="[HamBSD]">
-      </h1>
+<header>Getting Source</header>
+<ul>
+	<li><a href="code.html">Get Source Code</a>
+</ul>
+
+<header>HamBSD Resources</header>
+<ul>
+	<li><a href="manual.html">Manual Pages</a>
+	<!-- li><a href="faq.html">FAQ</a -->
+	<li><a href="ircs://irc.libera.chat/hambsd">IRC Channel</a>
+</ul>
+
+<header>Supporting HamBSD</header>
+<ul>
+	<li><a href="https://patreon.com/fossirl">Patreon</a>
+	<li><a href="want.html">Hardware Wanted</a>
+</ul>
+
+</nav>
+<article>
+
+<h2>
+	<picture>
+	<source media="(prefers-color-scheme: dark)" srcset="logos/hambsd-scaled-dark.png">
+	<img src="logos/hambsd-scaled.png" height=227 width=400 alt="[HamBSD]">
+	</picture>
+</h2>
+
 <p id="current-status">
 Current status:
 <br>
@@ -56,12 +66,20 @@ href="http://www.aprs.org/">APRS</a> tracking/digipeating.
 The amateur radio community needs a reliable platform for packet radio for use
 in both leisure and emergency scenarios. It should be expected that the system
 is stable and resilient (but as yet it is neither).
-  <tr class="align-bottom">
-    <td>
-      <a href="first-crash.png">
-      <img width="60" src="first-crash.png" alt="first-crash"></a>
-    <td>
-      <hr>
-    For updates on HamBSD development, please support the project on
-      <a href="https://patreon.com/fossirl">Patreon</a>.
-</table> 
+
+</article>
+</main>
+
+<footer>
+<figure>
+	<a href="first-crash.png">
+	<img width="60" src="first-crash.png" alt="first-crash"></a>
+</figure>
+<aside>
+
+<hr>
+For updates on HamBSD development, please support the project on
+<a href="https://patreon.com/fossirl">Patreon</a>.
+
+</aside>
+</footer>
