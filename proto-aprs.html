@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang=en>
+<meta charset=utf-8>
+
+<title>HamBSD: Protocols: APRS</title>
+<meta name="description" content="HamBSD Protocols APRS">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" type="text/css" href="openbsd.css">
+<link rel="stylesheet" type="text/css" href="hambsd.css">
+<link rel="canonical" href="https://hambsd.org/proto-aprs.html">
+
+<h2 id="HamBSD">
+<a href="index.html">
+<b>Ham</b><i>BSD</i></a>
+Protocols: APRS
+<small>
+<a href="protocols.html">[Protocols Index]</a>
+</small>
+</h2>
+<hr>
+
+<p>
+The Automatic Packet Reporting System (APRS) lets radio amateurs share what is
+happening around them, as it happens. Each station sends short packets that say
+where it is, what it can see or measure, or what its operator has to say. Every
+other station in range receives them, and can show them on a map. APRS is used
+for vehicles, weather stations, public events, balloons and satellites, and for
+sending short messages.
+
+<p>
+APRS was created by Bob Bruninga, WB4APR. <a
+href="https://www.arrl.org/news/aprs-developer-bob-bruninga-wb4apr-sk">Its
+origin</a> was a program from 1982, which plotted the positions of US Navy ships
+on an Apple II computer. <a
+href="https://web.tapr.org/meetings/CNC_1992/CNC1992-AutomaticPositionAndStatusReporting-WB4APR.pdf">A
+paper from 1992</a> gave it the name APRS, which then stood for Automated
+Position Reporting System. The name was changed later, because positions are
+only one of its uses. <a
+href="https://hamwaves.com/prs/doc/2000.aprs.1.01.pdf">The APRS Protocol
+Reference</a>, which defines the format of the packets, was published in 2000.
+
+<h3 id="how">How it works</h3>
+
+<p>
+Most Internet protocols carry data from one host to another. APRS works the
+other way round: a station sends to everyone, and does not know who is
+listening. No connection is set up and there is no server. Each packet makes
+sense by itself, so a station that has just been switched on can start to use
+what it hears at once.
+
+<p><img src="packets/aprs-net.svg" alt="A mobile station sends a packet. A digipeater repeats it to a home station and an IGate, and the IGate passes it to the Internet"
+style="max-width: 1000px; background: #fff;">
+
+<p>
+A digipeater repeats packets, so that they reach stations that did not hear the
+sender. An IGate is a station that passes packets from radio to the Internet,
+where websites use them to draw maps of the whole world. It can also pass
+messages from the Internet to stations on the radio.
+
+<p>
+Nothing says whether a packet was received, except for messages. Instead, a
+station sends the same information again from time to time. One that is lost is
+soon replaced by the next.
+
+<h3 id="format">Packet format</h3>
+
+<p>
+On the radio, an APRS packet is an <a href="proto-ax25.html">AX.25</a> UI frame.
+Packets are usually shown as a line of text, which is also how they are sent
+over the Internet:
+
+<pre>
+N0CALL-9&gt;APRS,WIDE1-1,WIDE2-1:!5710.77N/00206.64W&gt;On my way
+</pre>
+
+<table class="zebra">
+<tr><th>Part<th>Meaning
+<tr><td><code>N0CALL-9</code><td>The source address, which is the station that
+    sent the packet
+<tr><td><code>APRS</code><td>The destination address. A packet is for everyone,
+    so this is not a station. It usually identifies the software or radio that
+    made the packet
+<tr><td><code>WIDE1-1,WIDE2-1</code><td>The path, which asks digipeaters to
+    repeat the packet
+<tr><td><code>!</code><td>The type of the packet, here a position
+<tr><td><code>5710.77N/00206.64W&gt;</code><td>The position and a symbol
+<tr><td><code>On my way</code><td>A comment
+</table>
+
+<p>
+The position is in degrees and minutes: 57&deg; 10.77&prime; north and 2&deg;
+6.64&prime; west. The characters <code>/</code> and <code>&gt;</code> around the
+longitude choose the symbol that is drawn on the map, in this case a car. The
+first selects one of two tables, and the second a symbol from it.
+
+<h3 id="types">Types of packet</h3>
+
+<p>
+The first character of the data gives its type. These are the most common:
+
+<table class="zebra">
+<tr><th>Character<th>Type
+<tr><td><code>!</code> <code>=</code> <code>/</code> <code>@</code><td>Position.
+    The four forms say whether there is a time, and whether the station can
+    receive messages
+<tr><td><code>&gt;</code><td>Status, a line of text about the station
+<tr><td><code>:</code><td>Message, bulletin or acknowledgement
+<tr><td><code>;</code> <code>)</code><td>Object or item, which is something on
+    the map other than the station that sent it
+<tr><td><code>_</code><td>Weather report with no position. Most weather stations
+    put their readings in a position packet instead
+<tr><td><code>T</code><td>Telemetry, such as voltages and temperatures
+<tr><td><code>?</code><td>Query, which asks other stations to send something
+<tr><td><code>}</code><td>Third-party packet, which is one that was passed on
+    from another network
+</table>
+
+<p>
+Two other formats make position packets shorter. The compressed format packs the
+numbers more tightly. Mic-E, which is used by many radios, puts part of the
+position in the destination address.
+
+<h3 id="objects">Objects</h3>
+
+<p>
+Any station can put an object on the map, such as a meeting place or a storm. An
+object has a name of up to nine characters, a time and a position:
+
+<pre>
+;PARK     *271200z5707.82N\00206.23W;Duthie Park
+</pre>
+
+<p>
+The <code>*</code> says that the object is live. When it is no longer wanted, it
+is sent with <code>_</code> in place of the <code>*</code>, and other stations
+take it off their maps. Another station can take over an object by sending one
+with the same name, so a moving object can be handed from one observer to the
+next.
+
+<h3 id="messages">Messages</h3>
+
+<p>
+A message is sent to everyone, like any other packet, but names the station that
+it is for. The name is always padded to nine characters. A number at the end
+asks for an acknowledgement:
+
+<pre>
+N0CALL-9&gt;APRS,WIDE1-1::N0CALL-10:Are you there?{1
+N0CALL-10&gt;APRS,WIDE1-1::N0CALL-9 :ack1
+</pre>
+
+<p>
+If the sender does not hear the acknowledgement, it sends the message again,
+waiting longer each time, and gives up in the end. Messages are the only packets
+that are acknowledged. The text of a message can be up to 67 characters long.
+
+<h3 id="paths">Paths</h3>
+
+<p>
+A mobile station cannot know the callsigns of the digipeaters along its route.
+APRS uses generic names instead, which any digipeater of the right kind answers.
+The usual form is WIDEn-N, where the first number is how many hops were asked
+for, and the second is how many are left. Each digipeater lowers the second
+number by one, and adds its own callsign. For example, two digipeaters called
+<code>N0CALL-1</code> and <code>N0CALL-2</code> change the path like this:
+
+<pre>
+WIDE2-2                sent by the station
+N0CALL-1*,WIDE2-1      after the first digipeater
+N0CALL-1*,N0CALL-2*    after the second
+</pre>
+
+<p>
+<code>WIDE1-1</code> is special. It is also answered by <i>fill-in</i>
+digipeaters, which are small stations that help where the larger ones on hills
+do not hear well. A mobile station often uses <code>WIDE1-1,WIDE2-1</code>, for
+one hop of either kind and then one more.
+
+<p>
+A packet may be heard by several digipeaters at once, and each may repeat it. To
+stop it from going round for ever, a digipeater remembers what it has sent
+lately, and does not repeat the same packet again.
+
+<h3 id="practice">In practice</h3>
+
+<p>
+All stations in an area use one channel, so that everyone hears everyone else.
+Most use 1200 bit/s on the 2 metre band. These frequencies are in use:
+
+<table class="zebra">
+<tr><th>Frequency<th>Where
+<tr><td>144.390 MHz<td>North America
+<tr><td>144.800 MHz<td>Europe, Russia and South Africa
+<tr><td>145.825 MHz<td>Satellites, and at times the International Space Station
+</table>
+
+<p>
+Other countries have their own, so check with a national organisation. LoRa APRS
+carries the same packets with a different kind of radio signal, on other
+frequencies. It is slower, but needs very little power.
+
+<p>
+A channel at 1200 bit/s fills up quickly. The protocol reference suggests how
+often a station should repeat its information, based on how far its packets
+travel:
+
+<table class="zebra">
+<tr><th>Path<th>Repeat every
+<tr><td>Direct, or one digipeater<td>10 minutes
+<tr><td>Two digipeaters<td>20 minutes
+<tr><td>Three or more<td>30 minutes
+</table>
+
+<p>
+New information is sent at once, and then repeated at longer and longer
+intervals until it reaches these times. A moving station sends more often, and
+many send one packet whenever they turn a corner.
+
+<p>
+Everything sent by APRS is public, and is often kept by websites for years.
+Nothing proves who sent a packet. The protocol reference warns against relying
+on APRS for navigation, or where lives are at stake.
+
+<h3 id="know">Did you know?</h3>
+
+<p>
+The ancestors of APRS followed horses as well as ships. <a
+href="https://web.tapr.org/meetings/CNC_1984/CNC1984-RacingProblemPacketSolution-WB4APR.pdf">A
+paper from 1984</a> describes a 100-mile endurance race in Virginia, where
+VIC-20 and Commodore 64 home computers were linked by packet radio. Operators
+typed in the number of each horse as it passed, and any of the computers could
+then list the leaders, or the horses that were missing. Few stations could find
+their own position in those days. In the 1992 paper that named APRS, only one of
+the boats that it followed had GPS.
+
+<h3 id="chronology">A chronology</h3>
+
+<table>
+<tr><td>1982<td>Bob Bruninga writes a program to map the positions of ships
+<tr><td>1984<td>Bruninga describes how packet radio was used to follow a horse
+    race
+<tr><td>1992<td>The name APRS is used in a conference paper
+<tr><td>1997<td>Steve Dimse, K4HG, and the Sproul brothers connect APRS to the
+    Internet
+<tr><td>1998<td>Kenwood introduces the TH-D7, a handheld radio with APRS built
+    in
+<tr><td>2000<td>Version 1.0.1 of the APRS Protocol Reference is published
+<tr><td>2001<td>PCsat, built at the US Naval Academy, reports its own position
+    from orbit
+<tr><td>2004<td>WIDEn-N paths start to replace the older RELAY and WIDE
+<tr><td>2011<td>The first release of <a
+    href="https://github.com/wb2osz/direwolf">Dire Wolf</a>, a software modem by
+    John Langner, WB2OSZ, which also decodes APRS packets
+<tr><td>2019<td>HamBSD is given <code>APBSDx</code> in <a
+    href="https://www.aprs.org/aprs11/tocalls.txt">the list of destination
+    addresses</a> that identify software
+<tr><td>2022<td>Bob Bruninga dies, and the APRS Foundation is formed to continue
+    the work
+</table>
+
+<h3 id="see">See also</h3>
+
+<ul>
+  <li><a href="proto-ax25.html">AX.25</a>, which carries APRS packets by radio
+  <li><a href="https://hamwaves.com/prs/doc/2000.aprs.1.01.pdf">APRS Protocol
+      Reference</a>, version 1.0.1, and <a
+      href="https://www.aprs.org/aprs11.html">the changes since</a>
+  <li><a href="faq-aprs.html">Beacons and objects</a>, <a
+      href="faq-igate.html">IGates and APRS-IS</a> and <a
+      href="faq-digi.html">Digipeating</a>, in the HamBSD FAQ
+  <li><a href="man/tnc2_parse.3.html">tnc2_parse(3)</a> and <a
+      href="man/lora_parse.3.html">lora_parse(3)</a>, for reading and writing
+      packets as text in C
+</ul>
+
+</body>
+</html>
