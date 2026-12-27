@@ -84,10 +84,7 @@ mycall $call</pre>
     <var class="Ar">name</var> {...}</dt>
   <dd>A port, with a unique <var class="Ar">name</var> shorter than 16
       characters, other than &#x201C;self&#x201D;, &#x201C;engine&#x201D; or
-      &#x201C;aprsis&#x201D;. It needs a <code class="Ic">protocol</code>, and
-      <code class="Ic">connect</code> or <code class="Ic">listen</code> for
-      <code class="Ic">kiss-tcp</code> or a <code class="Ic">device</code> for
-      <code class="Ic">kiss-serial</code>.</dd>
+      &#x201C;aprsis&#x201D;.</dd>
 </dl>
 <div class="Bd Pp Bd-indent Li">
 <pre>port vhf0 {
@@ -96,14 +93,20 @@ mycall $call</pre>
 	transmit via &quot;WIDE1-1&quot;
 }</pre>
 </div>
-<p class="Pp">The options are:</p>
+<p class="Pp">Every port needs a protocol:</p>
 <dl class="Bl-tag">
   <dt id="protocol"><a class="permalink" href="#protocol"><code class="Ic">protocol
     kiss-tcp</code></a></dt>
-  <dd>KISS over TCP.</dd>
+  <dd>KISS over TCP. Either <code class="Ic">connect</code> or
+      <code class="Ic">listen</code> is required.</dd>
   <dt id="protocol~2"><a class="permalink" href="#protocol~2"><code class="Ic">protocol
     kiss-serial</code></a></dt>
-  <dd>KISS over a serial port.</dd>
+  <dd>KISS over a serial port. A <code class="Ic">device</code> is
+    required.</dd>
+</dl>
+<p class="Pp">These options are only for <code class="Ic">protocol
+    kiss-tcp</code>:</p>
+<dl class="Bl-tag">
   <dt id="connect"><a class="permalink" href="#connect"><code class="Ic">connect</code></a>
     [<var class="Ar">address</var>] <var class="Ar">port</var></dt>
   <dd>Connect to a TNC, or to a software modem such as Dire Wolf, that serves
@@ -128,6 +131,10 @@ mycall $call</pre>
       <var class="Ar">port</var> as they would to a TNC. A frame sent by a
       client is heard on the port, and by the other clients connected to
     it.</dd>
+</dl>
+<p class="Pp">These options are only for <code class="Ic">protocol
+    kiss-serial</code>:</p>
+<dl class="Bl-tag">
   <dt id="device"><a class="permalink" href="#device"><code class="Ic">device</code></a>
     <var class="Ar">path</var> | <var class="Ar">location</var>
     [<code class="Ic">speed</code> <var class="Ar">number</var>]
@@ -184,12 +191,14 @@ hw.ucomnames=ucom0:usb0.0.00002.0,ucom1:usb0.0.00005.0</pre>
       has finished. It is not needed for a TNC that is always in KISS mode.
       Scripts for some TNCs are in
     <span class="Pa">/usr/local/share/ham</span>.</dd>
+</dl>
+<p class="Pp">These options are for either protocol:</p>
+<dl class="Bl-tag">
   <dt id="kiss-port"><a class="permalink" href="#kiss-port"><code class="Ic">kiss-port</code></a>
     <var class="Ar">number</var></dt>
-  <dd>With <code class="Ic">connect</code> or <code class="Ic">device</code>,
-      the channel to use of a TNC with several, each of which has its own KISS
+  <dd>The channel to use of a TNC with several, each of which has its own KISS
       port number from 0 to 15. Frames from the others are ignored. The default
-      is 0.</dd>
+      is 0. It may not be used with <code class="Ic">listen</code>.</dd>
   <dt id="callsign"><a class="permalink" href="#callsign"><code class="Ic">callsign</code></a>
     <var class="Ar">callsign</var></dt>
   <dd>The callsign of this port, by default <code class="Ic">mycall</code>. The
