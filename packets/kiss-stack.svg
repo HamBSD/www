@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 896 160" xmlns="http://www.w3.org/2000/svg"
+    font-family="sans-serif" font-size="11" text-anchor="middle">
+  <title>A computer, a KISS TNC and a radio</title>
+  <text x="154" y="30" font-weight="bold">Computer</text>
+  <rect x="64" y="44" width="180" height="30" fill="#fff" stroke="#000"/>
+  <text x="154" y="63">APRS, TCP/IP</text>
+  <rect x="64" y="74" width="180" height="30" fill="#fff" stroke="#000"/>
+  <text x="154" y="93">AX.25</text>
+  <rect x="64" y="104" width="180" height="30" fill="#fff" stroke="#000"/>
+  <text x="154" y="123">KISS</text>
+  <path d="M 244 119 L 354 119" stroke="#000"/>
+  <text x="299" y="111">bytes</text>
+  <text x="474" y="30" font-weight="bold">TNC</text>
+  <rect x="354" y="44" width="240" height="30" fill="#fff" stroke="#000"/>
+  <text x="474" y="63">Channel access</text>
+  <rect x="354" y="74" width="240" height="30" fill="#fff" stroke="#000"/>
+  <text x="474" y="93">Checksum</text>
+  <rect x="354" y="104" width="120" height="30" fill="#fff" stroke="#000"/>
+  <text x="414" y="123">KISS</text>
+  <rect x="474" y="104" width="120" height="30" fill="#fff" stroke="#000"/>
+  <text x="534" y="123">Modem</text>
+  <path d="M 594 119 L 704 119" stroke="#000"/>
+  <text x="649" y="111">audio</text>
+  <text x="768" y="30" font-weight="bold">Radio</text>
+  <rect x="704" y="104" width="128" height="30" fill="#fff" stroke="#000"/>
+  <text x="768" y="123">Transceiver</text>
+</svg>

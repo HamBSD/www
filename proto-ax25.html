@@ -24,36 +24,8 @@ href="https://www.tapr.org/pdf/AX25.2.2.pdf">AX.25</a> is a link-layer protocol
 used with amateur packet radio. As AX.25 uses encoded amateur radio callsigns
 for addressing, it meets the requirements for amateur radio transmissions
 to be easily identified. It is common to use a Terminal Node Controller (TNC)
-to connect a computer to an AX.25 network.
-
-<h3>KISS</h3>
-
-<p>The <a href="http://www.ka9q.net/papers/kiss.html">KISS TNC protocol</a>
-provides a framing protocol for use over a serial line to communicate with a
-TNC to send and receive packets via a radio link.
-
-<p>Frames look like:
-
-<p><img src="packets/kiss.svg" alt="Bit Field Diagram for KISS data frame"
-style="max-width: 1000px;">
-
-<p>The FEND (frame end) at the start and end of the frame signifies the
-boundaries of the frame. This allows the TNC to know when one frame has
-finished and another has begun. The first byte of the frame is split into two
-nibbles (4 bit fields). The first of these indicates the "port" number, for
-systems with multiple radios attached. The second nibble is a command.
-The most common command is 0, meaning data. Following this first byte are the
-bytes of data to be transmitted. The same occurs in the other direction, with
-the TNC sending data in the same framing to the host.
-
-<p>When a FEND occurs inside the data to be transmitted, it must
-be escaped in order to not be misinterpreted as the end of a frame. This
-uses a FESC (frame escape) byte which must also be escaped. The FEND code is
-then sent as FESC, TFEND (transposed frame end) and the FESC is then sent as
-FESC, TFESC (transposed frame escape).
-
-<p>See the <a href="faq-tnc.html">KISS TNC FAQ Entry</a> for more information
-on using KISS TNCs with HamBSD.
+to connect a computer to an AX.25 network, with the <a
+href="proto-kiss.html">KISS</a> protocol between the two.
 
 <h3>AX.25 Link Layer</h3>
 

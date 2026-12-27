@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang=en>
+<meta charset=utf-8>
+
+<title>HamBSD: Protocols: KISS</title>
+<meta name="description" content="HamBSD Protocols KISS">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" type="text/css" href="openbsd.css">
+<link rel="stylesheet" type="text/css" href="hambsd.css">
+<link rel="canonical" href="https://hambsd.org/proto-kiss.html">
+
+<h2 id="HamBSD">
+<a href="index.html">
+<b>Ham</b><i>BSD</i></a>
+Protocols: KISS
+<small>
+<a href="protocols.html">[Protocols Index]</a>
+</small>
+</h2>
+<hr>
+
+<p>
+KISS is a protocol for exchanging packets between a computer and a Terminal Node
+Controller (TNC). A TNC connects a computer to a radio, much as a network card
+connects one to an Ethernet. It turns each packet into an audio signal for the
+radio to transmit, and turns the signals that the radio hears back into packets.
+KISS is only used on the link between the computer and the TNC, and is never
+sent over the air.
+
+<p>
+The first TNCs were designed for a person at a terminal. They contained a
+complete implementation of <a href="proto-ax25.html">AX.25</a>, the protocol
+used between stations on the radio channel, and were controlled by typing
+commands and reading the replies. This was a poor match for a computer that
+wanted to run its own protocols, such as TCP/IP, or to talk to many stations at
+once. A KISS TNC does much less. It keeps only the work that depends on precise
+timing, and leaves everything else to the computer.
+
+<p>
+The name stands for &ldquo;Keep It Simple, Stupid&rdquo;. The protocol was
+defined by Mike Chepponis, K3MC, and Phil Karn, KA9Q, from an idea of Brian
+Lloyd, WB6RQN. Karn wrote the first specification in August 1986, and <a
+href="http://www.ka9q.net/papers/kiss.html">a paper describing the protocol</a>
+was presented at the ARRL 6th Computer Networking Conference in 1987.
+
+<h3 id="how">How it works</h3>
+
+<p>
+The work is divided between the computer and the TNC:
+
+<p><img src="packets/kiss-stack.svg" alt="A computer running AX.25 and the protocols above it, connected by KISS to a TNC, which is connected to a radio"
+style="max-width: 1000px; background: #fff;">
+
+<p>
+The TNC does three things. It converts between bytes from the computer and the
+continuous stream of bits on the radio channel. It adds a checksum to each
+packet that it sends, and discards any received packet whose checksum is wrong.
+It also listens to the channel, and transmits only when the channel is clear.
+
+<p>
+Software on the computer does the rest, including addresses, forwarding, and
+sending again anything that was lost. The TNC does not look inside the packets,
+so a new protocol can be used without any change to the TNC.
+
+<p>
+KISS was designed for serial lines, but any connection that carries a stream of
+bytes will do. A TNC may be a separate box on a serial or USB port, or be built
+into a radio and reached by USB or Bluetooth. It may also be a program, called a
+software modem, that uses the sound card of a computer. Software modems commonly
+offer KISS over a TCP connection, often on port 8001.
+
+<h3 id="format">Frame format</h3>
+
+<p>
+A stream of bytes has no boundaries in it, so KISS marks where each frame starts
+and ends with a special byte, FEND (Frame End):
+
+<p><img src="packets/kiss.svg" alt="Bit field diagram for a KISS data frame"
+style="max-width: 1000px; background: #fff;">
+
+<p>
+The byte after the first FEND is split into two fields of 4 bits. The first is a
+port number, for a TNC that is connected to more than one radio. The second is a
+command. Command 0 is data, and is followed by the packet to be sent. The TNC
+uses the same format to pass packets that it has received to the computer. The
+packet is usually an <a href="proto-ax25.html">AX.25</a> frame, without the
+checksum, which is present only on the radio channel.
+
+<p>
+The packet itself may contain a byte with the same value as FEND. To avoid
+ending the frame early, this is replaced by two bytes: FESC (Frame Escape), and
+then TFEND (Transposed Frame End). A byte with the same value as FESC also has
+to be replaced, by FESC and then TFESC (Transposed Frame Escape). The receiver
+reverses this. The values of these bytes are:
+
+<table class="zebra">
+<tr><th>Name<th>Value<th>Use
+<tr><td>FEND<td>0xC0<td>Starts and ends each frame
+<tr><td>FESC<td>0xDB<td>Starts an escape sequence
+<tr><td>TFEND<td>0xDC<td>After FESC, means 0xC0 in the data
+<tr><td>TFESC<td>0xDD<td>After FESC, means 0xDB in the data
+</table>
+
+<p>
+For example, the three data bytes 0x41 0xC0 0x42 are sent on port 0 as:
+
+<pre>
+C0 00 41 DB DC 42 C0
+</pre>
+
+<p>
+A FEND is sent at the start of a frame as well as at the end, so that any noise
+on the line since the last frame is not taken for part of this one. Two FENDs
+together do not make an empty frame, and the receiver ignores them.
+
+<h3 id="commands">Commands</h3>
+
+<p>
+Apart from data, the commands control the TNC itself. Most of them set how it
+uses the radio channel, which is explained <a href="#channel">below</a>. Each
+has one byte of data, except for SetHardware, which depends on the TNC, and
+Return, which has none. In this table, P is the port number, so TXDELAY for port
+1 is 0x11.
+
+<table class="zebra">
+<tr><th>Command<th>Name<th>Meaning
+<tr><td>0xP0<td>Data<td>A packet to send, or one that was received
+<tr><td>0xP1<td>TXDELAY<td>Time between turning the transmitter on and sending
+    the packet, in units of 10 ms
+<tr><td>0xP2<td>Persistence<td>How readily to transmit when the channel is
+    clear, from 0 to 255
+<tr><td>0xP3<td>SlotTime<td>Time to wait before trying the channel again, in
+    units of 10 ms
+<tr><td>0xP4<td>TXtail<td>Time to keep transmitting after a packet, in units of
+    10 ms. Obsolete
+<tr><td>0xP5<td>FullDuplex<td>0 to wait for a clear channel, or any other value
+    to transmit at any time
+<tr><td>0xP6<td>SetHardware<td>Specific to each kind of TNC
+<tr><td>0xFF<td>Return<td>Leave KISS mode. This is the whole byte, and has no
+    port number
+</table>
+
+<p>
+TXDELAY matters most when setting up a station. A transmitter takes a moment to
+reach full power, and a receiver takes a moment to notice it. If the delay is
+too short, the start of the packet is lost, and with it the whole packet. If it
+is too long, it wastes time on the channel. The default is 500 ms, and many
+radios need less.
+
+<p>
+These commands go only from the computer to the TNC. A TNC does not acknowledge
+them, and ignores any that it does not know, so the computer cannot tell whether
+a setting was accepted.
+
+<h3 id="channel">Sharing the channel</h3>
+
+<p>
+A radio channel is shared, like an early Ethernet cable. If two stations
+transmit at the same time, their packets collide and both may be lost. On a
+cable, a station can detect a collision and stop at once. A radio cannot hear
+other stations while it is transmitting, so it has to avoid collisions instead.
+The paper that introduced KISS urged the use of <i>p-persistent</i> Carrier
+Sense Multiple Access (CSMA) for this:
+
+<ol>
+  <li>The TNC waits until the channel is clear.
+  <li>It chooses a random number between 0 and 1. If this is no greater than
+      <i>p</i>, it transmits everything that is waiting.
+  <li>If not, it waits for the slot time, and starts again from the first step.
+</ol>
+
+<p>
+With <i>p</i> = 1, every station that is waiting transmits as soon as the
+channel is clear, so if there are two or more, their packets collide. A lower
+value makes this less likely, at the cost of a longer wait. A busy channel with
+many stations needs a lower value than a quiet one. The value sent with the
+Persistence command is 256<i>p</i> &minus; 1, so the default of 63 means that
+<i>p</i> is 0.25. The default slot time is 100 ms.
+
+<p>
+Collisions still happen. Two stations on opposite sides of a hill may not hear
+each other, and so transmit at the same time to a third that hears both. This is
+known as the hidden node problem, and is common in packet radio.
+
+<h3 id="practice">In practice</h3>
+
+<p>
+KISS has no checksum, no flow control and no way to say that a packet has been
+transmitted. A byte that is lost or changed between the computer and the TNC is
+not noticed. This is rare on a short cable, and a protocol such as TCP, which
+has its own checksum and sends lost data again, recovers from it. KISS also has
+no password or encryption. Anyone who can connect to a software modem over a
+network can transmit with it, so it should not be reachable from the Internet.
+Several extensions, and one alternative, deal with some of these limits. None is
+supported by every TNC:
+
+<table class="zebra">
+<tr><th>Name<th>Description
+<tr><td><a
+    href="https://files.tapr.org/meetings/CNC_1991/CNC1991-MultidropKISSmode-WK5M.pdf">Multi-drop
+    KISS</a><td>Several TNCs on one serial port, which the computer polls in
+    turn. The port number selects the TNC. A checksum of one byte is optional
+<tr><td>ACKMODE<td>Command 0xPC sends a packet with an identifier, which the TNC
+    returns when it has transmitted the packet
+<tr><td><a href="https://www.ir3ip.net/iw3fqg/doc/smak.htm">SMACK</a><td>A
+    16-bit checksum on data frames. The top bit of the port number shows that it
+    is present
+<tr><td><a href="https://docs.kernel.org/networking/6pack.html">6PACK</a><td>A
+    separate protocol, used in place of KISS. It has a checksum, and gives the
+    computer control of when the TNC transmits
+</table>
+
+<h3 id="know">Did you know?</h3>
+
+<p>
+The authors saw KISS as a stopgap. They wanted computers to have hardware that
+could be connected to a modem directly, with no TNC, and described KISS as the
+next best thing. Nearly forty years later it is still in wide use, even with
+software modems that are running on the same computer.
+
+<h3 id="chronology">A chronology</h3>
+
+<table>
+<tr><td>1984<td>Rick Adams implements SLIP, with the framing that KISS later
+    uses, for Berkeley Unix
+<tr><td>1986<td>Phil Karn writes the first specification of KISS
+<tr><td>1987<td>The KISS paper is presented. TNC makers AEA and Kantronics
+    include KISS in their standard firmware
+<tr><td>1988<td>SLIP is described in RFC 1055
+<tr><td>1991<td>The multi-drop extension by John Wiseman, G8BPQ, is described at
+    an ARRL conference
+<tr><td>1992<td>SMACK adds a checksum
+<tr><td>2013<td><a href="https://github.com/wb2osz/direwolf">Dire Wolf</a>, a
+    software modem by John Langner, WB2OSZ, offers KISS over TCP
+<tr><td>2019<td>HamBSD has its first implementation of KISS
+<tr><td>2023<td><a href="https://github.com/richonguzman/LoRa_APRS_Tracker">LoRa
+    APRS firmware</a> by Ricardo Guzman, CA2RXU, offers KISS over Bluetooth
+</table>
+
+<h3 id="see">See also</h3>
+
+<ul>
+  <li><a href="proto-ax25.html">AX.25</a>, the protocol that KISS most often
+      carries
+  <li><a href="http://www.ka9q.net/papers/kiss.html">The KISS TNC: A simple
+      Host-to-TNC communications protocol</a>, the specification
+  <li><a href="https://www.rfc-editor.org/rfc/rfc1055">RFC 1055</a>, on SLIP,
+      which frames IP packets in the same way
+  <li><a href="faq-tnc.html">Radios and TNCs</a>, in the HamBSD FAQ
+  <li><a href="man/kiss_decode.3.html">kiss_decode(3)</a>, for reading and writing
+      KISS frames in C
+</ul>
+
+</body>
+</html>
