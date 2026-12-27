@@ -16,15 +16,43 @@ Protocols
 </h2>
 <hr>
 <p>
-These pages explain the protocols that are used in amateur packet radio, and
-where they came from. They do not assume that you use HamBSD. To set up a
-station, see the <a href="faq.html">FAQ</a>.
+Radio amateurs have been linking computers by radio since the late 1970s. This
+is called packet radio. It began before most people had heard of the Internet,
+and amateurs designed protocols of their own for it. Many of these are still in
+use today.
+
+<p>
+Amateur radio needs its own protocols because it differs from other networks:
 
 <ul>
-  <li><a href="proto-kiss.html">KISS</a>, between a computer and a TNC
-  <li><a href="proto-ax25.html">AX.25</a>, between stations on a radio channel
-  <li><a href="proto-aprs.html">APRS</a>, for positions, messages and more
+  <li><b>Everyone shares the channel.</b> Stations take turns to transmit on one
+      frequency, and not all of them can hear each other.
+  <li><b>It is slow.</b> Many channels still run at 1200 bits per second, so
+      every byte matters.
+  <li><b>Stations must identify themselves.</b> Each licensed amateur has a
+      callsign, and the protocols use callsigns as addresses.
+  <li><b>It is open.</b> In most countries, amateurs may not hide the meaning of
+      what they send. Anyone can listen, learn how it works and build something
+      that joins in.
 </ul>
+
+<p>
+These pages explain how each protocol works, where it came from and how it is
+used in practice. They are for anyone who knows the basics of Internet protocols
+and is curious about amateur radio. You do not need HamBSD or a radio to follow
+them. If you are new to packet radio, read them in this order:
+
+<ul>
+  <li><a href="proto-kiss.html">KISS</a> connects a computer to a radio, through
+      a device or program called a TNC.
+  <li><a href="proto-ax25.html">AX.25</a> carries data between stations on a
+      radio channel, as Ethernet does on a cable.
+  <li><a href="proto-aprs.html">APRS</a> uses AX.25 to share positions, weather,
+      messages and more with everyone in range.
+</ul>
+
+<p>
+To set up a station with HamBSD, see the <a href="faq.html">FAQ</a>.
 
 </body>
 </html>
