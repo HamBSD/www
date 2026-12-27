@@ -84,9 +84,10 @@ mycall $call</pre>
     <var class="Ar">name</var> {...}</dt>
   <dd>A port, with a unique <var class="Ar">name</var> shorter than 16
       characters, other than &#x201C;self&#x201D;, &#x201C;engine&#x201D; or
-      &#x201C;aprsis&#x201D;. It needs a <code class="Ic">protocol</code> and
-      either <code class="Ic">connect</code> or
-    <code class="Ic">listen</code>.</dd>
+      &#x201C;aprsis&#x201D;. It needs a <code class="Ic">protocol</code>, and
+      <code class="Ic">connect</code> or <code class="Ic">listen</code> for
+      <code class="Ic">kiss-tcp</code> or a <code class="Ic">device</code> for
+      <code class="Ic">kiss-serial</code>.</dd>
 </dl>
 <div class="Bd Pp Bd-indent Li">
 <pre>port vhf0 {
@@ -100,6 +101,9 @@ mycall $call</pre>
   <dt id="protocol"><a class="permalink" href="#protocol"><code class="Ic">protocol
     kiss-tcp</code></a></dt>
   <dd>KISS over TCP.</dd>
+  <dt id="protocol~2"><a class="permalink" href="#protocol~2"><code class="Ic">protocol
+    kiss-serial</code></a></dt>
+  <dd>KISS over a serial port.</dd>
   <dt id="connect"><a class="permalink" href="#connect"><code class="Ic">connect</code></a>
     [<var class="Ar">address</var>] <var class="Ar">port</var></dt>
   <dd>Connect to a TNC, or to a software modem such as Dire Wolf, that serves
@@ -124,11 +128,41 @@ mycall $call</pre>
       <var class="Ar">port</var> as they would to a TNC. A frame sent by a
       client is heard on the port, and by the other clients connected to
     it.</dd>
+  <dt id="device"><a class="permalink" href="#device"><code class="Ic">device</code></a>
+    <var class="Ar">path</var> [<code class="Ic">speed</code>
+    <var class="Ar">number</var>] [<code class="Ic">parity</code>
+    <code class="Cm">none</code> | <code class="Cm">even</code> |
+    <code class="Cm">odd</code>] [<code class="Ic">stop-bits</code>
+    <code class="Cm">1</code> | <code class="Cm">2</code>]
+    [<code class="Ic">flow-control</code> <code class="Cm">none</code> |
+    <code class="Cm">rts-cts</code>]</dt>
+  <dd>Use the TNC on a serial port, such as <span class="Pa">/dev/cua00</span>
+      or, for a USB adapter, <span class="Pa">/dev/cuaU0</span>. A device can be
+      used by one port only.
+    <p class="Pp">The defaults are what most TNCs use for KISS: 9600 baud, with
+        no parity, 1 stop bit and no flow control. There are always 8 data bits.
+        The speed is that of the serial port, not of the radio channel.</p>
+    <p class="Pp">If the device is missing or is unplugged, the port is down and
+        <a class="Xr" href="aprsd.8.html" aria-label="aprsd,
+        section 8">aprsd(8)</a> tries again as for
+        <code class="Ic">connect</code>. USB adapters are numbered in the order
+        that they are found, so with more than one the number of each may change
+        when they are plugged in or the machine is restarted.</p>
+  </dd>
+  <dt id="init"><a class="permalink" href="#init"><code class="Ic">init</code></a>
+    <var class="Ar">path</var></dt>
+  <dd>A script that puts the TNC on a <code class="Ic">device</code> into KISS
+      mode, described in <a class="Sx" href="#Chat_scripts">Chat scripts</a>. It
+      is run each time that the device is opened, and the port is down until it
+      has finished. It is not needed for a TNC that is always in KISS mode.
+      Scripts for some TNCs are in
+    <span class="Pa">/usr/local/share/ham</span>.</dd>
   <dt id="kiss-port"><a class="permalink" href="#kiss-port"><code class="Ic">kiss-port</code></a>
     <var class="Ar">number</var></dt>
-  <dd>With <code class="Ic">connect</code>, the channel to use of a TNC with
-      several, each of which has its own KISS port number from 0 to 15. Frames
-      from the others are ignored. The default is 0.</dd>
+  <dd>With <code class="Ic">connect</code> or <code class="Ic">device</code>,
+      the channel to use of a TNC with several, each of which has its own KISS
+      port number from 0 to 15. Frames from the others are ignored. The default
+      is 0.</dd>
   <dt id="callsign"><a class="permalink" href="#callsign"><code class="Ic">callsign</code></a>
     <var class="Ar">callsign</var></dt>
   <dd>The callsign of this port, by default <code class="Ic">mycall</code>. The
@@ -209,6 +243,60 @@ mycall $call</pre>
       RELAY is also answered, and WIDE and TRACE if <var class="Ar">number</var>
       is more than 1.</dd>
 </dl>
+</section>
+<section class="Ss">
+<h3 class="Ss" id="Chat_scripts"><a class="permalink" href="#Chat_scripts">Chat
+  scripts</a></h3>
+<p class="Pp">An <code class="Ic">init</code> script is in the format of
+    <a class="Xr" href="https://man.openbsd.org/chat.8" aria-label="chat,
+    section 8">chat(8)</a>, but
+    <a class="Xr" href="aprsd.8.html" aria-label="aprsd,
+    section 8">aprsd(8)</a> runs it by itself. It consists of pairs of strings:
+    one to wait for, and one to send when that has arrived.</p>
+<div class="Bd Pp Bd-indent Li">
+<pre># Leave KISS mode, in case the TNC is already in it.
+'' '\300\377\300\c'
+# If there is no prompt, press return and look again.
+cmd:--cmd: 'kiss on'
+cmd: 'mon off'
+cmd: restart</pre>
+</div>
+<p class="Pp">The differences from
+    <a class="Xr" href="https://man.openbsd.org/chat.8" aria-label="chat,
+    section 8">chat(8)</a> are:</p>
+<p class="Pp"></p>
+<ul class="Bl-bullet Bl-compact">
+  <li id="TIMEOUT"><a class="permalink" href="#TIMEOUT"><code class="Ic">TIMEOUT</code></a>
+      is 5 seconds until it is changed, and may be up to 600;</li>
+  <li id="BREAK"><a class="permalink" href="#BREAK"><code class="Ic">BREAK</code></a>,
+      <code class="Ic">ECHO</code>, <code class="Ic">HANGUP</code>,
+      <code class="Ic">REPORT</code>, <code class="Ic">CLR_REPORT</code> and
+      <code class="Ic">SAY</code>, and the escapes <code class="Ic">\K</code>,
+      <code class="Ic">\T</code> and <code class="Ic">\U</code>, are
+    errors;</li>
+  <li id="c"><a class="permalink" href="#c"><code class="Ic">\c</code></a> in
+      the middle of a string, and <code class="Ic">\c</code>,
+      <code class="Ic">\d</code>, <code class="Ic">\N</code>,
+      <code class="Ic">\p</code> and <code class="Ic">\q</code> in a string to
+      wait for, are errors;</li>
+  <li>a string to wait for may be up to 128 bytes long, and all of it must be
+      ASCII;</li>
+  <li>there may be up to 16 <code class="Ic">ABORT</code> strings;</li>
+  <li>a script may be up to 4096 bytes long.</li>
+</ul>
+<p class="Pp">Mistakes in a script are found when
+    <a class="Xr" href="aprsd.8.html" aria-label="aprsd,
+    section 8">aprsd(8)</a> starts, or by &#x2018;<code class="Li">aprsd
+    -n</code>&#x2019;. If the script fails when it is run, the line that failed
+    is logged and it is run again after a while, as when a connection fails.
+    &#x2018;<code class="Li">aprsd -dv</code>&#x2019; also logs each string that
+    the script sends and waits for, and what the TNC sends, which helps when
+    writing a script for another TNC. A string with <code class="Ic">\q</code>
+    in it is not logged when it is sent, but the TNC's echo of it is.</p>
+<p class="Pp"><a class="Xr" href="aprsd.8.html" aria-label="aprsd,
+    section 8">aprsd(8)</a> leaves the TNC in KISS mode when it stops. If the
+    TNC is switched off and on, &#x2018;<code class="Li">aprsctl port
+    reset</code>&#x2019; runs the script again.</p>
 </section>
 <section class="Ss">
 <h3 class="Ss" id="Digipeating"><a class="permalink" href="#Digipeating">Digipeating</a></h3>
@@ -494,6 +582,8 @@ port lora0 {
 <dl class="Bl-tag Bl-compact">
   <dt><span class="Pa">/etc/aprsd.conf</span></dt>
   <dd>Default configuration file.</dd>
+  <dt><span class="Pa">/usr/local/share/ham</span></dt>
+  <dd>Chat scripts for some TNCs.</dd>
 </dl>
 </section>
 <section class="Sh">
@@ -563,6 +653,15 @@ beacon {
 	net-time 30m
 }</pre>
 </div>
+<p class="Pp">A port for the TNC of a Kenwood TM-D700 on a USB serial
+  adapter:</p>
+<div class="Bd Pp Bd-indent Li">
+<pre>port vhf1 {
+	protocol kiss-serial
+	device &quot;/dev/cuaU0&quot; speed 9600
+	init &quot;/usr/local/share/ham/tm-d700.chat&quot;
+}</pre>
+</div>
 <p class="Pp">Two objects, the second sent to APRS-IS only, and an item:</p>
 <div class="Bd Pp Bd-indent Li">
 <pre>object &quot;PARK&quot; {
@@ -585,14 +684,20 @@ item &quot;MARISCHAL&quot; {
 <section class="Sh">
 <h2 class="Sh" id="SEE_ALSO"><a class="permalink" href="#SEE_ALSO">SEE
   ALSO</a></h2>
-<p class="Pp"><a class="Xr" href="aprsctl.8.html" aria-label="aprsctl,
+<p class="Pp"><a class="Xr" href="https://man.openbsd.org/tty.4" aria-label="tty,
+    section 4">tty(4)</a>,
+    <a class="Xr" href="https://man.openbsd.org/ucom.4" aria-label="ucom,
+    section 4">ucom(4)</a>,
+    <a class="Xr" href="aprsctl.8.html" aria-label="aprsctl,
     section 8">aprsctl(8)</a>,
     <a class="Xr" href="aprsd.8.html" aria-label="aprsd,
-    section 8">aprsd(8)</a></p>
+    section 8">aprsd(8)</a>,
+    <a class="Xr" href="https://man.openbsd.org/chat.8" aria-label="chat,
+    section 8">chat(8)</a></p>
 </section>
 </main>
 <div class="foot" role="doc-pagefooter" aria-label="Manual footer
   line"><span class="foot-left">HamBSD</span> <span class="foot-date">December
-  25, 2026</span> <span class="foot-right">APRSD.CONF(5)</span></div>
+  26, 2026</span> <span class="foot-right">APRSD.CONF(5)</span></div>
 </body>
 </html>

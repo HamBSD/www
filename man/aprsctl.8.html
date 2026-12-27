@@ -49,7 +49,7 @@
     <a class="Xr" href="aprsd.8.html" aria-label="aprsd,
     section 8">aprsd(8)</a> over its control socket. Root and members of the
     &#x201C;_aprsd&#x201D; group may use it, but only root may add and kill
-    objects and items.</p>
+    objects and items, and reset ports.</p>
 <p class="Pp">The options are as follows:</p>
 <dl class="Bl-tag">
   <dt id="s"><a class="permalink" href="#s"><code class="Fl">-s</code></a>
@@ -105,8 +105,9 @@
     <p class="Pp"></p>
     <dl class="Bl-tag Bl-compact">
       <dt>down</dt>
-      <dd>not connected to its TNC, or for <code class="Cm">aprsis</code>, not
-          logged in with a correct passcode</dd>
+      <dd>not connected to its TNC, or still running its chat script, or for
+          <code class="Cm">aprsis</code>, not logged in with a correct
+        passcode</dd>
       <dt>digi</dt>
       <dd>digipeats</dd>
       <dt>gate</dt>
@@ -117,6 +118,13 @@
       <dd>never transmits</dd>
     </dl>
   </dd>
+  <dt id="port~2"><a class="permalink" href="#port~2"><code class="Cm">port
+    reset</code></a> <var class="Ar">port</var></dt>
+  <dd>Close the device of a <code class="Ic">kiss-serial</code> port, open it
+      again and run its chat script. This is for when the TNC has left KISS
+      mode, such as after its power was off, or when the script has been
+      changed. The port is down until the script has finished, which
+      <code class="Cm">port list</code> shows.</dd>
   <dt id="monitor"><a class="permalink" href="#monitor"><code class="Cm">monitor</code></a>
     [<var class="Ar">port</var>]</dt>
   <dd>Show each packet heard or sent on the ports, or on

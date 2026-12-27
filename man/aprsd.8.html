@@ -45,8 +45,9 @@
 <section class="Sh">
 <h2 class="Sh" id="DESCRIPTION"><a class="permalink" href="#DESCRIPTION">DESCRIPTION</a></h2>
 <p class="Pp"><code class="Nm">aprsd</code> runs an Automatic Packet Reporting
-    System (APRS) station. It connects to radios through TNCs and software
-    modems that serve KISS over TCP, such as Dire Wolf, and can:</p>
+    System (APRS) station. It connects to radios through TNCs on serial ports,
+    and through TNCs and software modems that serve KISS over TCP, such as Dire
+    Wolf, and can:</p>
 <p class="Pp"></p>
 <ul class="Bl-bullet Bl-compact">
   <li>keep track of the stations, objects, items and messages that it
@@ -88,8 +89,8 @@
   <dd>Use <var class="Ar">socket</var> as the control socket instead of the
       default <span class="Pa">/var/run/aprsd.sock</span>.</dd>
   <dt id="v"><a class="permalink" href="#v"><code class="Fl">-v</code></a></dt>
-  <dd>Produce more verbose output, including every line received from
-    APRS-IS.</dd>
+  <dd>Produce more verbose output, including every line received from APRS-IS,
+      and what a chat script sends to a TNC and receives from it.</dd>
 </dl>
 <section class="Ss">
 <h3 class="Ss" id="Queries"><a class="permalink" href="#Queries">Queries</a></h3>
@@ -171,6 +172,6 @@
 </main>
 <div class="foot" role="doc-pagefooter" aria-label="Manual footer
   line"><span class="foot-left">HamBSD</span> <span class="foot-date">December
-  25, 2026</span> <span class="foot-right">APRSD(8)</span></div>
+  26, 2026</span> <span class="foot-right">APRSD(8)</span></div>
 </body>
 </html>
