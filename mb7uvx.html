@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang=en>
+<meta charset=utf-8>
+
+<title>HamBSD: MB7UVX APRS Digipeater and IGate</title>
+<meta name="description" content="HamBSD MB7UVX APRS Digipeater and IGate">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" type="text/css" href="openbsd.css">
+<link rel="stylesheet" type="text/css" href="hambsd.css">
+<link rel="canonical" href="https://www.hambsd.org/mb7uvx.html">
+
+<h2 id="HamBSD">
+<a href="index.html">
+<b>Ham</b><i>BSD</i></a>
+MB7UVX APRS Digipeater and IGate
+</h2>
+<hr>
+
+<img src="mb7vx/mb7vx-antenna.jpg" alt="The antenna of MB7UVX"
+style="float: right; width: 300px;">
+
+<h3>Overview</h3>
+
+<table border="1">
+<tr>
+<th>Callsign</th>
+<td>MB7UVX</td>
+</tr>
+<tr>
+<th>VHF</th>
+<td>144.800 MHz, AFSK 1200 APRS, about 7 W ERP</td>
+</tr>
+<tr>
+<th>LoRa</th>
+<td>439.9125 MHz, LoRa APRS, about 90 mW ERP</td>
+</tr>
+<tr>
+<th>Location</th>
+<td>Old Aberdeen, Aberdeen</td>
+</tr>
+<tr>
+<th>Locator</th>
+<td>IO87we</td>
+</tr>
+<tr>
+<th>Antenna Height</th>
+<td>15 m above ground</td>
+</tr>
+<tr>
+<th>Digipeating</th>
+<td>VHF: <code>WIDE1-1</code>, <code>WIDE2-1</code>, <code>WIDE2-2</code><br>VHF to LoRa: <code>LORA</code></td>
+</tr>
+<tr>
+<th>Gateway</th>
+<td>Two-way (APRS-IS), on VHF and LoRa</td>
+</tr>
+<tr>
+<th>Licence</th>
+<td>Frequency Allocation Certificate</td>
+</tr>
+<tr>
+<th>Keeper</th>
+<td>MM0ROR</td>
+</tr>
+</table>
+
+<p>This station used the callsign MB7VX until 2026.</p>
+
+<h3>Usage Instructions</h3>
+
+<p>When in range of MB7UVX, send APRS packets on 144.800 MHz, or
+LoRa APRS packets on 439.9125 MHz.</p>
+
+<p>On VHF, MB7UVX is a wide-area digipeater. Set your path to
+<code>WIDE1-1</code> or <code>WIDE2-1</code> for one hop, or to
+<code>WIDE1-1,WIDE2-1</code> or <code>WIDE2-2</code> for two. Packets that ask
+for more, such as <code>WIDE3-3</code>, are not repeated. You can also put
+<code>MB7UVX</code> in your path to use this station by name.</p>
+
+<p>To have a packet sent from VHF to LoRa too, add <code>LORA</code> to your
+path, as in <code>WIDE1-1,LORA</code>. Packets that are heard on LoRa are not
+digipeated.</p>
+
+<p>Packets heard on VHF and on LoRa are passed to the APRS Internet Service
+(APRS-IS). Messages from APRS-IS are sent on VHF or LoRa to stations that MB7UVX
+has heard nearby. To keep your packets off the Internet, put
+<code>NOGATE</code> or <code>RFONLY</code> at the end of your path.</p>
+
+<h3>Coverage</h3>
+<p>Reports are encouraged and should be sent to <a
+href="mailto:irl@hambsd.org">irl@hambsd.org</a> with the subject line "MB7UVX
+Report".</p>
+
+<h3>Station Details</h3>
+
+<h4>Controller</h4>
+
+<p>MB7UVX runs <a href="/man/aprsd.8.html">aprsd(8)</a> on HamBSD. These are the
+parts of its <a href="/man/aprsd.conf.5.html">aprsd.conf(5)</a> that digipeat and
+gate packets:</p>
+
+<pre class="cmdbox">
+mycall MB7UVX
+
+port vhf0 {
+	...
+	digipeat
+	digipeat wide max-hops 2
+	gate from aprsis
+}
+
+port lora0 {
+	...
+	digipeat alias LORA from vhf0 preempt
+	gate from aprsis
+}
+
+aprsis {
+	...
+	gate from { vhf0, lora0 }
+}
+</pre>
+
+<p>See <a href="faq-digi.html">Digipeating</a> and <a
+href="faq-igate.html">IGates and APRS-IS</a> in the FAQ to set up a station like
+this one.</p>
+
+<h4>Transceivers</h4>
+
+<p>VHF uses a Kenwood TM-D700, set to 10 W output. LoRa uses a Heltec WiFi LoRa
+32 V3, which has a maximum output of about 21 dBm (125 mW).</p>
+
+<h4>Antenna and Feeder</h4>
+
+<p>Both transceivers share a Diamond X-30 dual-band vertical antenna, 15 m above
+ground, through a MyDEL MX-72 duplexer. RG58 coax is used
+throughout, with 30 cm from each transceiver to the duplexer and 10 m from the
+duplexer to the antenna.</p>
+
+<h4>Effective Radiated Power</h4>
+
+<p>These are estimates based on the datasheets from the manufacturers and have not
+been confirmed with measurements:</p>
+
+<table border="1">
+<tr>
+<th></th>
+<th>VHF</th>
+<th>LoRa</th>
+</tr>
+<tr>
+<th>Transmitter output</th>
+<td>40 dBm (10 W)</td>
+<td>21 dBm (125 mW)</td>
+</tr>
+<tr>
+<th>Duplexer loss</th>
+<td>0.2 dB</td>
+<td>0.3 dB</td>
+</tr>
+<tr>
+<th>Feeder loss</th>
+<td>2.1 dB</td>
+<td>4.4 dB</td>
+</tr>
+<tr>
+<th>Antenna gain</th>
+<td>3.0 dBi (0.85 dBd)</td>
+<td>5.5 dBi (3.35 dBd)</td>
+</tr>
+<tr>
+<th>ERP</th>
+<td>39 dBm (about 7 W)</td>
+<td>20 dBm (about 90 mW)</td>
+</tr>
+</table>
+
+<h4>Internet Gateway</h4>
+<p>A fixed-line internet connection is used for APRS-IS.</p>
+
+</body>
+</html>
