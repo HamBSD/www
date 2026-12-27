@@ -2,8 +2,8 @@
 <html lang=en>
 <meta charset=utf-8>
 
-<title>HamBSD FAQ: Automatic Packet Reporting System (APRS)</title>
-<meta name="description" content="HamBSD FAQ: Automatic Packet Reporting System (APRS)">
+<title>HamBSD FAQ: Beacons and objects</title>
+<meta name="description" content="HamBSD FAQ: Beacons and objects">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" type="text/css" href="openbsd.css">
 <link rel="stylesheet" type="text/css" href="hambsd.css">
@@ -12,7 +12,7 @@
 <h2 id="HamBSD">
 <a href="index.html">
 <b>Ham</b><i>BSD</i></a>
-FAQ: Automatic Packet Reporting System (APRS)
+FAQ: Beacons and objects
 <small>
 <a href="faq.html">[FAQ Index]</a>
 </small>
@@ -20,49 +20,187 @@ FAQ: Automatic Packet Reporting System (APRS)
 <hr>
 
 <ul>
-  <li><a href="#gps"        >Configuring an NMEA sensor</a>
-  <li><a href="#tracker"    >Sending APRS position reports</a>
-  <li><a href="#aprsis"     >Connecting to APRS-IS</a>
+  <li><a href="#beacon">How do I put my station on the map?</a>
+  <li><a href="#path">Which digipeater path should I use?</a>
+  <li><a href="#nettime">How often does it transmit, and can I change that?</a>
+  <li><a href="#callsign">Can each radio have its own callsign?</a>
+  <li><a href="#objects">How do I add an object for an event?</a>
+  <li><a href="#takeover">Why did my object stop being sent?</a>
+  <li><a href="#tracker">Can it send my position as I move?</a>
 </ul>
 
 <hr>
 
-<h2 id="gps"><a class="permalink" href="#gps">Configuring an NMEA sensor</a></h2>
+<h2 id="beacon"><a class="permalink" href="#beacon">How do I put my station on
+the map?</a></h2>
 
 <p>
-To be supported by <a href="https://man.hambsd.org/nmea.4">nmea(4)</a>, your device must either attach to a serial port, or use a
-virtual (e.g. USB) serial port and use the NMEA 0183 protocol.
-<p>Assuming that your GPS device is attached to <tt>cuaU0</tt> and will 4800
-baud, edit <tt>/etc/ttys</tt> to add:
-<pre>cuaU0   "/sbin/ldattach nmea"   unknown on softcar</pre>
-<p>(If your device uses another baud rate, or other exotic settings, see the
-<a href="https://man.hambsd.org/ldattach.8">ldattach(8) manual page</a>.)
-<p>Then send <i>SIGHUP</i> to <a
-href="https://man.hambsd.org/init.8">init(8)</a> to cause the file to be
-reloaded:
-<pre># kill -s HUP 1</pre>
-<p>You can check the sensor is working correctly by using <a
-href="https://man.hambsd.org/sysctl.8">sysctl(8)</a>:
-<pre># sysctl hw.sensors.nmea0
-hw.sensors.nmea0.indicator0=On (Signal), OK
-hw.sensors.nmea0.timedelta0=-0.001002 secs (GPS autonomous), OK, Sun Oct 28 17:08:04.998
-hw.sensors.nmea0.angle0=57.3748 degrees (Latitude), OK
-hw.sensors.nmea0.angle1=-2.3849 degrees (Longitude), OK</pre>
+Add a <code>beacon</code> block to <a
+href="/man/aprsd.conf.5.html">aprsd.conf(5)</a>, with your position in decimal
+degrees:
 
-<h2 id="tracker"><a class="permalink" href="#tracker">Sending APRS position reports</a></h2>
+<pre class="cmdbox">
+beacon {
+	position 57.1795N 2.1106W symbol "/-"
+	comment "HamBSD in Aberdeen"
+}</pre>
 
-APRS position reports can be sent using <a
-href="https://man.hambsd.org/aprsd.8">aprsd(8)</a> and are configured with a
-file described by <a
-href="https://man.hambsd.org/aprsd.conf.5">aprsd.conf(5)</a>.
-<p>In the simplest case, to beacon your current GPS position, create the
-configuration file at <tt>/etc/aprsd.conf</tt> with the contents:
-<pre>beacon position sensor nmea0</pre>
-<p>Then enable and start the <a                                       
-href="https://man.hambsd.org/aprsd.8">aprsd(8)</a> service:
-<pre># rcctl enable aprsd
-# rcctl start aprsd</pre>
+<p>
+This is sent on every port that can transmit, and to APRS-IS if there is an
+<code>aprsis</code> block. To send it to APRS-IS only, add <code>transmit on
+none</code> to the block. A <code>status</code> line sends a short text as well,
+such as what the station is for.
 
-<h2 id="aprsis"><a class="permalink" href="#aprsis">Connecting to APRS-IS</a></h2>
+<p>
+The symbol is a table, <code>/</code> or <code>\</code>, and a character from
+it. Common ones are <code>/-</code> for a house, <code>/&amp;</code> for a
+gateway, <code>/#</code> for a digipeater and <code>/_</code> for a weather
+station. The rest are in <a href="https://www.aprs.org/symbols/symbolsX.txt">the
+list of APRS symbols</a>.
 
-<p>See <a href="faq-igate.html#aprsis">IGates and APRS-IS</a>.
+<p id="aprsis">
+Most APRS maps on the web use data from APRS-IS. To connect to it, see <a
+href="faq-igate.html#aprsis">IGates and APRS-IS</a>. If your station does not
+appear, see <a href="faq-aprsd.html#map">Why am I not on the map?</a>
+
+<p>
+Everyone can see the position that you send. If it is your home, you may prefer
+to give one that is less exact.
+
+<h2 id="path"><a class="permalink" href="#path">Which digipeater path should I
+use?</a></h2>
+
+<p>
+Use the shortest one that reaches the stations you want to reach. Every
+digipeater that repeats a packet uses more time on a channel that everyone
+shares. Set it for each port:
+
+<pre class="cmdbox">
+port vhf0 {
+	protocol kiss-tcp
+	connect 8001
+	transmit via "WIDE2-1"
+}</pre>
+
+<ul>
+  <li>With no <code>transmit via</code>, only stations that hear you directly get
+      your packets. This is enough if an IGate is in range and you only want to
+      be on maps.
+  <li><code>WIDE2-1</code> asks for one hop, from a wide-area digipeater.
+  <li><code>WIDE1-1</code> also asks for one hop, and small fill-in digipeaters
+      answer it too. Use it if no wide-area digipeater hears you.
+  <li><code>WIDE1-1,WIDE2-1</code> and <code>WIDE2-2</code> ask for two hops. More
+      than two are rarely needed.
+</ul>
+
+<p>
+Customs differ between areas and bands, so ask local operators what they use.
+
+<h2 id="nettime"><a class="permalink" href="#nettime">How often does it
+transmit, and can I change that?</a></h2>
+
+<p>
+Each beacon, object and item is sent once in the <code>net-time</code> of the
+port. The default depends on the path: 10 minutes for one hop or none, 20
+minutes for two and 30 minutes for more. To change it for a port:
+
+<pre class="cmdbox">
+port vhf0 {
+	protocol kiss-tcp
+	connect 8001
+	transmit via "WIDE2-1"
+	net-time 30m
+}</pre>
+
+<p>
+It can be from 5 minutes to 24 hours. A station that does not move has little
+reason to send more often than the default. For APRS-IS, set
+<code>net-time</code> in the <code>aprsis</code> block.
+
+<p>
+A longer time also makes a two-way IGate remember <a
+href="faq-igate.html#messages">which stations are local</a> for longer.
+<code>aprsctl beacon list</code> shows when each beacon is next due.
+
+<h2 id="callsign"><a class="permalink" href="#callsign">Can each radio have its
+own callsign?</a></h2>
+
+<p>
+Yes. Give the port a <code>callsign</code>, usually yours with another SSID:
+
+<pre class="cmdbox">
+mycall N0CALL-10
+
+port vhf0 {
+	protocol kiss-tcp
+	connect 8001
+}
+
+port lora0 {
+	callsign N0CALL-11
+	protocol kiss-tcp
+	connect 8002
+}</pre>
+
+<p>
+Your position and status are sent on each port from its own callsign, and
+packets that it digipeats carry it. Each callsign shows on maps separately.
+Objects, items, messages and the APRS-IS login always use <code>mycall</code>.
+
+<h2 id="objects"><a class="permalink" href="#objects">How do I add an object for
+an event?</a></h2>
+
+<p>
+An object puts something other than a station on the map, such as a meeting
+place. As root, add one with <a href="/man/aprsctl.8.html">aprsctl(8)</a>, and
+kill it when the event is over:
+
+<pre class="cmdbox">
+# aprsctl object add PARK 57.1303N 2.1039W '\;' Duthie Park picnic
+# aprsctl object kill PARK</pre>
+
+<p>
+Quote the symbol, because the shell gives some characters a special meaning. The
+name can have up to 9 characters. The object is sent at once, then less and less
+often until it is sent once in each <code>net-time</code>. Killing it tells
+other stations to take it off their maps.
+
+<p>
+An object that is added like this is lost when <code>aprsd</code> restarts. To
+keep one, put it in <a href="/man/aprsd.conf.5.html">aprsd.conf(5)</a>:
+
+<pre class="cmdbox">
+object "PARK" {
+	position 57.1303N 2.1039W symbol "\;"
+	comment "Duthie Park"
+}</pre>
+
+<p>
+Items are much the same, but are meant for things that stay where they are and
+do not change, and are sent without a time.
+
+<h2 id="takeover"><a class="permalink" href="#takeover">Why did my object stop
+being sent?</a></h2>
+
+<p>
+Another station has probably sent or killed an object or item with the same
+name. In APRS, whoever sent it last owns it, so <code>aprsd</code> stops sending
+yours. The <a href="faq-aprsd.html#log">log</a> says which station it was:
+
+<pre class="cmdbox">
+# grep 'not sent any more' /var/log/daemon</pre>
+
+<p>
+To take it back, add it again with <code>aprsctl object add</code>. Agree with
+the other operator first, or choose another name. An object that was added with
+<code>aprsctl</code> also stops when <code>aprsd</code> restarts.
+
+<h2 id="tracker"><a class="permalink" href="#tracker">Can it send my position as
+I move?</a></h2>
+
+<p>
+Not yet. <code>aprsd</code> sends the position in its configuration, and cannot
+read one from a GPS receiver.
+
+</body>
+</html>
