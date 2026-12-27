@@ -129,25 +129,52 @@ mycall $call</pre>
       client is heard on the port, and by the other clients connected to
     it.</dd>
   <dt id="device"><a class="permalink" href="#device"><code class="Ic">device</code></a>
-    <var class="Ar">path</var> [<code class="Ic">speed</code>
-    <var class="Ar">number</var>] [<code class="Ic">parity</code>
-    <code class="Cm">none</code> | <code class="Cm">even</code> |
-    <code class="Cm">odd</code>] [<code class="Ic">stop-bits</code>
-    <code class="Cm">1</code> | <code class="Cm">2</code>]
-    [<code class="Ic">flow-control</code> <code class="Cm">none</code> |
-    <code class="Cm">rts-cts</code>]</dt>
+    <var class="Ar">path</var> | <var class="Ar">location</var>
+    [<code class="Ic">speed</code> <var class="Ar">number</var>]
+    [<code class="Ic">parity</code> <code class="Cm">none</code> |
+    <code class="Cm">even</code> | <code class="Cm">odd</code>]
+    [<code class="Ic">stop-bits</code> <code class="Cm">1</code> |
+    <code class="Cm">2</code>] [<code class="Ic">flow-control</code>
+    <code class="Cm">none</code> | <code class="Cm">rts-cts</code>]</dt>
   <dd>Use the TNC on a serial port, such as <span class="Pa">/dev/cua00</span>
       or, for a USB adapter, <span class="Pa">/dev/cuaU0</span>. A device can be
       used by one port only.
+    <p class="Pp">USB adapters are numbered in the order that they are found, so
+        with more than one the number of each may change when they are plugged
+        in or the machine is restarted. Instead, use the
+        <var class="Ar">location</var> of the USB port that the adapter is
+        plugged into, as
+        <a class="Xr" href="https://man.openbsd.org/cu.1" aria-label="cu,
+        section 1">cu(1)</a> does.
+        <a class="Xr" href="https://man.openbsd.org/sysctl.8" aria-label="sysctl,
+        section 8">sysctl(8)</a> shows that of each adapter:</p>
+    <div class="Bd Pp Bd-indent Li">
+    <pre>$ sysctl hw.ucomnames
+hw.ucomnames=ucom0:usb0.0.00002.0,ucom1:usb0.0.00005.0</pre>
+    </div>
+    <p class="Pp">Here <span class="Pa">/dev/cuaU1</span> is at
+        &#x201C;usb0.0.00005.0&#x201D;. Whatever is plugged into that USB port
+        is used, so label the cables if they are for different radios. The
+        adapter is looked for when
+        <a class="Xr" href="aprsd.8.html" aria-label="aprsd,
+        section 8">aprsd(8)</a> starts. If it is not found, or once it has been
+        unplugged, the port is down until
+        <a class="Xr" href="aprsd.8.html" aria-label="aprsd,
+        section 8">aprsd(8)</a> is restarted.</p>
+    <p class="Pp">Only <span class="Pa">/dev/cuaU0</span> to
+        <span class="Pa">/dev/cuaU3</span> exist by default. For more adapters,
+        make the others in <span class="Pa">/dev</span> with
+        <a class="Xr" href="https://man.openbsd.org/MAKEDEV.8" aria-label="MAKEDEV,
+        section 8">MAKEDEV(8)</a>, as in &#x2018;<code class="Li">sh MAKEDEV
+        ttyU4</code>&#x2019;.</p>
     <p class="Pp">The defaults are what most TNCs use for KISS: 9600 baud, with
         no parity, 1 stop bit and no flow control. There are always 8 data bits.
         The speed is that of the serial port, not of the radio channel.</p>
-    <p class="Pp">If the device is missing or is unplugged, the port is down and
+    <p class="Pp">If the device at <var class="Ar">path</var> is missing or is
+        unplugged, the port is down and
         <a class="Xr" href="aprsd.8.html" aria-label="aprsd,
         section 8">aprsd(8)</a> tries again as for
-        <code class="Ic">connect</code>. USB adapters are numbered in the order
-        that they are found, so with more than one the number of each may change
-        when they are plugged in or the machine is restarted.</p>
+        <code class="Ic">connect</code>.</p>
   </dd>
   <dt id="init"><a class="permalink" href="#init"><code class="Ic">init</code></a>
     <var class="Ar">path</var></dt>
@@ -684,8 +711,10 @@ item &quot;MARISCHAL&quot; {
 <section class="Sh">
 <h2 class="Sh" id="SEE_ALSO"><a class="permalink" href="#SEE_ALSO">SEE
   ALSO</a></h2>
-<p class="Pp"><a class="Xr" href="https://man.openbsd.org/tty.4" aria-label="tty,
-    section 4">tty(4)</a>,
+<p class="Pp"><a class="Xr" href="https://man.openbsd.org/cu.1" aria-label="cu,
+    section 1">cu(1)</a>,
+    <a class="Xr" href="https://man.openbsd.org/tty.4" aria-label="tty, section
+    4">tty(4)</a>,
     <a class="Xr" href="https://man.openbsd.org/ucom.4" aria-label="ucom,
     section 4">ucom(4)</a>,
     <a class="Xr" href="aprsctl.8.html" aria-label="aprsctl,
