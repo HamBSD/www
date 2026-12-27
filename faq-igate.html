@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang=en>
+<meta charset=utf-8>
+
+<title>HamBSD FAQ: IGates and APRS-IS</title>
+<meta name="description" content="HamBSD FAQ: IGates and APRS-IS">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" type="text/css" href="openbsd.css">
+<link rel="stylesheet" type="text/css" href="hambsd.css">
+<link rel="canonical" href="https://hambsd.org/faq-igate.html">
+
+<h2 id="HamBSD">
+<a href="index.html">
+<b>Ham</b><i>BSD</i></a>
+FAQ: IGates and APRS-IS
+<small>
+<a href="faq.html">[FAQ Index]</a>
+</small>
+</h2>
+<hr>
+
+<ul>
+  <li><a href="#aprsis">What do I need to connect to APRS-IS?</a>
+  <li><a href="#receive">How do I run a receive-only IGate?</a>
+  <li><a href="#twoway">How do I run a two-way IGate?</a>
+  <li><a href="#messages">Why was a message not sent on RF?</a>
+  <li><a href="#filter">How do I see more stations from APRS-IS?</a>
+  <li><a href="#block">How do I keep a packet off APRS-IS?</a>
+  <li><a href="#satellite">How do I gate packets from the ISS?</a>
+</ul>
+
+<hr>
+
+<h2 id="aprsis"><a class="permalink" href="#aprsis">What do I need to connect to
+APRS-IS?</a></h2>
+
+<p>
+An Internet connection, an amateur callsign, and the APRS-IS passcode for that
+callsign. The passcode is the same for every SSID, so if you already use one
+with other APRS software, use it here. If you do not have one, <a
+href="faq-general.html#help">ask us</a>, and tell us your callsign.
+
+<p>
+Add an <code>aprsis</code> block to <a
+href="/man/aprsd.conf.5.html">aprsd.conf(5)</a>:
+
+<pre class="cmdbox">
+aprsis {
+	passcode 12345
+}</pre>
+
+<p>
+This uploads your own position, status, objects and items, if you have set any
+up. To upload what your radio hears as well, set up an <a
+href="#receive">IGate</a>.
+
+<p>
+<code>aprsctl port list</code> shows <code>aprsis</code> as <code>down</code>
+until the server has accepted the passcode. If it stays down, look in the <a
+href="faq-aprsd.html#log">log</a>.
+
+<h2 id="receive"><a class="permalink" href="#receive">How do I run a
+receive-only IGate?</a></h2>
+
+<p>
+A receive-only IGate uploads what it hears and never transmits. It is the
+simplest kind to run, and is useful wherever other IGates do not hear well. This
+is a complete <code>/etc/aprsd.conf</code>, for a modem such as Dire Wolf on the
+same machine:
+
+<pre class="cmdbox">
+mycall N0CALL-10
+
+port vhf0 {
+	protocol kiss-tcp
+	connect 8001
+	receive-only
+}
+
+aprsis {
+	passcode 12345
+	gate from vhf0
+}
+
+beacon {
+	position 57.1795N 2.1106W symbol "/&amp;"
+	status "Receive-only IGate"
+}</pre>
+
+<p>
+Replace the callsign, passcode and position with your own. The beacon puts the
+IGate on maps, and is sent to APRS-IS only. For other TNCs, see <a
+href="faq-tnc.html">Radios and TNCs</a>.
+
+<p>
+Each packet that is uploaded is logged:
+
+<pre class="cmdbox">
+# grep 'aprsis: gated' /var/log/daemon</pre>
+
+<h2 id="twoway"><a class="permalink" href="#twoway">How do I run a two-way
+IGate?</a></h2>
+
+<p>
+A two-way IGate also transmits messages from APRS-IS to the stations near it.
+Start with the receive-only IGate above, and change the port:
+
+<pre class="cmdbox">
+port vhf0 {
+	protocol kiss-tcp
+	connect 8001
+	transmit via "WIDE1-1"
+	gate from aprsis
+}</pre>
+
+<p>
+The path decides which stations get messages. With <code>WIDE1-1</code>, they
+are the ones heard directly or through one digipeater. With no path, they are
+only the ones heard directly. Your own beacons use the same path, unless you
+give messages another, as in <code>gate from aprsis via none</code>. Use the
+shortest path that covers your area.
+
+<p>
+Only messages are transmitted, each followed by the position of its sender if
+that is known. The rest of what comes from APRS-IS stays off the air.
+
+<p>
+One or two two-way IGates are enough for most areas, because each one transmits
+the same messages. If there is one already, a receive-only IGate <a
+href="https://blog.aprs.fi/2019/08/rx-only-igates-considered-beneficial-to.html">does
+not get in its way</a>. A two-way IGate transmits when nobody is at the
+controls, so check <a href="faq-general.html#licence">what your licence
+allows</a>.
+
+<h2 id="messages"><a class="permalink" href="#messages">Why was a message not
+sent on RF?</a></h2>
+
+<p>
+If the station that it was for has been heard on RF, the <a
+href="faq-aprsd.html#log">log</a> gives the reason:
+
+<pre class="cmdbox">
+# grep 'message.*not gated' /var/log/daemon</pre>
+
+<p>
+The usual reasons are:
+
+<ul>
+  <li>the port has no <code>gate from aprsis</code>
+  <li>the station has not been heard for a while. The limit is three times the
+      <code>net-time</code> of the port, which is 30 minutes with the path above
+  <li>the station was heard through more digipeaters than the path for messages
+      has hops
+  <li>the station has been heard through the Internet lately, so it may not be
+      near your radio
+  <li>the sender has been heard on RF too, so the station may have heard the
+      message already
+  <li>the path of the message has <code>NOGATE</code> or <code>RFONLY</code> in it
+</ul>
+
+<p>
+If nothing is logged, either your radio has not heard the station, or the
+message did not reach your IGate. The full rules are under &ldquo;Gating
+messages&rdquo; in <a href="/man/aprsd.conf.5.html">aprsd.conf(5)</a>.
+
+<h2 id="filter"><a class="permalink" href="#filter">How do I see more stations
+from APRS-IS?</a></h2>
+
+<p>
+The server sends an IGate little more than the messages it needs. Use
+<code>filter</code> to ask for more, such as everything within 50 km of your
+station:
+
+<pre class="cmdbox">
+aprsis {
+	passcode 12345
+	filter "m/50"
+	gate from vhf0
+}</pre>
+
+<p>
+The stations then appear in <code>aprsctl station list</code>. They are not
+transmitted. The distance is from the last position that your station sent to
+APRS-IS, so it needs a beacon. There are <a
+href="https://www.aprs-is.net/javAPRSFilter.aspx">other filters</a>, for
+callsigns, areas and types of packet.
+
+<h2 id="block"><a class="permalink" href="#block">How do I keep a packet off
+APRS-IS?</a></h2>
+
+<p>
+Use rules in a <code>filter</code> block. This one is separate from the
+<code>filter</code> line above, which only affects what the server sends to you.
+
+<pre class="cmdbox">
+filter {
+	# Do not upload anything from this callsign.
+	block source "N0CALL-7" to aprsis
+	# Do not upload weather reports heard on this port.
+	block from vhf0 to aprsis type weather
+}</pre>
+
+<p>
+This stops your IGate only. Another one that hears the packet can still upload
+it. To keep your own packets off APRS-IS, put <code>NOGATE</code> or
+<code>RFONLY</code> at the end of the path in the radio or program that sends
+them. IGates should not upload those.
+
+<h2 id="satellite"><a class="permalink" href="#satellite">How do I gate packets
+from the ISS?</a></h2>
+
+<p>
+The International Space Station (ISS) has an APRS digipeater, but it is not
+always on, and its frequency has changed. Check <a
+href="https://www.ariss.org/current-status-of-iss-stations.HTML">its current
+status</a>, and use a receive-only port for a radio tuned to it:
+
+<pre class="cmdbox">
+port sat0 {
+	protocol kiss-tcp
+	connect 8002
+	receive-only
+}
+
+aprsis {
+	passcode 12345
+	gate from sat0 delay 10s
+}</pre>
+
+<p>
+You may hear a nearby station directly, and then again through the ISS. APRS-IS
+keeps only the first copy that it gets. <code>delay</code> holds the direct copy
+for a while, so that the one from the ISS is uploaded instead if it is heard.
+
+</body>
+</html>
