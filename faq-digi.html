@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang=en>
+<meta charset=utf-8>
+
+<title>HamBSD FAQ: Digipeating</title>
+<meta name="description" content="HamBSD FAQ: Digipeating">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" type="text/css" href="openbsd.css">
+<link rel="stylesheet" type="text/css" href="hambsd.css">
+<link rel="canonical" href="https://hambsd.org/faq-digi.html">
+
+<h2 id="HamBSD">
+<a href="index.html">
+<b>Ham</b><i>BSD</i></a>
+FAQ: Digipeating
+<small>
+<a href="faq.html">[FAQ Index]</a>
+</small>
+</h2>
+<hr>
+
+<ul>
+  <li><a href="#should">Should my station digipeat?</a>
+  <li><a href="#fillin">How do I set up a fill-in digipeater?</a>
+  <li><a href="#wide">How do I set up a wide-area digipeater?</a>
+  <li><a href="#crossband">How do I digipeat between two bands?</a>
+  <li><a href="#alias">How do I let stations ask for one band by name?</a>
+  <li><a href="#slow">How do I keep traffic off a slow channel?</a>
+</ul>
+
+<hr>
+
+<h2 id="should"><a class="permalink" href="#should">Should my station
+digipeat?</a></h2>
+
+<p>
+Only if it fills a gap. Every packet that is repeated doubles the time that
+packet has taken from the shared channel, so a redundant digipeater can cause
+congestion for little benefit. There are two kinds:
+
+<ul>
+  <li>A <b>wide-area</b> digipeater is on a high site, and covers an area that no
+      other digipeater does.
+  <li>A <b>fill-in</b> digipeater helps mobiles and handhelds that are near it,
+      but that the wide-area digipeater does not hear.
+</ul>
+
+<p>
+If the stations around you are already heard, an <a
+href="faq-igate.html#receive">IGate</a> may be more useful.
+
+<p>
+We plan to add a backup mode, which will repeat a packet only if no wide-area
+digipeater has. It will help stations that were not heard, without crowding the
+channel. You may want to watch for that feature, and turn it on once it is
+released.
+
+<p>
+Ask local operators before you set one up. A digipeater will operate unattended,
+so check <a href="faq-general.html#licence">what your licence allows</a>.
+
+<h2 id="fillin"><a class="permalink" href="#fillin">How do I set up a fill-in
+digipeater?</a></h2>
+
+<p>
+Add two <code>digipeat</code> lines to the port in <a
+href="/man/aprsd.conf.5.html">aprsd.conf(5)</a>:
+
+<pre class="cmdbox">
+mycall N0CALL-10
+
+port vhf0 {
+	protocol kiss-tcp
+	connect 8001
+	digipeat
+	digipeat wide
+}</pre>
+
+<p>
+The first repeats packets that have <code>N0CALL-10</code> in their path. The
+second repeats those that ask for <code>WIDE1-1</code>, which is what mobiles
+and handhelds use to reach a fill-in digipeater. It does not answer
+<code>WIDE2-1</code>, which is left to wide-area digipeaters.
+
+<p>
+To see it work, run <code>aprsctl monitor</code>. A packet that is repeated is
+shown twice, first as <code>rx</code> and then as <code>tx</code>. The same
+packet is sent only once in 30 seconds, however many copies are heard.
+
+<h2 id="wide"><a class="permalink" href="#wide">How do I set up a wide-area
+digipeater?</a></h2>
+
+<p>
+Raise the number of hops that it answers:
+
+<pre class="cmdbox">
+port vhf0 {
+	protocol kiss-tcp
+	connect 8001
+	digipeat
+	digipeat wide max-hops 2
+}</pre>
+
+<p>
+This answers <code>WIDE1-1</code>, <code>WIDE2-1</code> and
+<code>WIDE2-2</code>, but not <code>WIDE3-3</code>. The limit can be up to 7,
+but 2 is enough for most areas. It does not repeat packets that ask for more, so
+agree on the limit with the operators of the digipeaters around you.
+
+<h2 id="crossband"><a class="permalink" href="#crossband">How do I digipeat
+between two bands?</a></h2>
+
+<p>
+Put the <code>digipeat</code> line in the port that is to send the packets, and
+name the port that hears them after <code>from</code>. This repeats packets that
+are heard on LoRa, and ask for <code>WIDE1-1</code>, on VHF:
+
+<pre class="cmdbox">
+mycall N0CALL-10
+
+port vhf0 {
+	protocol kiss-tcp
+	connect 8001
+	digipeat wide from lora0
+}
+
+port lora0 {
+	callsign N0CALL-11
+	protocol kiss-tcp
+	connect 8002
+}</pre>
+
+<p>
+The two ports need different callsigns, unless the one that hears the packets is
+<code>receive-only</code>.
+
+<p>
+Without <code>from</code>, a port repeats only what it hears itself. To repeat
+on VHF as well, use <code>self</code> for the port that the line is in, as in
+<code>digipeat wide from { self, lora0 }</code>.
+
+<p>
+To go both ways, add a line to <code>lora0</code> too. Think first about whether
+the slower channel has room for everything that is heard on the faster one. The
+next two answers show how to send less.
+
+<h2 id="alias"><a class="permalink" href="#alias">How do I let stations ask for
+one band by name?</a></h2>
+
+<p>
+Use an alias. With this in the example above, only packets with
+<code>LORA</code> in their path go from VHF to LoRa:
+
+<pre class="cmdbox">
+port lora0 {
+	callsign N0CALL-11
+	protocol kiss-tcp
+	connect 8002
+	digipeat alias LORA from vhf0 preempt
+}</pre>
+
+<p>
+A station on VHF then uses a path such as <code>WIDE1-1,LORA</code>. Digipeaters
+normally answer only the next hop in the path that has not been used. With
+<code>preempt</code>, this one answers <code>LORA</code> wherever it is in the
+path, and drops the unused hops before it. Tell local operators which name you
+chose.
+
+<h2 id="slow"><a class="permalink" href="#slow">How do I keep traffic off a slow
+channel?</a></h2>
+
+<p>
+Block it with rules in a <code>filter</code> block:
+
+<pre class="cmdbox">
+filter {
+	# Do not send objects from VHF on LoRa.
+	block from vhf0 to lora0 type object
+	# Do not send anything far away on LoRa.
+	block to lora0 distance over 50km
+}</pre>
+
+<p>
+The distance is from the position in your <code>beacon</code> block, so the
+second rule needs one. Packets with no position, such as messages, are not
+blocked by it. Rules apply to everything that is sent on the port, including
+what is <a href="faq-igate.html">gated</a> and your own beacons. Each packet
+that is blocked is <a href="faq-aprsd.html#log">logged</a>, with the line number
+of the rule.
+
+<p>
+For LoRa, set <code>batch 1</code> in the port too. Packets are then sent one at
+a time, with a gap after each for another digipeater to repeat it.
+
+</body>
+</html>
