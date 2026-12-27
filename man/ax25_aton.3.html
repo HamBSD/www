@@ -35,7 +35,7 @@
     <code class="Nm">ax25_addr_ssid</code>,
     <code class="Nm">ax25_addr_set_ssid</code>,
     <code class="Nm">ax25_addr_eq</code>, <code class="Nm">ax25_call_eq</code>,
-    <code class="Nm">ax25_addr_is</code>,
+    <code class="Nm">ax25_call_is</code>,
     <code class="Nm">ax25_digi_used</code>,
     <code class="Nm">ax25_digi_set_used</code> &#x2014;
     <span class="Nd" role="doc-subtitle">convert, compare and change AX.25
@@ -87,7 +87,7 @@
     *b</var>);</p>
 <p class="Pp"><var class="Ft">int</var>
   <br/>
-  <code class="Fn">ax25_addr_is</code>(<var class="Fa" style="white-space: nowrap;">const
+  <code class="Fn">ax25_call_is</code>(<var class="Fa" style="white-space: nowrap;">const
     struct ax25_addr *addr</var>,
     <var class="Fa" style="white-space: nowrap;">const char *call</var>);</p>
 <p class="Pp"><var class="Ft">int</var>
@@ -143,7 +143,7 @@
     section 3">memcmp(3)</a>.
     <a class="permalink" href="#ax25_call_eq"><code class="Fn" id="ax25_call_eq">ax25_call_eq</code></a>()
     ignores the SSID as well.</p>
-<p class="Pp" id="ax25_addr_is"><a class="permalink" href="#ax25_addr_is"><code class="Fn">ax25_addr_is</code></a>()
+<p class="Pp" id="ax25_call_is"><a class="permalink" href="#ax25_call_is"><code class="Fn">ax25_call_is</code></a>()
     checks if the callsign in <var class="Fa">addr</var> is
     <var class="Fa">call</var>, which must be 1 to 6 upper case characters with
     no SSID. The SSID of <var class="Fa">addr</var> is ignored.</p>
@@ -175,7 +175,7 @@
 <p class="Pp"><code class="Fn">ax25_addr_valid</code>(),
     <code class="Fn">ax25_addr_eq</code>(),
     <code class="Fn">ax25_call_eq</code>(),
-    <code class="Fn">ax25_addr_is</code>() and
+    <code class="Fn">ax25_call_is</code>() and
     <code class="Fn">ax25_digi_used</code>() return 1 if what they check is true
     and 0 if not.</p>
 <p class="Pp"><code class="Fn">ax25_aton</code>(),

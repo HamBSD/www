@@ -146,6 +146,10 @@
   <dd>Full duplex if the data is not 0.</dd>
   <dt id="KISS_CMD_SETHW"><a class="permalink" href="#KISS_CMD_SETHW"><code class="Dv">KISS_CMD_SETHW</code></a></dt>
   <dd>Settings specific to the TNC.</dd>
+  <dt id="KISS_CMD_ACKMODE"><a class="permalink" href="#KISS_CMD_ACKMODE"><code class="Dv">KISS_CMD_ACKMODE</code></a></dt>
+  <dd>A frame to send, after an ID of <code class="Dv">KISS_ACKMODE_IDLEN</code>
+      bytes. The TNC returns the ID alone, with the same type, once it has sent
+      the frame. This is an extension that not all TNCs support.</dd>
 </dl>
 </div>
 <p class="Pp"><code class="Dv">KISS_CMD_RETURN</code> is a whole command byte
