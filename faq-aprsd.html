@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang=en>
+<meta charset=utf-8>
+
+<title>HamBSD FAQ: Running aprsd</title>
+<meta name="description" content="HamBSD FAQ: Running aprsd">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" type="text/css" href="openbsd.css">
+<link rel="stylesheet" type="text/css" href="hambsd.css">
+<link rel="canonical" href="https://hambsd.org/faq-aprsd.html">
+
+<h2 id="HamBSD">
+<a href="index.html">
+<b>Ham</b><i>BSD</i></a>
+FAQ: Running aprsd
+<small>
+<a href="faq.html">[FAQ Index]</a>
+</small>
+</h2>
+<hr>
+
+<ul>
+  <li><a href="#try">Can I try it without a radio?</a>
+  <li><a href="#check">How do I check my configuration?</a>
+  <li><a href="#reload">How do I apply a configuration change?</a>
+  <li><a href="#restart">What is lost when it restarts?</a>
+  <li><a href="#heard">How do I see what has been heard?</a>
+  <li><a href="#monitor">How do I watch packets as they are sent and received?</a>
+  <li><a href="#group">Can I use aprsctl without being root?</a>
+  <li><a href="#log">Where are the logs?</a>
+  <li><a href="#down">Why is my port down?</a>
+  <li><a href="#silent">Why is nothing heard or sent?</a>
+  <li><a href="#map">Why am I not on the map?</a>
+  <li><a href="#acks">Why do people keep resending messages to me?</a>
+</ul>
+
+<hr>
+
+<h2 id="try"><a class="permalink" href="#try">Can I try it without a
+radio?</a></h2>
+
+<p>
+Yes. A port with <code>listen</code> simulates a radio channel. Programs that
+use a KISS-over-TCP TNC, such as Xastir, connect to it, and <a
+href="/man/aprsd.8.html">aprsd(8)</a> and the other programs hear what each one
+sends. This is a complete <code>/etc/aprsd.conf</code>:
+
+<pre class="cmdbox">
+mycall N0CALL-10
+
+port sim0 {
+	protocol kiss-tcp
+	listen 8001
+}</pre>
+
+<p>
+Replace <code>N0CALL-10</code> with your callsign. Nothing is sent by radio or
+to the Internet. The port accepts connections only from the same machine.
+
+<h2 id="check"><a class="permalink" href="#check">How do I check my
+configuration?</a></h2>
+
+<p>
+Check the file for mistakes, without starting anything:
+
+<pre class="cmdbox">
+# aprsd -n
+configuration OK</pre>
+
+<p>
+To watch what happens with a new configuration, stop the service, and run
+<code>aprsd</code> in a terminal until you press Control-C:
+
+<pre class="cmdbox">
+# rcctl stop aprsd
+# aprsd -dv</pre>
+
+<p>
+This is the real station, so it transmits and connects to APRS-IS if the
+configuration says so.
+
+<h2 id="reload"><a class="permalink" href="#reload">How do I apply a
+configuration change?</a></h2>
+
+<p>
+Check it, then restart <code>aprsd</code>. It does not read the file again while
+it is running.
+
+<pre class="cmdbox">
+# aprsd -n && rcctl restart aprsd</pre>
+
+<h2 id="restart"><a class="permalink" href="#restart">What is lost when it
+restarts?</a></h2>
+
+<p>
+Everything that has been heard is kept in memory only, so the lists of stations
+and messages start again empty. Objects and items that were added with <a
+href="/man/aprsctl.8.html">aprsctl(8)</a> are lost too. Put any that you want to
+keep in <a href="/man/aprsd.conf.5.html">aprsd.conf(5)</a>.
+
+<h2 id="heard"><a class="permalink" href="#heard">How do I see what has been
+heard?</a></h2>
+
+<p>
+Use <a href="/man/aprsctl.8.html">aprsctl(8)</a>:
+
+<pre class="cmdbox">
+$ aprsctl station list
+$ aprsctl station show N0CALL-9
+$ aprsctl msg list</pre>
+
+<p>
+The first lists the stations, objects and items heard, with the most recent
+first. The second shows everything known about one of them. The third lists the
+messages sent to your station, and <code>msg list -a</code> lists every message
+heard.
+
+<p>
+Stations that have not been heard for two hours are normally forgotten.
+
+<h2 id="monitor"><a class="permalink" href="#monitor">How do I watch packets as
+they are sent and received?</a></h2>
+
+<pre class="cmdbox">
+$ aprsctl monitor
+14:02:31 vhf0: rx G4AAA&gt;APRS,WIDE1-1:&gt;testing
+14:02:31 vhf0: tx G4AAA&gt;APRS,N0CALL-10*:&gt;testing</pre>
+
+<p>
+Packets marked <code>rx</code> were heard, and those marked <code>tx</code> were
+sent. Give the name of a port to see only that one. Packets to and from APRS-IS
+are not shown here, but uploads are in the <a href="#log">log</a>.
+
+<h2 id="group"><a class="permalink" href="#group">Can I use aprsctl without
+being root?</a></h2>
+
+<p>
+Yes, if you are in the <code>_aprsd</code> group. To add a user, who then has to
+log in again:
+
+<pre class="cmdbox">
+# usermod -G _aprsd username</pre>
+
+<p>
+Only root can add and kill objects and items, and reset ports.
+
+<h2 id="log"><a class="permalink" href="#log">Where are the logs?</a></h2>
+
+<p>
+In <code>/var/log/daemon</code>, unless you have changed <a
+href="https://man.openbsd.org/syslog.conf.5">syslog.conf(5)</a>. Every packet
+that is heard, sent or uploaded is logged, as are lost connections, and the
+reason that a packet was blocked by a filter or a message was not gated.
+
+<pre class="cmdbox">
+# tail -f /var/log/daemon</pre>
+
+<h2 id="down"><a class="permalink" href="#down">Why is my port down?</a></h2>
+
+<p>
+<code>aprsctl port list</code> shows <code>down</code> for a port that is not
+connected to its TNC. The <a href="#log">log</a> says why. Check that:
+
+<ul>
+  <li>for KISS over TCP, the modem is running, and the address and port number are
+      right
+  <li>for a serial port, the TNC or adapter is plugged in
+  <li>the script that puts the TNC into <a href="faq-tnc.html#init">KISS mode</a>
+      has finished
+  <li>for <code>aprsis</code>, the server can be reached and the passcode is right
+</ul>
+
+<p>
+<code>aprsd</code> keeps trying to connect. The exception is an adapter named by
+its <a href="faq-tnc.html#serial">USB port</a>, which needs a restart after it
+has been unplugged.
+
+<h2 id="silent"><a class="permalink" href="#silent">Why is nothing heard or
+sent?</a></h2>
+
+<p>
+Run <code>aprsctl monitor</code> while you use the channel, and look at the
+counts of packets heard, sent and lost in <code>aprsctl port list</code>.
+
+<p>
+If nothing is heard:
+
+<ul>
+  <li>check the frequency, the squelch and the audio level at the TNC or modem
+  <li>check that the TNC is in KISS mode, and that the speed of the serial port
+      matches
+  <li>check <code>kiss-port</code>, if the TNC has more than one channel
+  <li>if packets are counted as lost, they reached <code>aprsd</code> but could
+      not be read
+</ul>
+
+<p>
+If nothing is sent:
+
+<ul>
+  <li>a port marked <code>rx-only</code> never transmits
+  <li>a station sends only what it has been set up to send. <code>aprsctl beacon
+      list</code> shows its beacons and objects, and when each is next due
+  <li>if the monitor shows <code>tx</code> but the radio does not transmit, look
+      at the TNC or modem, and at how it keys the radio
+</ul>
+
+<h2 id="map"><a class="permalink" href="#map">Why am I not on the map?</a></h2>
+
+<p>
+Sites that show APRS maps get their data from APRS-IS. Your position reaches it
+in one of two ways: <code>aprsd</code> uploads it, or another IGate hears your
+radio.
+
+<ul>
+  <li>Your station needs a position. Check that there is a <code>beacon</code>
+      block with a <code>position</code> in <a
+      href="/man/aprsd.conf.5.html">aprsd.conf(5)</a>.
+  <li>To upload it, there has to be an <code>aprsis</code> block with the right
+      <code>passcode</code> for your callsign. If <code>aprsctl port list</code>
+      shows <code>aprsis</code> as <code>down</code>, look in the <a
+      href="#log">log</a>.
+  <li><code>aprsctl beacon list</code> shows when the position was last sent.
+</ul>
+
+<h2 id="acks"><a class="permalink" href="#acks">Why do people keep resending
+messages to me?</a></h2>
+
+<p>
+<code>aprsd</code> keeps the messages that are sent to your station, but does
+not acknowledge them yet, so the sender's radio or program tries again. It
+cannot send messages of its own yet either. You can read them with <code>aprsctl
+msg list</code>.
+
+</body>
+</html>
