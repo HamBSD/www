@@ -2,8 +2,8 @@
 <html lang=en>
 <meta charset=utf-8>
 
-<title>HamBSD FAQ: Terminal Node Controllers</title>
-<meta name="description" content="HamBSD FAQ: Terminal Node Controllers">
+<title>HamBSD FAQ: Radios and TNCs</title>
+<meta name="description" content="HamBSD FAQ: Radios and TNCs">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" type="text/css" href="openbsd.css">
 <link rel="stylesheet" type="text/css" href="hambsd.css">
@@ -12,7 +12,7 @@
 <h2 id="HamBSD">
 <a href="index.html">
 <b>Ham</b><i>BSD</i></a>
-FAQ: Terminal Node Controllers
+FAQ: Radios and TNCs
 <small>
 <a href="faq.html">[FAQ Index]</a>
 </small>
@@ -20,73 +20,253 @@ FAQ: Terminal Node Controllers
 <hr>
 
 <ul>
-  <li><a href="#supported"   >Supported TNCs</a>
-  <li><a href="#config"      >Configuring a TNC as a network interface</a>
-  <li><a href="#init"        >Automatically initialising a TNC</a>
-  <li><a href="#kisstcp"     >Using KISS-over-TCP</a>
+  <li><a href="#supported">Which TNCs can I use?</a>
+  <li><a href="#serial">How do I use a TNC on a serial or USB port?</a>
+  <li><a href="#init">How do I put my TNC into KISS mode?</a>
+  <li><a href="#reset">My TNC was switched off. How do I get it back?</a>
+  <li><a href="#kisstcp">How do I use Dire Wolf or another KISS-over-TCP modem?</a>
+  <li><a href="#network">Can the TNC be on another machine?</a>
+  <li><a href="#channels">My TNC has more than one channel. How do I use each?</a>
+  <li><a href="#txdelay">Where do I set TXDELAY?</a>
+  <li><a href="#lora">What should I change for LoRa?</a>
 </ul>
 
 <hr>
 
-<h2 id="supported"><a class="permalink" href="#supported">Supported TNCs</a></h2>
+<h2 id="supported"><a class="permalink" href="#supported">Which TNCs can I
+use?</a></h2>
 
 <p>
-A list of TNCs that are known to work with HamBSD's kiss(4) driver are maintained in
-the <a href="https://man.hambsd.org/kiss.4">manual page</a>. Most, if not all, TNCs that
-implement the KISS protocol over a serial interface should be supported. This includes
-those with RS-232 interfaces, USB-to-serial interfaces, or using a pseudo-terminal
-(<a href="https://man.hambsd.org/pty.4">pty(4)</a>).
-
-<h2 id="config"><a class="permalink" href="#config">Configuring a TNC as a network interface</a></h2>
+Any TNC that has a KISS mode, connected to a serial port, a USB port or a USB
+serial adapter. That includes the TNCs built into some radios. You can also use
+anything that serves KISS over TCP, such as a software modem, which needs only a
+sound card and a radio.
 
 <p>
-To configure a TNC to be used as an <a href="https://man.hambsd.org/ax25.4">AX.25</a> network
-interface on boot, create a <a href="https://man.hambsd.org/hostname.if.5">hostname.if(5)</a>
-file. For the first interface on the system this should be named <code>/etc/hostname.axkiss0</code>.
+These are known to work:
 
-<pre>lladdr MYCALL up
-!ldattach -s 1200 kiss cua00</pre>
-
-Replace <em>MYCALL</em> with your callsign. This also assumes the TNC's serial port (not on-air
-baud rate) operates at 1200 baud and is connected to the first serial port. For USB-to-serial
-interfaces, the first interface will be <em>cuaU0</em>.
-
-<h2 id="init"><a class="permalink" href="#init">Automatically initialising a TNC</a></h2>
+<ul>
+  <li>Kenwood TM-D700, with its built-in TNC
+  <li>Kenwood TH-D74, with its built-in TNC
+  <li><a href="https://github.com/wb2osz/direwolf">Dire Wolf</a>, a software
+      modem
+</ul>
 
 <p>
-A <a href="https://man.hambsd.org/chat.8">chat(8)</a> script may be used to
-initialise a TNC that requires configuration before it enters KISS mode. The
-following example works for the Kenwood TM-D700E:
+If you use a different TNC, please <a href="faq-general.html#help">send a
+report</a>, whether it works or not. Say which TNC or radio it is, how it is
+connected, and the <code>port</code> block that you used.
 
-<pre>cmd:--cmd: 'kiss on'
-cmd: 'mon off'
+<p>
+Each TNC or modem is a <code>port</code> in <a
+href="/man/aprsd.conf.5.html">aprsd.conf(5)</a>, and a station can have up to
+16. The examples here show only the port. The file also needs a
+<code>mycall</code> line with your callsign.
+
+<h2 id="serial"><a class="permalink" href="#serial">How do I use a TNC on a
+serial or USB port?</a></h2>
+
+<p>
+Use <code>protocol kiss-serial</code>, and name the serial port with
+<code>device</code>. For a TNC on the first USB serial adapter:
+
+<pre class="cmdbox">
+port vhf0 {
+	protocol kiss-serial
+	device "/dev/cuaU0" speed 9600
+}</pre>
+
+<p>
+The first serial port that is not USB is <code>/dev/cua00</code>. The speed is
+that between the computer and the TNC, not the speed on the air. It has to match
+the setting in the TNC, and 9600 is the default.
+
+<p>
+With more than one USB adapter, <code>cuaU0</code> and <code>cuaU1</code> can
+change places when the machine restarts. To avoid this, name the USB port that
+the adapter is plugged into. <a
+href="https://man.openbsd.org/sysctl.8">sysctl(8)</a> shows the names:
+
+<pre class="cmdbox">
+$ sysctl hw.ucomnames
+hw.ucomnames=ucom0:usb0.0.00002.0,ucom1:usb0.0.00005.0</pre>
+
+<p>
+Then use the name in place of the path:
+
+<pre class="cmdbox">
+	device "usb0.0.00005.0" speed 9600</pre>
+
+<p>
+An adapter named in this way has to be plugged in when <a
+href="/man/aprsd.8.html">aprsd(8)</a> starts. If it is unplugged later, restart
+<code>aprsd</code> after plugging it in again.
+
+<h2 id="init"><a class="permalink" href="#init">How do I put my TNC into KISS
+mode?</a></h2>
+
+<p>
+Some TNCs are always in KISS mode, and need nothing more. Others start with a
+command prompt, and need a script to switch them over. Give the script with
+<code>init</code>:
+
+<pre class="cmdbox">
+port vhf0 {
+	protocol kiss-serial
+	device "/dev/cuaU0" speed 9600
+	init "/usr/local/share/ham/tm-d700.chat"
+}</pre>
+
+<p>
+<code>aprsd</code> runs the script each time it opens the port. These scripts
+are installed in <code>/usr/local/share/ham</code>:
+
+<ul>
+  <li><code>tm-d700.chat</code> for the Kenwood TM-D700
+  <li><code>th-d74.chat</code> for the Kenwood TH-D74
+</ul>
+
+<p>
+For another TNC, you can write your own script. Scripts use a subset of the
+language of <a href="https://man.openbsd.org/chat.8">chat(8)</a>, without the
+parts that are for modems and phone calls. <a
+href="/man/aprsd.conf.5.html">aprsd.conf(5)</a> lists what is left out. This
+script is enough for many TNCs with a <code>cmd:</code> prompt:
+
+<pre class="cmdbox">
+# Leave KISS mode, in case the TNC is already in it.
+'' '\300\377\300\c'
+
+# If there is no prompt, press return and look again.
+cmd:--cmd: 'kiss on'
 cmd: restart</pre>
 
 <p>
-This script can be stored as <code>/etc/kiss.chat</code> and run automatically
-by adding the following to the relevant <a href="https://man.hambsd.org/hostname.if.5">hostname.if(5)</a>
-file before calling ldattach:
-
-<pre>!stty -f /dev/cuaXX 9600
-!chat -t 5 -f /etc/kiss.chat &lt;&gt;/dev/cuaXX &gt;&amp;0</pre>
-
-<h2 id="kisstcp"><a class="permalink" href="#kisstcp">Using KISS-over-TCP</a></h2>
-
-To use KISS-over-TCP, for example with Dire Wolf, the <a
-href="https://man.hambsd.org/rkissd.8">rkissd(8)</a> daemon can be used.
+Run <code>aprsd -dv</code> to see what the script sends and what the TNC
+answers.
 
 <p>
-To start an interface automatically at boot, create a new <a
-href="https://man.hambsd.org/hostname.if.5">hostname.if(5)</a> file for a
-<code>kiss</code> interface (e.g. <code>/etc/hostname.kiss0</code>):
+If you write a script for another TNC, please <a
+href="faq-general.html#help">contribute it</a>, so that it can be installed with
+the others.
 
-<pre>!rkissd 192.168.0.10 8001</pre>
+<h2 id="reset"><a class="permalink" href="#reset">My TNC was switched off. How
+do I get it back?</a></h2>
 
 <p>
-To start an interface manually:
+A TNC that has lost power may no longer be in KISS mode. Run its script again
+with <a href="/man/aprsctl.8.html">aprsctl(8)</a>, giving the name of the port:
 
-<pre>ifconfig create kiss0
-rkissd 192.168.0.10 8001</pre>
+<pre class="cmdbox">
+# aprsctl port reset vhf0</pre>
+
+<p>
+<code>aprsctl port list</code> shows the port as <code>down</code> until the
+script has finished.
+
+<h2 id="kisstcp"><a class="permalink" href="#kisstcp">How do I use Dire Wolf or
+another KISS-over-TCP modem?</a></h2>
+
+<p>
+Use <code>protocol kiss-tcp</code>, and <code>connect</code> to the TCP port of
+the modem. Dire Wolf uses port 8001 unless told otherwise. If it runs on the
+same machine:
+
+<pre class="cmdbox">
+port vhf0 {
+	protocol kiss-tcp
+	connect 8001
+}</pre>
+
+<p>
+Set up the sound card, and how the radio is keyed, in Dire Wolf. If it is not
+running yet, or is restarted, <code>aprsd</code> keeps trying to connect.
+
+<h2 id="network"><a class="permalink" href="#network">Can the TNC be on another
+machine?</a></h2>
+
+<p>
+Yes, if it serves KISS over TCP. Give its IP address, as host names are not
+accepted:
+
+<pre class="cmdbox">
+port vhf0 {
+	protocol kiss-tcp
+	connect 192.0.2.10 8001
+}</pre>
+
+<p>
+KISS has no passwords and no encryption. Anyone who can reach the TCP port can
+transmit with your radio, so use only a network that you trust, and limit who
+can connect with a firewall such as <a
+href="https://man.openbsd.org/pf.4">pf(4)</a>. Dire Wolf accepts connections
+from any address. To cross any other network, use a tunnel such as <a
+href="https://man.openbsd.org/wg.4">wg(4)</a>.
+
+<h2 id="channels"><a class="permalink" href="#channels">My TNC has more than one
+channel. How do I use each?</a></h2>
+
+<p>
+A TNC with several channels gives each one a KISS port number, starting at 0.
+Make a port for each channel, and choose the channel with
+<code>kiss-port</code>. For a modem with two:
+
+<pre class="cmdbox">
+port vhf0 {
+	protocol kiss-tcp
+	connect 8001
+	kiss-port 0
+}
+
+port uhf0 {
+	protocol kiss-tcp
+	connect 8001
+	kiss-port 1
+}</pre>
+
+<p>
+Each port makes its own connection, so the modem has to accept two at once. This
+cannot be done with a TNC on a serial port, as only one port can use a device.
+
+<h2 id="txdelay"><a class="permalink" href="#txdelay">Where do I set
+TXDELAY?</a></h2>
+
+<p>
+In the TNC or modem, not in <code>aprsd</code>. TXDELAY is the time between
+keying the radio and sending data. If it is too short, other stations miss the
+start of your packets.
+
+<p>
+In Dire Wolf it is a line in its configuration file. In a hardware TNC it is
+usually a command, which can go in the script described in <a href="#init">How
+do I put my TNC into KISS mode?</a>
+
+<h2 id="lora"><a class="permalink" href="#lora">What should I change for
+LoRa?</a></h2>
+
+<p>
+LoRa packets take much longer to send than those on VHF at 1200 baud, so send
+fewer of them, one at a time:
+
+<pre class="cmdbox">
+port lora0 {
+	protocol kiss-tcp
+	connect 192.0.2.2 8001
+	batch 1
+	gap 10s
+	net-time 30m
+}</pre>
+
+<ul>
+  <li><code>batch 1</code> sends one packet at a time, so that a digipeater can
+      repeat it before the next.
+  <li><code>gap</code> is the shortest time between packets.
+  <li><code>net-time</code> is how often each beacon and object is sent.
+</ul>
+
+<p>
+The modem has to provide KISS. <code>aprsd</code> does not drive a LoRa radio
+module by itself.
 
 </body>
 </html>
