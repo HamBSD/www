@@ -19,61 +19,234 @@ Protocols: AX.25
 </h2>
 <hr>
 
-<p><a title="AX.25 Link Access Protocol for Amateur Packet Radio"
-href="https://www.tapr.org/pdf/AX25.2.2.pdf">AX.25</a> is a link-layer protocol
-used with amateur packet radio. As AX.25 uses encoded amateur radio callsigns
-for addressing, it meets the requirements for amateur radio transmissions
-to be easily identified. It is common to use a Terminal Node Controller (TNC)
-to connect a computer to an AX.25 network, with the <a
-href="proto-kiss.html">KISS</a> protocol between the two.
+<p>
+AX.25 is the protocol that most amateur packet radio stations use to talk to
+each other. It does the job on a radio channel that Ethernet does on a cable: it
+puts data into frames, and says who each frame is from and who it is for. Its
+addresses are amateur radio callsigns, so every frame also identifies the
+station that sent it, as the rules of amateur radio require.
 
-<h3>AX.25 Link Layer</h3>
+<p>
+Other protocols are carried inside AX.25. The most widely used is the Automatic
+Packet Reporting System (APRS). It can also carry TCP/IP, or plain text typed by
+an operator.
 
-<p>As a link layer protocol, AX.25 allows for communication between hosts on
-the same link. In this case, that means those in the same radio channel. A
-channel will be defined by at least the frequency, mode, directionality,
-antenna height, antenna gain and power. Unlike some other link layers, not all
-hosts that are able to communicate with one host will be able to communicate
-with each other.
+<p>
+The name comes from X.25, a protocol for public data networks that telephone
+companies ran before the Internet was common. The A is for amateur. AX.25 was <a
+href="https://web.tapr.org/meetings/CNC_1988/CNC1988-AX.25Level2Version2.0-WBJFI.pdf">designed
+by six amateurs in the summer of 1982</a>, to replace an earlier protocol by
+Douglas Lockhart, VE7APU, of Vancouver. It took the link layer of X.25 and
+changed the addresses to callsigns. Version 2.0 was approved by the American
+Radio Relay League (ARRL) in 1984. <a
+href="https://www.ax25.net/AX25.2.2-Jul%2098-2.pdf">Version 2.2</a>, from 1998,
+is the latest.
 
-<p>AX.25 has support for "source routing" where the sender may specify stations
-that should forward frames. These forwarders are known as digipeaters
-(<strong>digi</strong>tal re<strong>peaters</strong>). The original
-specification allowed up to 8 digipeaters, while later revisions limit this
-number to 2. It was the intention of the specification authors that once layer
-3 (network layer) protocols were deployed that this layer 2 forwarding would
-no longer be required.
+<h3 id="how">How it works</h3>
 
-<p>The specification includes a "connected mode" analagous to TCP, offering a
-reliable transport between two hosts with acknowledgements and retransmissions.
-It uses a number of frame types to carry data and to provide signalling for the
-connection.  Alternatively a simpler mode can be used more analagous to UDP for
-sending datagrams. This simpler mode uses only one frame type, "Unnumbered
-Information" (UI) frames, to carry data.
+<p>
+All the stations on a radio channel share it, and any station that is in range
+can hear every frame. A station looks at the destination address to decide
+whether a frame is for it. There is no switch or access point in the middle, and
+nothing is hidden from the other listeners.
 
-<p>HamBSD aims to support the use of AX.25 UI frames for use with <a
-href="proto-aprs.html">APRS</a> and <a href="proto-tcpip.html">TCP/IP</a>. It
-does not support the use of connected mode AX.25.
+<p>
+Radio differs from a cable in one important way. Two stations that can both hear
+a third cannot always hear each other, because of distance or the hills between
+them. AX.25 deals with this by letting other stations repeat a frame. These are
+called digipeaters, for digital repeaters:
 
-<p>A UI frame looks like:
+<p><img src="packets/ax25-digi.svg" alt="Station A cannot reach station B directly, so a digipeater between them repeats the frame"
+style="max-width: 1000px; background: #fff;">
 
-<p><img src="packets/ax25.svg" alt="Bit Field Diagram for AX.25 Header"
-style="max-width: 1000px;">
+<p>
+The sender lists the digipeaters that it wants to use, in order, in the frame.
+This list is called the path. Each digipeater repeats a frame when its own
+callsign is the next one in the path, and marks that entry as used. The sender
+has to know the route in advance, because AX.25 has no way to find one.
 
-<p>The first two addresses, destination and source, are mandatory. Then there
-may be up to 8 "via" addresses. Each address consists of at most a 6 charachter
-callsign and a secondary station identifier from 0 to 15. The last bit of each
-address (excluding the destination address) may be set to 1 to indicate the
-end of the addresses field. If there are no digipeaters specified, this means
-that the source address will have this bit set (shown as "L" in the above
-diagram).
+<h3 id="format">Frame format</h3>
 
-<p>Following the addresses there are two fields: control
-and PID. The control field will always be 0x03 to
-indicate that this is a UI frame. The PID will be 0xF0 for APRS, 0xCC for
-TCP/IP or 0xCD for Address Resolution Protocol (ARP, required for TCP/IP).
+<p>
+This is a frame that carries data without a connection, called an Unnumbered
+Information (UI) frame. It is shown as it is passed between a computer and a TNC
+by <a href="proto-kiss.html">KISS</a>:
 
-<p>To learn more about APRS, see the <a href="proto-aprs.html">APRS protocol
-page</a>, or see the <a href="faq-aprs.html">APRS FAQ Entry</a> for information
-on using APRS with HamBSD. To learn more about TCP/IP, see the <a
-href="proto-aprs.html">TCP/IP protocol page</a>.
+<p><img src="packets/ax25.svg" alt="Bit field diagram for an AX.25 frame"
+style="max-width: 1000px; background: #fff;">
+
+<ul>
+  <li><b>Addresses:</b> the destination comes first, then the source, and then any
+      digipeaters, marked &ldquo;via&rdquo;. Version 2.0 allows up to eight
+      digipeaters. Version 2.2 reduced this to two, but longer paths are still
+      used.
+  <li><b>Control:</b> the type of frame, which is 0x03 for a UI frame.
+  <li><b>Protocol identifier (PID):</b> what the information field holds, like the
+      EtherType of an Ethernet frame. Only frames that carry data have one.
+  <li><b>Information:</b> the data, which is up to 256 bytes unless both stations
+      agree on more.
+</ul>
+
+<p>
+On the radio channel, the TNC adds a 16-bit checksum to the end, called the
+frame check sequence. It also puts a flag, the bits 01111110, before and after
+the frame. To stop the same bits from appearing inside the frame, the sender
+adds a 0 after any five 1s in a row, and the receiver removes it. This is known
+as bit stuffing.
+
+<h3 id="addresses">Addresses</h3>
+
+<p>
+An address is a callsign of up to six letters and digits, and a number from 0 to
+15 called the Secondary Station Identifier (SSID). The SSID lets one operator
+have several stations on the air. It is written after a hyphen, as in
+<code>N0CALL-10</code>, and is left out if it is 0.
+
+<p>
+Each address takes 7 bytes. The first six hold the callsign, with spaces at the
+end if it is shorter. Each character is shifted left by one bit, so that the
+last bit of the byte is free. That bit is 0 in every byte except the last one of
+the last address, where it is 1. This is how a receiver knows where the
+addresses end.
+
+<p>
+The seventh byte holds the SSID and some single bits, which have these letters
+in the diagram:
+
+<table class="zebra">
+<tr><th>Bit<th>Meaning
+<tr><td>C and R<td>Whether the frame is a command or a response. A command has C
+    set, and a response has R set
+<tr><td>H<td>Set by a digipeater when it has repeated the frame. It is often
+    written as an asterisk, as in <code>N0CALL-10*</code>
+<tr><td>V<td>Reserved, and normally 1
+<tr><td>L<td>Set in the last address
+</table>
+
+<p>
+For example, this is a UI frame from <code>N0CALL-10</code> to
+<code>N0CALL-11</code>, with the text &ldquo;Hello&rdquo;:
+
+<pre>
+9C 60 86 82 98 98 F6    destination, N0CALL-11
+9C 60 86 82 98 98 75    source, N0CALL-10, the last address
+03                      control, a UI frame
+F0                      PID, no other protocol
+48 65 6C 6C 6F          Hello
+</pre>
+
+<h3 id="modes">With or without a connection</h3>
+
+<p>
+AX.25 can be used in two ways. A UI frame is sent once and is not acknowledged
+or retried, unless a higher level protocol implements that, like APRS messaging,
+similar to UDP. It can be received by any number of stations at once. APRS uses
+only UI frames. TCP/IP can use them too, with TCP handling acknowledgements and
+retransmissions.
+
+<p>
+In <i>connected mode</i>, two stations set up a connection first, similar to
+TCP. The frames are numbered, and the receiver acknowledges them. Any that are
+lost are sent again. This suits an operator who is typing to another station, or
+reading messages from a bulletin board system. It uses more types of frame:
+
+<table class="zebra">
+<tr><th>Frames<th>Use
+<tr><td>SABM, UA<td>Ask for a connection, and accept it
+<tr><td>I<td>Carry numbered data
+<tr><td>RR, RNR<td>Acknowledge data, and say whether the receiver is ready for
+    more
+<tr><td>REJ, SREJ<td>Ask for data to be sent again
+<tr><td>DISC, DM<td>End a connection, or say that there is none
+</table>
+
+<p>
+Up to seven frames can be sent before waiting for an acknowledgement, or 127
+with an option that was added in version 2.2.
+
+<h3 id="pid">Protocols carried by AX.25</h3>
+
+<p>
+These are the most common protocol identifiers:
+
+<table class="zebra">
+<tr><th>PID<th>Protocol
+<tr><td>0xF0<td>None. The data is text, or belongs to an application, as in APRS
+<tr><td>0xCC<td>Internet Protocol (IP)
+<tr><td>0xCD<td>Address Resolution Protocol (ARP), which finds the callsign for
+    an IP address
+<tr><td>0xCF<td>NET/ROM, which finds routes between distant stations
+</table>
+
+<h3 id="practice">In practice</h3>
+
+<p>
+AX.25 does not say how bits are sent by radio. Three ways are common:
+
+<table class="zebra">
+<tr><th>Speed<th>Where it is used
+<tr><td>300 bit/s<td>HF, for long distances
+<tr><td>1200 bit/s<td>VHF and UHF, including most APRS channels. It works with
+    almost any voice radio
+<tr><td>9600 bit/s<td>VHF and UHF, with radios that have a suitable data
+    connection
+</table>
+
+<p>
+This is slow by modern standards. At 1200 bit/s, a frame with 256 bytes of data
+takes nearly two seconds to send, and nobody else can use the channel in that
+time. Each digipeater that repeats the frame takes as long again. Short frames
+and short paths make a real difference.
+
+<p>
+A frame with a single wrong bit fails its checksum, and is discarded. AX.25 has
+no way to repair it. FX.25 adds error correction in a form that older stations
+can still receive, and IL2P is a newer design that replaces the AX.25 framing on
+the radio channel.
+
+<p>
+Nothing in AX.25 proves who sent a frame. Any station can put any callsign in
+the source address, just as an Ethernet address can be changed.
+
+<h3 id="know">Did you know?</h3>
+
+<p>
+AX.25 owes much of its success to satellites. In October 1982 Tom Clark, the
+president of the amateur satellite organisation AMSAT, <a
+href="https://web.tapr.org/meetings/CNC_1988/CNC1988-AX.25Level2Version2.0-WBJFI.pdf">called
+a meeting</a> to choose a link layer protocol for its satellites. The meeting
+adopted AX.25, after changing it to allow more than one digipeater. The makers
+of the first popular TNCs then used it too, and it became the standard on the
+ground.
+
+<h3 id="chronology">A chronology</h3>
+
+<table>
+<tr><td>1976<td>X.25 is first published, for public data networks
+<tr><td>1978<td>Amateurs in Montreal begin to experiment with packet radio
+<tr><td>1982<td>AX.25 is designed, and is adopted by AMSAT
+<tr><td>1984<td>Version 2.0 is approved by the ARRL
+<tr><td>1987<td><a href="proto-kiss.html">KISS</a> lets computers use AX.25
+    without relying on the TNC for it
+<tr><td>1998<td>Version 2.2 is published by TAPR
+<tr><td>2017<td><a href="https://github.com/wb2osz/direwolf">Dire Wolf</a>, a
+    software modem by John Langner, WB2OSZ, adds connected mode, using version
+    2.2
+<tr><td>2019<td>HamBSD has its first AX.25 parser, for UI frames
+</table>
+
+<h3 id="see">See also</h3>
+
+<ul>
+  <li><a href="proto-kiss.html">KISS</a>, which carries AX.25 frames between a
+      computer and a TNC
+  <li><a href="https://www.ax25.net/AX25.2.2-Jul%2098-2.pdf">AX.25 Link Access
+      Protocol for Amateur Packet Radio</a>, the specification of version 2.2
+  <li><a href="faq-digi.html">Digipeating</a>, in the HamBSD FAQ
+  <li><a href="man/ax25_parse.3.html">ax25_parse(3)</a> and <a
+      href="man/ax25_aton.3.html">ax25_aton(3)</a>, for reading and writing
+      AX.25 frames in C
+</ul>
+
+</body>
+</html>
