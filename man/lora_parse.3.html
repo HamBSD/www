@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="stylesheet" href="mandoc.css" type="text/css" media="all"/>
+  <title>LORA_PARSE(3)</title>
+</head>
+<!-- This is an automatically generated file.  Do not edit.
+   Copyright (c) 2026 Iain R. Learmonth <irl@hambsd.org>
+  
+   Permission to use, copy, modify, and distribute this software for any
+   purpose with or without fee is hereby granted, provided that the above
+   copyright notice and this permission notice appear in all copies.
+  
+   THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+   WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+   MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+   ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+   WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+   ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+   OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+   -->
+<body>
+<div class="head" role="doc-pageheader" aria-label="Manual header
+  line"><span class="head-ltitle">LORA_PARSE(3)</span>
+  <span class="head-vol">Library Functions Manual</span>
+  <span class="head-rtitle">LORA_PARSE(3)</span></div>
+<main class="manual-text">
+<section class="Sh">
+<h2 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h2>
+<p class="Pp"><code class="Nm">lora_parse</code>,
+    <code class="Nm">lora_format</code> &#x2014;
+    <span class="Nd" role="doc-subtitle">read and write LoRa APRS
+  packets</span></p>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="SYNOPSIS"><a class="permalink" href="#SYNOPSIS">SYNOPSIS</a></h2>
+<p class="Pp"><code class="In">#include
+    &lt;<a class="In">ham/lora.h</a>&gt;</code></p>
+<p class="Pp"><var class="Ft">int</var>
+  <br/>
+  <code class="Fn">lora_parse</code>(<var class="Fa" style="white-space: nowrap;">const
+    uint8_t *packet</var>, <var class="Fa" style="white-space: nowrap;">size_t
+    len</var>, <var class="Fa" style="white-space: nowrap;">struct ax25_frame
+    *frame</var>);</p>
+<p class="Pp"><var class="Ft">ssize_t</var>
+  <br/>
+  <code class="Fn">lora_format</code>(<var class="Fa" style="white-space: nowrap;">const
+    struct ax25_frame *frame</var>,
+    <var class="Fa" style="white-space: nowrap;">uint8_t *out</var>,
+    <var class="Fa" style="white-space: nowrap;">size_t outlen</var>);</p>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="DESCRIPTION"><a class="permalink" href="#DESCRIPTION">DESCRIPTION</a></h2>
+<p class="Pp">LoRa APRS sends AX.25 frames as text. The payload of each LoRa
+    packet is the bytes 0x3c, 0xff and 0x01, and then the frame in the format
+    that
+    <a class="Xr" href="tnc2_parse.3.html" aria-label="tnc2_parse,
+    section 3">tnc2_parse(3)</a> describes. These functions convert between that
+    and <var class="Vt">struct ax25_frame</var>, which is described in
+    <a class="Xr" href="ax25_parse.3.html" aria-label="ax25_parse,
+    section 3">ax25_parse(3)</a>.</p>
+<p class="Pp">Programs that use these functions must be linked with
+    <code class="Fl">-lham</code>.</p>
+<p class="Pp" id="lora_parse"><a class="permalink" href="#lora_parse"><code class="Fn">lora_parse</code></a>()
+    reads the <var class="Fa">len</var> bytes of <var class="Fa">packet</var>
+    and fills in <var class="Fa">frame</var> as
+    <a class="Xr" href="tnc2_parse.3.html" aria-label="tnc2_parse,
+    section 3">tnc2_parse(3)</a> does. Any CR and LF at the end of the text are
+    left out. The information field points into
+  <var class="Fa">packet</var>.</p>
+<p class="Pp" id="lora_format"><a class="permalink" href="#lora_format"><code class="Fn">lora_format</code></a>()
+    writes <var class="Fa">frame</var> to <var class="Fa">out</var>, which is
+    <var class="Fa">outlen</var> bytes long. The control field of the frame must
+    be <code class="Dv">AX25_CTRL_UI</code> and its protocol identifier
+    <code class="Dv">AX25_PID_NOL3</code>, as the text does not show them.
+    <code class="Dv">LORA_MAX_PACKET</code> bytes, the most that a LoRa packet
+    can hold, are always enough. No NUL is added.</p>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="RETURN_VALUES"><a class="permalink" href="#RETURN_VALUES">RETURN
+  VALUES</a></h2>
+<p class="Pp"><code class="Fn">lora_parse</code>() returns 0, or -1 if the
+    packet does not start with the three bytes, or the text is not one that
+    <a class="Xr" href="tnc2_parse.3.html" aria-label="tnc2_parse,
+    section 3">tnc2_parse(3)</a> accepts. Some LoRa APRS stations use callsigns
+    or SSIDs that AX.25 does not allow, and their packets are refused.</p>
+<p class="Pp"><code class="Fn">lora_format</code>() returns the length of the
+    packet, or -1 if it does not fit in <var class="Fa">out</var> or in a LoRa
+    packet, or if the frame cannot be written.</p>
+<p class="Pp">Neither function says why it failed in
+    <var class="Va">errno</var>.</p>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="SEE_ALSO"><a class="permalink" href="#SEE_ALSO">SEE
+  ALSO</a></h2>
+<p class="Pp"><a class="Xr" href="ax25_parse.3.html" aria-label="ax25_parse,
+    section 3">ax25_parse(3)</a>,
+    <a class="Xr" href="tnc2_parse.3.html" aria-label="tnc2_parse,
+    section 3">tnc2_parse(3)</a></p>
+</section>
+</main>
+<div class="foot" role="doc-pagefooter" aria-label="Manual footer
+  line"><span class="foot-left">HamBSD</span> <span class="foot-date">December
+  27, 2026</span> <span class="foot-right">LORA_PARSE(3)</span></div>
+</body>
+</html>
