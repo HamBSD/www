@@ -20,34 +20,118 @@ FAQ: General Questions
 <hr>
 
 <ul>
+  <li><a href="#what"	   >What is HamBSD, and what works today?</a>
   <li><a href="#fork"	   >Is HamBSD a fork of OpenBSD?</a>
-  <li><a href="#amprnet"   >Why not provide support for IPIP tunnels or an
-                            ampr-ripd port?</a>
+  <li><a href="#kernel"	   >What happened to the kernel networking?</a>
+  <li><a href="#licence"   >Do I need a licence to run a station?</a>
+  <li><a href="#help"	   >Where do I ask questions or report a bug?</a>
+</ul>
+
+<hr>
+
+<h2 id="what"><a class="permalink" href="#what">What is HamBSD, and what works
+today?</a></h2>
+
+<p>
+HamBSD is amateur packet radio software for
+<a href="https://www.openbsd.org">OpenBSD</a>. Its first application is
+<a href="/man/aprsd.8.html">aprsd(8)</a>, which runs an Automatic Packet
+Reporting System (APRS) station. It can:
+
+<ul>
+  <li>show the stations, objects and messages that it hears
+  <li>put your station, and objects such as an event, on the map
+  <li>digipeat packets, on one radio channel or between several
+  <li>act as an IGate, passing packets between radio and the APRS Internet
+      Service (APRS-IS)
 </ul>
 
 <p>
-<hr>
+It connects to a radio through a Terminal Node Controller (TNC) or a software
+modem that uses the KISS protocol, over a serial port or TCP.
+
+<p>
+HamBSD is still in development, and is not yet something to rely on in an
+emergency. The <a href="goals.html">project goals</a> list what is planned
+next.
 
 <h2 id="fork"><a class="permalink" href="#fork">Is HamBSD a fork of OpenBSD?</a></h2>
 
 <p>
-Hopefully not. It would be great to be able to upstream this work into OpenBSD
-at some point in the future. Patches that fix or enhance existing OpenBSD
-functionality will be submitted upstream.
+No. HamBSD's programs are installed on an ordinary OpenBSD system, and do not
+change its kernel or base system.
 
 <p>
-During development however, technical preview releases may be produced for
-amateur radio operators (and others interested) to try out.
+They follow OpenBSD's coding style and security practices, and it would be
+great to be able to upstream some of this work into OpenBSD at some point in
+the future. Patches that fix or enhance existing OpenBSD functionality will be
+submitted upstream.
 
-<h2 id="amprnet"><a class="permalink" href="#amprnet">Why not provide support
-for IPIP tunnels or an ampr-ripd port?</a></h2>
+<h2 id="kernel"><a class="permalink" href="#kernel">What happened to the kernel
+networking?</a></h2>
 
 <p>
-Centralisation is not a goal of this project. In order to provide robust and
-resilient infrastructure, we need decentralised systems where operators actually
-talk to each other to set up links. When traffic is coming in from the Internet,
-it would be great if that traffic were also authenticated in some way. (The
-source IP address is <em>not</em> a form of authentication.)
+HamBSD began with work on the OpenBSD kernel, which stopped in 2020. Keeping up
+with upstream development took too much of the time available. Userspace tools
+let us make progress at our own pace, and a kernel network stack is still a
+<a href="goals.html">long-term goal</a>.
+
+<h2 id="licence"><a class="permalink" href="#licence">Do I need a licence to run
+a station?</a></h2>
+
+<p>
+To transmit, yes. This answer describes international and generally adopted
+rules. It is not legal advice, and the rules where you are may differ.
+
+<ul>
+  <li><b>Transmitting:</b> you need an amateur radio licence, and your licence
+      sets the bands, power and modes that you may use. Set
+      <code>mycall</code> in
+      <a href="/man/aprsd.conf.5.html">aprsd.conf(5)</a> to a callsign that you
+      are authorised to use. Stations must identify themselves, and every
+      packet carries the callsign of its sender.
+  <li><b>Unattended stations:</b> a digipeater, a two-way IGate or a beacon
+      transmits when nobody is at the controls. Many countries have extra rules
+      for this, and some require a separate permit. You may also have to be able
+      to shut the station down quickly.
+  <li><b>Receiving:</b> many countries let anyone listen to the amateur bands,
+      but not all do. A <code>receive-only</code> port never transmits. An IGate
+      still logs in to APRS-IS with an amateur callsign, even if it only
+      receives.
+  <li><b>Encryption:</b> the international rules do not allow messages between
+      amateur stations in different countries to be encoded to hide their
+      meaning. Many countries apply the same rule at home. Expect anything you
+      send to be public.
+</ul>
+
+<p>
+The International Amateur Radio Union (IARU) publishes
+<a href="https://www.iaru-r1.org/amateur-radio/how-to-become-a-radio-amateur/">an
+introduction to becoming a radio amateur</a>. If you need help with licensing,
+contact your national amateur radio organisation, such as the
+<a href="https://rsgb.org/">RSGB</a> in the United Kingdom or the
+<a href="https://www.arrl.org/">ARRL</a> in the United States. The IARU has a
+<a href="https://www.iaru.org/reference/member-societies/">list of its member societies</a>.
+
+<h2 id="help"><a class="permalink" href="#help">Where do I ask questions or
+report a bug?</a></h2>
+
+<p>
+Ask in the <a href="ircs://irc.libera.chat/hambsd">#hambsd</a> channel on the
+Libera.Chat IRC network, or send an email to
+<a href="mailto:irl@hambsd.org">irl@hambsd.org</a>.
+
+<p>
+To report a bug, include:
+
+<ul>
+  <li>what you did, what you expected and what happened instead
+  <li>the output of <code>uname -a</code>, and the version or commit of HamBSD
+      that you installed
+  <li>your <code>/etc/aprsd.conf</code>, <b>without the passcode</b>
+  <li>the log from around that time, or the output of
+      <code>aprsd -dv</code> if you can make it happen again
+</ul>
 
 </body>
 </html>
