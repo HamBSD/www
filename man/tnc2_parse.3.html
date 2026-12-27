@@ -79,8 +79,10 @@
     with an asterisk are marked as having repeated the frame. The format does
     not show the control field or the protocol identifier, so they are set to
     <code class="Dv">AX25_CTRL_UI</code> and
-    <code class="Dv">AX25_PID_NOL3</code>, as in APRS packets. The information
-    field can be empty. It points into <var class="Fa">line</var>.</p>
+    <code class="Dv">AX25_PID_NOL3</code>, as in APRS packets. It also doesn't
+    show whether the frame is a command or a response, but UI frames are always
+    marked as commands. The information field can be empty. It points into
+    <var class="Fa">line</var>.</p>
 <p class="Pp" id="tnc2_format"><a class="permalink" href="#tnc2_format"><code class="Fn">tnc2_format</code></a>()
     writes <var class="Fa">frame</var>, such as one from
     <a class="Xr" href="ax25_parse.3.html" aria-label="ax25_parse,
