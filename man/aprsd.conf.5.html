@@ -528,7 +528,8 @@ port lora0 {
     over</code></a> <var class="Ar">number</var>km</dt>
   <dd>The packet has a position more than this many kilometres from the one in
       the <code class="Ic">beacon</code> block. This does not match a packet
-      with no position of its own, such as a message.</dd>
+      with no position of its own, such as a message, or any packet while the
+      station's position is not known.</dd>
   <dt id="direct"><a class="permalink" href="#direct"><code class="Ic">direct</code></a></dt>
   <dd>The packet was heard from its sender, and not through a digipeater.</dd>
   <dt id="digipeated"><a class="permalink" href="#digipeated"><code class="Ic">digipeated</code></a></dt>
@@ -566,16 +567,49 @@ port lora0 {
       <code class="Ic">status</code>, or both, and takes:
     <dl class="Bl-tag">
       <dt id="position"><a class="permalink" href="#position"><code class="Ic">position</code></a>
-        <var class="Ar">lat lon</var> <code class="Ic">symbol</code>
-        <var class="Ar">symbol</var></dt>
+        <var class="Ar">lat lon</var> [<code class="Ic">altitude</code>
+        <var class="Ar">number</var>m] [<code class="Ic">symbol</code>
+        <var class="Ar">symbol</var>]</dt>
       <dd>The position in decimal degrees with up to six places, each followed
           by its hemisphere, as in <code class="Ic">position 57.1795N
-          2.1106W</code>, and the symbol table and code, such as
-          &quot;/&amp;&quot; for a gateway.</dd>
+          2.1106W</code>. The altitude is in whole metres above sea level, such
+          as 120m or -5m.</dd>
+      <dt><code class="Ic">position nmea</code> <var class="Ar">path</var> |
+        <var class="Ar">location</var> [<code class="Ic">speed</code>
+        <var class="Ar">number</var>] [<code class="Ic">no-altitude</code>]</dt>
+      <dd>Take the position from the GPS receiver on a serial port, given as for
+          <code class="Ic">device</code> but always a
+          <a class="Xr" href="https://man.openbsd.org/cua.4" aria-label="cua,
+          section 4">cua(4)</a> device. The speed is 4800 baud unless given. The
+          altitude is sent too, unless <code class="Ic">no-altitude</code> is
+          given. See <a class="Sx" href="#Position_from_a_GPS_receiver">Position
+          from a GPS receiver</a>.</dd>
+      <dt><code class="Ic">position sensor</code> <var class="Ar">device</var>
+        [<code class="Ic">no-altitude</code>]</dt>
+      <dd>The same, for a receiver that is already attached to
+          <a class="Xr" href="https://man.openbsd.org/nmea.4" aria-label="nmea,
+          section 4">nmea(4)</a>, by the name of its sensor device, such as
+          nmea0.</dd>
+      <dt id="smartbeaconing"><a class="permalink" href="#smartbeaconing"><code class="Ic">smartbeaconing</code></a>
+        [<code class="Ic">fast</code> <var class="Ar">number</var>km/h
+        <code class="Ic">every</code> <var class="Ar">time</var>]
+        [<code class="Ic">turn</code> <var class="Ar">degrees</var>]
+        [<code class="Ic">max-dead-reckoning-error</code>
+        <var class="Ar">number</var><code class="Cm">m</code> |
+        <code class="Cm">km</code>]</dt>
+      <dd>Send the position more often while moving, with the course and speed.
+          It needs <code class="Ic">position nmea</code> or
+          <code class="Ic">position sensor</code>. See
+          <a class="Sx" href="#SmartBeaconing">SmartBeaconing</a>.</dd>
+      <dt id="symbol"><a class="permalink" href="#symbol"><code class="Ic">symbol</code></a>
+        <var class="Ar">symbol</var></dt>
+      <dd>The symbol table and code, such as &quot;/&amp;&quot; for a gateway.
+          It is required with a position.</dd>
       <dt id="comment"><a class="permalink" href="#comment"><code class="Ic">comment</code></a>
         <var class="Ar">text</var></dt>
       <dd>Sent with the position: up to 43 printable characters other than
-          &#x2018;|&#x2019; and &#x2018;~&#x2019;.</dd>
+          &#x2018;|&#x2019; and &#x2018;~&#x2019;. An altitude takes 9 of them,
+          and <code class="Ic">smartbeaconing</code> another 7.</dd>
       <dt id="status"><a class="permalink" href="#status"><code class="Ic">status</code></a>
         <var class="Ar">text</var></dt>
       <dd>A status report of up to 62 such characters.</dd>
@@ -611,6 +645,88 @@ port lora0 {
     <a class="Xr" href="aprsctl.8.html" aria-label="aprsctl,
     section 8">aprsctl(8)</a>. One that is in <code class="Nm">aprsd.conf</code>
     is also sent again after a restart, until the other is next heard.</p>
+</section>
+<section class="Ss">
+<h3 class="Ss" id="Position_from_a_GPS_receiver"><a class="permalink" href="#Position_from_a_GPS_receiver">Position
+  from a GPS receiver</a></h3>
+<p class="Pp">With <code class="Ic">position nmea</code>,
+    <a class="Xr" href="aprsd.8.html" aria-label="aprsd,
+    section 8">aprsd(8)</a> attaches the receiver to
+    <a class="Xr" href="https://man.openbsd.org/nmea.4" aria-label="nmea,
+    section 4">nmea(4)</a> when it starts, and detaches it when it exits:</p>
+<div class="Bd Pp Bd-indent Li">
+<pre>beacon {
+	position nmea &quot;usb0.0.00005.0&quot;
+	symbol &quot;/&gt;&quot;
+	comment &quot;Mobile&quot;
+	status &quot;Listening on 144.800&quot;
+}</pre>
+</div>
+<p class="Pp">&#x2018;<code class="Li">sysctl hw.sensors</code>&#x2019; then
+    shows whether it has a fix. If the receiver is not found or its port is in
+    use, for example by
+    <a class="Xr" href="https://man.openbsd.org/ldattach.8" aria-label="ldattach,
+    section 8">ldattach(8)</a>, that is logged and the station runs without it.
+    To try again, or after unplugging the receiver, restart
+    <a class="Xr" href="aprsd.8.html" aria-label="aprsd,
+    section 8">aprsd(8)</a>.</p>
+<p class="Pp">To share the receiver with other programs that need it while
+    <a class="Xr" href="aprsd.8.html" aria-label="aprsd,
+    section 8">aprsd(8)</a> is not running, attach it with
+    <a class="Xr" href="https://man.openbsd.org/ldattach.8" aria-label="ldattach,
+    section 8">ldattach(8)</a> instead and use <code class="Ic">position sensor
+    nmea0</code>. For example, with this line in
+    <span class="Pa">/etc/ttys</span>:</p>
+<div class="Bd Pp Bd-indent Li">
+<pre>ttyU0	&quot;/sbin/ldattach nmea&quot;	unknown	on softcar</pre>
+</div>
+<p class="Pp">It may then be attached before or after
+    <a class="Xr" href="aprsd.8.html" aria-label="aprsd,
+    section 8">aprsd(8)</a> is started.</p>
+<p class="Pp">The last position is used for up to a minute after the receiver
+    loses its fix. After that a fixed <code class="Ic">position</code> in the
+    same block is sent instead, if there is one. Otherwise only the status is
+    sent until there is a fix again.</p>
+</section>
+<section class="Ss">
+<h3 class="Ss" id="SmartBeaconing"><a class="permalink" href="#SmartBeaconing">SmartBeaconing</a></h3>
+<p class="Pp">With <code class="Ic">smartbeaconing</code>, the position is
+  sent:</p>
+<ul class="Bl-bullet">
+  <li>every <var class="Ar">time</var> at the <code class="Ic">fast</code> speed
+      or above, and less often the slower the station moves, but at least once
+      in each <code class="Ic">net-time</code>; and</li>
+  <li>after a turn of more than <code class="Ic">turn</code> degrees, but not
+      within 15 seconds of the last report. The turn has to be sharper at low
+      speeds: by 4 degrees more at 100km/h, 20 at 20km/h and 82 at 5km/h.</li>
+</ul>
+<p class="Pp">The faster of the current speed and the speed at the time of the
+    last report is used, as the speed in the previous report may be used by
+    other stations for dead reckoning and would otherwise lead to errors when
+    sharply reducing speed or stopping. Each port still waits for its
+    <code class="Ic">gap</code>. The status, objects and items are not sent more
+    often.</p>
+<p class="Pp">The default is <code class="Ic">fast 100km/h every 3m turn
+    30</code>, for a car. Lower speeds suit a bicycle or a walker:</p>
+<div class="Bd Pp Bd-indent Li">
+<pre>smartbeaconing fast 25km/h every 3m
+smartbeaconing fast 5km/h every 5m</pre>
+</div>
+<p class="Pp">The speed may be from 1 to 1000km/h, the time from 15 seconds to
+    an hour and the turn from 5 to 90 degrees.</p>
+<p class="Pp">Other stations may show this one moving on at the course and speed
+    of its last report. With <code class="Ic">max-dead-reckoning-error</code>,
+    from 50m to 100km, the position is also sent once it is further than that
+    from where they would show it, for example after a sudden stop or on a long
+    bend:</p>
+<div class="Bd Pp Bd-indent Li">
+<pre>smartbeaconing max-dead-reckoning-error 500m</pre>
+</div>
+<p class="Pp">Such a report is sent at least 15 seconds after the last one, or
+    the port's <code class="Ic">gap</code> if that is longer. Positions, courses
+    and speeds are rounded when they are sent, so a small distance causes extra
+    reports even on a straight road. 500m suits a car, and 100m a bicycle or a
+    walker.</p>
 </section>
 </section>
 <section class="Sh">
@@ -722,20 +838,28 @@ item &quot;MARISCHAL&quot; {
   ALSO</a></h2>
 <p class="Pp"><a class="Xr" href="https://man.openbsd.org/cu.1" aria-label="cu,
     section 1">cu(1)</a>,
+    <a class="Xr" href="https://man.openbsd.org/cua.4" aria-label="cua, section
+    4">cua(4)</a>,
+    <a class="Xr" href="https://man.openbsd.org/nmea.4" aria-label="nmea,
+    section 4">nmea(4)</a>,
     <a class="Xr" href="https://man.openbsd.org/tty.4" aria-label="tty, section
     4">tty(4)</a>,
     <a class="Xr" href="https://man.openbsd.org/ucom.4" aria-label="ucom,
     section 4">ucom(4)</a>,
+    <a class="Xr" href="https://man.openbsd.org/ttys.5" aria-label="ttys,
+    section 5">ttys(5)</a>,
     <a class="Xr" href="aprsctl.8.html" aria-label="aprsctl,
     section 8">aprsctl(8)</a>,
     <a class="Xr" href="aprsd.8.html" aria-label="aprsd,
     section 8">aprsd(8)</a>,
     <a class="Xr" href="https://man.openbsd.org/chat.8" aria-label="chat,
-    section 8">chat(8)</a></p>
+    section 8">chat(8)</a>,
+    <a class="Xr" href="https://man.openbsd.org/ldattach.8" aria-label="ldattach,
+    section 8">ldattach(8)</a></p>
 </section>
 </main>
 <div class="foot" role="doc-pagefooter" aria-label="Manual footer
   line"><span class="foot-left">HamBSD</span> <span class="foot-date">December
-  26, 2026</span> <span class="foot-right">APRSD.CONF(5)</span></div>
+  28, 2026</span> <span class="foot-right">APRSD.CONF(5)</span></div>
 </body>
 </html>
