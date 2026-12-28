@@ -216,6 +216,9 @@ radio.
   <li>Your station needs a position. Check that there is a <code>beacon</code>
       block with a <code>position</code> in <a
       href="/man/aprsd.conf.5.html">aprsd.conf(5)</a>.
+  <li>If the position comes from a <a href="faq-aprs.html#tracker">GPS
+      receiver</a>, it needs a fix. <code>aprsctl beacon list</code> says if there
+      is none, and <code>sysctl hw.sensors</code> shows what the receiver reports.
   <li>To upload it, there has to be an <code>aprsis</code> block with the right
       <code>passcode</code> for your callsign. If <code>aprsctl port list</code>
       shows <code>aprsis</code> as <code>down</code>, look in the <a

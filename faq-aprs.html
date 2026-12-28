@@ -27,6 +27,7 @@ FAQ: Beacons and objects
   <li><a href="#objects">How do I add an object for an event?</a>
   <li><a href="#takeover">Why did my object stop being sent?</a>
   <li><a href="#tracker">Can it send my position as I move?</a>
+  <li><a href="#smartbeaconing">What is SmartBeaconing, and how do I set it up?</a>
 </ul>
 
 <hr>
@@ -49,7 +50,9 @@ beacon {
 This is sent on every port that can transmit, and to APRS-IS if there is an
 <code>aprsis</code> block. To send it to APRS-IS only, add <code>transmit on
 none</code> to the block. A <code>status</code> line sends a short text as well,
-such as what the station is for.
+such as what the station is for. To send your altitude, add it after the
+position, as in <code>altitude 120m</code>. For a station that moves, <a
+href="#tracker">use a GPS receiver</a>.
 
 <p>
 The symbol is a table, <code>/</code> or <code>\</code>, and a character from
@@ -65,7 +68,8 @@ appear, see <a href="faq-aprsd.html#map">Why am I not on the map?</a>
 
 <p>
 Everyone can see the position that you send. If it is your home, you may prefer
-to give one that is less exact.
+to give one that is less exact. With a GPS receiver, everyone can follow where you
+go, and websites may keep a record of it.
 
 <h2 id="path"><a class="permalink" href="#path">Which digipeater path should I
 use?</a></h2>
@@ -115,7 +119,8 @@ port vhf0 {
 <p>
 It can be from 5 minutes to 24 hours. A station that does not move has little
 reason to send more often than the default. For APRS-IS, set
-<code>net-time</code> in the <code>aprsis</code> block.
+<code>net-time</code> in the <code>aprsis</code> block. A station that moves can
+send its position more often with <a href="#smartbeaconing">SmartBeaconing</a>.
 
 <p>
 A longer time also makes a two-way IGate remember <a
@@ -199,8 +204,75 @@ the other operator first, or choose another name. An object that was added with
 I move?</a></h2>
 
 <p>
-Not yet. <code>aprsd</code> sends the position in its configuration, and cannot
-read one from a GPS receiver.
+Yes, with a GPS receiver that sends NMEA 0183 over a serial or USB port. Name the
+port in the <code>beacon</code> block, in the same way as <a
+href="faq-tnc.html#serial">for a TNC</a>:
+
+<pre class="cmdbox">
+beacon {
+	position nmea "usb0.0.00005.0"
+	symbol "/&gt;"
+	comment "Mobile"
+}</pre>
+
+<p>
+The symbol is a car. The speed of the port is 4800 baud, unless you add another,
+as in <code>speed 9600</code>. The altitude is sent too, unless you add
+<code>no-altitude</code>.
+
+<p>
+To see if the receiver has a fix, use <code>aprsctl beacon list</code>. The last
+position is used for up to a minute after the fix is lost. After that, your
+position is not sent until there is a fix again. To send a fixed position
+meanwhile, add a second <code>position</code> line with one. Restart
+<code>aprsd</code> if you unplug the receiver.
+
+<p>
+If other programs use the receiver too, attach it with <a
+href="https://man.openbsd.org/ldattach.8">ldattach(8)</a>, and use <code>position
+sensor nmea0</code> instead. <a href="/man/aprsd.conf.5.html">aprsd.conf(5)</a>
+shows how.
+
+<p>
+A moving station still sends its position only once in each <a
+href="#nettime">net-time</a>, unless you turn on <a
+href="#smartbeaconing">SmartBeaconing</a>.
+
+<h2 id="smartbeaconing"><a class="permalink" href="#smartbeaconing">What is
+SmartBeaconing, and how do I set it up?</a></h2>
+
+<p>
+It sends your position more often the faster you move, and after you turn, so that
+your track on the map follows your route without filling the channel. It needs a <a
+href="#tracker">GPS receiver</a>. Add a line to the <code>beacon</code> block:
+
+<pre class="cmdbox">
+beacon {
+	position nmea "usb0.0.00005.0"
+	smartbeaconing
+	symbol "/&gt;"
+}</pre>
+
+<p>
+The defaults suit a car: every 3 minutes at 100km/h or faster, less often when
+slower, and after a turn of more than 30 degrees. For a bicycle or for walking,
+use one of these lines instead:
+
+<pre class="cmdbox">
+	smartbeaconing fast 25km/h every 3m
+	smartbeaconing fast 5km/h every 5m</pre>
+
+<p>
+Between reports, other stations may show you moving on at your last course and
+speed. To send a new report when that would be too far from where you are, such as
+after a sudden stop, set a limit:
+
+<pre class="cmdbox">
+	smartbeaconing max-dead-reckoning-error 500m</pre>
+
+<p>
+500m suits a car, and 100m a bicycle or a walker. A smaller distance sends more
+packets, even on a straight road.
 
 </body>
 </html>
