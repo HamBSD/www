@@ -44,19 +44,24 @@
 
 <ul>
     <li>
-        <a href="/man/aprsd.8.html">aprsd(8)</a> &mdash; a new privilege-separated APRS tracker/digipeater
+        <a href="/man/aprsd.8.html">aprsd(8)</a> &mdash; a privilege-separated APRS tracker, digipeater and IGate:
         <ul>
             <li>
-                using location data available via the sensors framework, e.g. from <a
-                    href="https://man.openbsd.org/nmea.4">nmea(4)</a>
+                controlled from <a href="/man/aprsctl.8.html">aprsctl(8)</a>, such as setting the
+                position and replying to messages
             <li>
-                <i>using data available via some mechanism from a weather station</i>
+                a read-only station "looking glass", served through <a
+                    href="https://man.openbsd.org/slowcgi.8">slowcgi(8)</a>
+            <li>
+                TLS connections to APRS-IS using client certificate authentication
+            <li>
+                using data available via some mechanism from a weather station
         </ul>
     <li>ipaxd(8) &mdash; a new IP-over-AX.25 tunnel daemon using a <a
             href="https://man.openbsd.org/tun.4">tun(4)</a> interface</li>
     <li>
         softmodem(8) &mdash; a new software modem supporting Bell 103 AFSK, Bell 202 AFSK and
-            PACTOR modes
+            PACTOR(?) modes
 </ul>
 
 <h3>Long-term goals (kernel)</h3>
