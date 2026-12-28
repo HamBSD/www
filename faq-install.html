@@ -22,6 +22,7 @@ FAQ: Installing
 <ul>
   <li><a href="#need">What do I need?</a>
   <li><a href="#get">Where do I download it?</a>
+  <li><a href="#verify">How do I check that it is genuine?</a>
   <li><a href="#build">How do I build and install it?</a>
   <li><a href="#start">How do I set it up and start it?</a>
   <li><a href="#upgrade">How do I upgrade?</a>
@@ -51,16 +52,38 @@ root, and <code>$</code> means that it can be run as any user.
 <p>
 The source of each release is in <a
 href="https://www.hambsd.org/pub/HamBSD/">https://www.hambsd.org/pub/HamBSD/</a>.
-Download and unpack the latest one:
+Download the latest one and its signature:
 
 <pre class="cmdbox">
-$ ftp https://www.hambsd.org/pub/HamBSD/hambsd-apps-0.1.tar.gz
-$ tar -zxf hambsd-apps-0.1.tar.gz
-$ cd hambsd-apps-0.1</pre>
+$ ftp https://www.hambsd.org/pub/HamBSD/hambsd-apps-0.2.tar.gz
+$ ftp https://www.hambsd.org/pub/HamBSD/hambsd-apps-0.2.tar.gz.sig</pre>
+
+<p>
+<a href="#verify">Check the signature</a>, then unpack it:
+
+<pre class="cmdbox">
+$ tar -zxf hambsd-apps-0.2.tar.gz
+$ cd hambsd-apps-0.2</pre>
 
 <p>
 To try changes that have not been released, <a href="code.html">clone the
 repository</a> instead. The rest of this page is the same for both.
+
+<h2 id="verify"><a class="permalink" href="#verify">How do I check that it is genuine?</a></h2>
+
+<p>
+Releases are signed with <a
+href="https://man.openbsd.org/signify.1">signify(1)</a>. Download the <a
+href="releases.html#key">public key</a>, and check the tarball with it:
+
+<pre class="cmdbox">
+$ ftp https://www.hambsd.org/pub/HamBSD/hambsd.pub
+$ signify -V -p hambsd.pub -m hambsd-apps-0.2.tar.gz
+Signature Verified</pre>
+
+<p>
+If it says anything else, do not use the tarball. The key is the same for every
+release, so keep it to check the next one.
 
 <h2 id="build"><a class="permalink" href="#build">How do I build and install it?</a></h2>
 
