@@ -126,9 +126,9 @@ mycall $call</pre>
         and
         <a class="Xr" href="aprsd.8.html" aria-label="aprsd,
         section 8">aprsd(8)</a> tries again after 5 seconds, waiting longer
-        after each failed attempt, up to a minute. Beacons, objects and items
-        wait until the port is up, but anything else that would have been sent
-        on it is dropped.</p>
+        after each failed attempt, up to a minute. Beacons and objects wait
+        until the port is up, but anything else that would have been sent on it
+        is dropped.</p>
     <p class="Pp">Settings such as TXDELAY must be made in the TNC or modem.
         KISS has no authentication or encryption, so the connection should not
         cross an untrusted network.</p>
@@ -222,8 +222,7 @@ hw.ucomnames=ucom0:usb0.0.00002.0,ucom1:usb0.0.00005.0</pre>
   <dd>The callsign of this port, by default <code class="Ic">mycall</code>. The
       station's position and status are sent from it, and it is the callsign
       that a digipeated packet carries. Everything else, including objects,
-      items, messages and the APRS-IS login, uses
-      <code class="Ic">mycall</code>.</dd>
+      messages and the APRS-IS login, uses <code class="Ic">mycall</code>.</dd>
   <dt id="receive-only"><a class="permalink" href="#receive-only"><code class="Ic">receive-only</code></a></dt>
   <dd>Never transmit on this port. It may not have a
       <code class="Ic">callsign</code>, <code class="Ic">batch</code>,
@@ -248,15 +247,18 @@ hw.ucomnames=ucom0:usb0.0.00002.0,ucom1:usb0.0.00005.0</pre>
     <var class="Ar">number</var></dt>
   <dd>How many packets may wait to be sent, from 0 to 64. When the queue is
       full, new packets are dropped and that is logged. The station's own
-      beacons, objects and items do not use the queue. The default is 8.</dd>
+      beacons and objects do not use the queue. The default is 8.</dd>
   <dt id="net-time"><a class="permalink" href="#net-time"><code class="Ic">net-time</code></a>
     <var class="Ar">time</var></dt>
-  <dd>How often to send each beacon, object and item on this port, from 5
-      minutes to 24 hours. This is also the longest that a station that has just
-      started to listen should wait to hear them all. They are spread evenly
-      over this time, in as few groups as <code class="Ic">batch</code> allows.
-      It is an error if there are more than <code class="Ic">batch</code> and
+  <dd>How often to send each beacon and object on this port, from 5 minutes to
+      24 hours. This is also the longest that a station that has just started to
+      listen should wait to hear them all. They are spread evenly over this
+      time, in as few groups as <code class="Ic">batch</code> allows. It is an
+      error if there are more than <code class="Ic">batch</code> and
       <code class="Ic">gap</code> leave time for.
+    <p class="Pp">With <code class="Ic">smartbeaconing</code>, a moving station
+        sends its position more often than this: see
+        <a class="Sx" href="#SmartBeaconing">SmartBeaconing</a>.</p>
     <p class="Pp">The default depends on the <code class="Ic">transmit
         via</code> path: 10 minutes for one hop or none, 20 minutes for two and
         30 minutes for more.</p>
@@ -264,10 +266,11 @@ hw.ucomnames=ucom0:usb0.0.00002.0,ucom1:usb0.0.00005.0</pre>
   <dt id="transmit"><a class="permalink" href="#transmit"><code class="Ic">transmit
     via</code></a> <var class="Ar">path</var> |
     <a class="permalink" href="#none"><code class="Ic" id="none">none</code></a></dt>
-  <dd>The digipeater path of the beacons, objects, items and replies to queries
-      sent on this port, such as &quot;WIDE2-1&quot; or
-      &quot;WIDE1-1,WIDE2-1&quot;. The default is
-    <code class="Ic">none</code>.</dd>
+  <dd>The digipeater path of the beacons, objects and replies to queries sent on
+      this port, such as &quot;WIDE2-1&quot; or &quot;WIDE1-1,WIDE2-1&quot;. The
+      default is <code class="Ic">none</code>. An object may have its own path,
+      which is used in place of this one: see
+      <a class="Sx" href="#Beacons">Beacons</a>.</dd>
   <dt id="gate"><a class="permalink" href="#gate"><code class="Ic">gate from
     aprsis</code></a> [<code class="Ic">via</code> <var class="Ar">path</var> |
     <code class="Ic">via none</code>]</dt>
@@ -485,8 +488,10 @@ port lora0 {
       aprsis</code> in a port.</dd>
   <dt id="net-time~2"><a class="permalink" href="#net-time~2"><code class="Ic">net-time</code></a>
     <var class="Ar">time</var></dt>
-  <dd>How often to upload each of the station's beacons, objects and items, from
-      5 minutes to 24 hours. The default is 10 minutes.</dd>
+  <dd>How often to upload each of the station's beacons and objects, from 5
+      minutes to 24 hours. As on a port, the position is sent more often than
+      this with <code class="Ic">smartbeaconing</code>. The default is 10
+      minutes.</dd>
   <dt id="gate~2"><a class="permalink" href="#gate~2"><code class="Ic">gate
     from</code></a> <var class="Ar">port</var> | {<var class="Ar">port
     ...</var>} [<code class="Ic">delay</code> <var class="Ar">time</var>]</dt>
@@ -512,8 +517,8 @@ port lora0 {
 	# Keep VHF objects, and anything far away, off a slow channel.
 	block from vhf0 to lora0 type object
 	block to lora0 distance over 50km
-	# Do not send our own objects and items on HF.
-	block from engine to hf0 type { object, item }
+	# Do not send our own objects on HF.
+	block from engine to hf0 type object
 	# Do not upload anything from this callsign.
 	block source &quot;N0CALL-7&quot; to aprsis
 }</pre>
@@ -545,10 +550,10 @@ port lora0 {
       A third-party packet has the type and position of the packet it
     carries.</dd>
   <dt id="source"><a class="permalink" href="#source"><code class="Ic">source</code></a>
-    <var class="Ar">callsign</var></dt>
-  <dd>The packet is from <var class="Ar">callsign</var>, with its SSID, or
-      carries a third-party packet from it. A &#x2018;*&#x2019; at the end
-      matches any ending.</dd>
+    <var class="Ar">callsign</var> | {<var class="Ar">callsign ...</var>}</dt>
+  <dd>The packet is from one of these stations, each a
+      <var class="Ar">callsign</var> with its SSID, or carries a third-party
+      packet from it. A &#x2018;*&#x2019; at the end matches any ending.</dd>
   <dt id="path"><a class="permalink" href="#path"><code class="Ic">path</code></a>
     <var class="Ar">callsign</var></dt>
   <dd>The path that the packet is about to be sent with includes
@@ -569,10 +574,99 @@ port lora0 {
     number of a rule that blocks it.</p>
 </section>
 <section class="Ss">
+<h3 class="Ss" id="Object_manager"><a class="permalink" href="#Object_manager">Object
+  manager</a></h3>
+<p class="Pp">Instead of repeating every packet that carries another station's
+    object, a digipeater can adopt the object and send it itself, which leaves
+    fewer transmissions on the channel. The station that the object came from
+    stops sending it when it hears that it has been adopted, until there is a
+    change to make to it. An event should need only one manager, if that adopts
+    all the objects that it hears direct.</p>
+<div class="Bd Pp Bd-indent Li">
+<pre>object-manager {
+	# For an event: take over what anyone in range sends.
+	adopt direct from vhf0
+	# And this station, even through a digipeater.
+	adopt source &quot;N0CALL-7&quot;
+	adopt on-call
+}</pre>
+</div>
+<p class="Pp">Only use <code class="Ic">adopt direct</code> for the length of an
+    event. Do not leave it on at a digipeater for general use, whether wide-area
+    or a fill-in for &#x201C;WIDE1-1&#x201D;, as it takes over the objects of
+    every station in range.</p>
+<p class="Pp">Each <code class="Ic">adopt</code> rule is followed by one or more
+    of these, in any order. An object is adopted if it matches all of them in
+    any one rule.</p>
+<dl class="Bl-tag">
+  <dt id="from~2"><a class="permalink" href="#from~2"><code class="Ic">from</code></a>
+    <var class="Ar">port</var> | {<var class="Ar">port ...</var>}</dt>
+  <dd>The object was heard on one of these ports, which may not be
+      <code class="Ic">receive-only</code>. Without
+      <code class="Ic">from</code>, the rule covers every port that is not.</dd>
+  <dt id="on-call"><a class="permalink" href="#on-call"><code class="Ic">on-call</code></a></dt>
+  <dd>The sender asked for it, as described below.</dd>
+  <dt id="direct~2"><a class="permalink" href="#direct~2"><code class="Ic">direct</code></a>,
+    <code class="Ic">digipeated</code>, <code class="Ic">source</code>
+    <var class="Ar">callsign</var> | {<var class="Ar">callsign ...</var>},
+    <code class="Ic">path</code> <var class="Ar">callsign</var>,
+    <code class="Ic">distance over</code> <var class="Ar">number</var>km</dt>
+  <dd>As in <a class="Sx" href="#Filters">Filters</a>.</dd>
+</dl>
+<p class="Pp">The block also takes <code class="Ic">transmit via</code>
+    <var class="Ar">path</var> | <code class="Ic">none</code>, the digipeater
+    path of what is adopted. The default is <code class="Ic">none</code>, and is
+    best left so. At an event with several managers, each might name the others.
+    If <code class="Cm">RFONLY</code> or <code class="Cm">NOGATE</code> was in
+    the path that an object was heard with, <code class="Cm">RFONLY</code> is
+    added.</p>
+<p class="Pp">Without this block there is one rule, <code class="Ic">adopt
+    on-call</code>. If there is a block, <code class="Ic">on-call</code> only
+    applies if it is listed there. To adopt nothing, instead of the block
+  use:</p>
+<div class="Bd Pp Bd-indent Li">
+<pre>object-manager disable</pre>
+</div>
+<p class="Pp">A station asks for an object to be adopted by sending it to the
+    destination &#x201C;AP0C<var class="Ar">xy</var>&#x201D;, with the
+    <code class="Ic">callsign</code> of the port first in its path. It must be
+    heard direct.
+    <a class="Xr" href="aprsctl.8.html" aria-label="aprsctl,
+    section 8">aprsctl(8)</a> can ask for this with <code class="Cm">object
+    give</code>. <var class="Ar">x</var> is for how many hours to send it, from
+    1 to 9, and <var class="Ar">y</var> how often to repeat it in the end, in
+    tens of minutes, but never more often than the
+    <code class="Ic">net-time</code> of the port. When the time is over it is no
+    longer sent. The port does not digipeat a request for what it then
+  sends.</p>
+<p class="Pp">What is adopted is sent on the port that it was heard on, and to
+    APRS-IS, as a temporary object from <code class="Ic">mycall</code>. Its
+    destination is &#x201C;AP0O<var class="Ar">xy</var>&#x201D;, where
+    <var class="Ar">x</var> is how many hours are left, or 9 if there is no end.
+    It is repeated as any other object is. Items are adopted too, but sent as
+    objects. Permanent objects are not adopted, and nor is anything with a
+    destination that starts with &#x201C;AP0O&#x201D;, which another manager
+    sends, or that came from APRS-IS or in a third-party packet.</p>
+<p class="Pp">If another station then changes an object that was adopted, it is
+    adopted again if a rule matches that station, or else no longer sent. If any
+    station kills it, it is no longer sent. An object in
+    <code class="Nm">aprsd.conf</code> or added with
+    <a class="Xr" href="aprsctl.8.html" aria-label="aprsctl,
+    section 8">aprsctl(8)</a> is never adopted after another station replaces
+    it: that is for the operator to do.</p>
+<p class="Pp">If there is no room for an object among the 64 beacons and
+    objects, or in the <code class="Ic">net-time</code> of the port, it is not
+    adopted and its sender goes on. If there is no room for one that is added
+    with
+    <a class="Xr" href="aprsctl.8.html" aria-label="aprsctl,
+    section 8">aprsctl(8)</a>, the one that was adopted longest ago is dropped,
+    and that is logged.</p>
+</section>
+<section class="Ss">
 <h3 class="Ss" id="Beacons"><a class="permalink" href="#Beacons">Beacons</a></h3>
 <p class="Pp"><a class="Xr" href="aprsd.8.html" aria-label="aprsd,
-    section 8">aprsd(8)</a> can send the station's position and status, and
-    objects and items, on its ports, and to APRS-IS when there is an
+    section 8">aprsd(8)</a> can send the station's position and status, and its
+    objects, on its ports, and to APRS-IS when there is an
     <code class="Ic">aprsis</code> block. Each is sent once in the
     <code class="Ic">net-time</code> of each port and of APRS-IS. There may be
     64 of them in all.</p>
@@ -584,10 +678,10 @@ port lora0 {
   <dt id="transmit~2"><a class="permalink" href="#transmit~2"><code class="Ic">transmit
     on</code></a> <var class="Ar">port</var> | {<var class="Ar">port ...</var> |
     <code class="Ic">none</code>}</dt>
-  <dd>The ports that beacons, objects and items are sent on, unless their block
-      says otherwise. Those added with
+  <dd>The ports that beacons and objects are sent on, unless their block says
+      otherwise, or for an object added with
       <a class="Xr" href="aprsctl.8.html" aria-label="aprsctl,
-      section 8">aprsctl(8)</a> always use these. The ports may not be
+      section 8">aprsctl(8)</a>, its options. The ports may not be
       <code class="Ic">receive-only</code>. With <code class="Ic">none</code>,
       they go to APRS-IS only. The default is every port that is not
       receive-only.</dd>
@@ -650,18 +744,41 @@ port lora0 {
     </dl>
   </dd>
   <dt id="object"><a class="permalink" href="#object"><code class="Ic">object</code></a>
-    <var class="Ar">name</var> {...}</dt>
+    [<code class="Ic">permanent</code> | <code class="Ic">temporary</code> |
+    <code class="Ic">mobile</code>] <var class="Ar">name</var> {...}</dt>
   <dd>An object, named with 1 to 9 printable characters, the last of which is
       not a space. It needs a <code class="Ic">position</code> and takes a
-      <code class="Ic">comment</code> and <code class="Ic">transmit
-    on</code>.</dd>
-  <dt id="item"><a class="permalink" href="#item"><code class="Ic">item</code></a>
-    <var class="Ar">name</var> {...}</dt>
-  <dd>An item, named with 3 to 9 printable characters other than
-      &#x2018;!&#x2019; and &#x2018;_&#x2019;, and otherwise like an object. An
-      object and an item may not have the same name.</dd>
+      <code class="Ic">comment</code>, <code class="Ic">transmit on</code> and
+      <code class="Ic">transmit via</code>.
+    <p class="Pp" id="none~2">With <code class="Ic">transmit via</code>
+        <var class="Ar">path</var> |
+        <a class="permalink" href="#none~2"><code class="Ic">none</code></a>,
+        the object is sent with this digipeater path on all of its ports, in
+        place of the path of each port. If <code class="Cm">RFONLY</code> or
+        <code class="Cm">NOGATE</code> is in the path, IGates that hear the
+        object do not upload it, and nor does
+        <a class="Xr" href="aprsd.8.html" aria-label="aprsd,
+        section 8">aprsd(8)</a>.</p>
+    <p class="Pp">The kind says what the object stands for:</p>
+    <dl class="Bl-tag">
+      <dt id="permanent"><a class="permalink" href="#permanent"><code class="Ic">permanent</code></a></dt>
+      <dd>Something fixed that is always there, such as a repeater. Other
+          stations that know this kind keep it for longer, and do not take the
+          name over.</dd>
+      <dt id="temporary"><a class="permalink" href="#temporary"><code class="Ic">temporary</code></a></dt>
+      <dd>Something fixed that will go again, such as a checkpoint at an event.
+          It is sent with the current time. This is the default.</dd>
+      <dt id="mobile"><a class="permalink" href="#mobile"><code class="Ic">mobile</code></a></dt>
+      <dd>Something that moves, such as the lead car of a rally. It is sent with
+          the time that its position was last set, so that others can tell how
+          old that is. For a position in <code class="Nm">aprsd.conf</code>,
+          that is when
+          <a class="Xr" href="aprsd.8.html" aria-label="aprsd,
+          section 8">aprsd(8)</a> started.</dd>
+    </dl>
+  </dd>
 </dl>
-<p class="Pp">Objects and items can also be added, replaced and killed with
+<p class="Pp">Objects can also be added, changed and killed with
     <a class="Xr" href="aprsctl.8.html" aria-label="aprsctl,
     section 8">aprsctl(8)</a>. Such a change is sent at once and repeated at
     growing intervals, starting at a 32nd of the port's
@@ -669,12 +786,20 @@ port lora0 {
     whichever is longer, until they reach the <code class="Ic">net-time</code>.
     It is uploaded to APRS-IS once.</p>
 <p class="Pp">If another station sends or kills an object or item with the same
-    name as one of this station's, on RF or on APRS-IS, it has taken the name
-    over. This station then stops sending its own, and logs that. To take the
-    name back, add it again with
+    name as a temporary or mobile object of this station, on RF or on APRS-IS,
+    it has taken the name over. This station then stops sending its own, and
+    logs that. The object is kept as replaced:
     <a class="Xr" href="aprsctl.8.html" aria-label="aprsctl,
-    section 8">aprsctl(8)</a>. One that is in <code class="Nm">aprsd.conf</code>
-    is also sent again after a restart, until the other is next heard.</p>
+    section 8">aprsctl(8)</a> shows by whom, and can restore it, adopt the other
+    station's in its place, or remove it. One that is in
+    <code class="Nm">aprsd.conf</code> is also sent again after a restart, until
+    the other is next heard.</p>
+<p class="Pp">A permanent object cannot be adopted or replaced by another
+    station: this one goes on sending it whatever others send. It is meant for
+    permanent, fixed infrastructure. Not all programs handle permanent objects
+    correctly. If two stations send permanent objects with the same name, those
+    programs may flap between the two rather than show both, so choose a name
+    that others are unlikely to use.</p>
 </section>
 <section class="Ss">
 <h3 class="Ss" id="Position_from_a_GPS_receiver"><a class="permalink" href="#Position_from_a_GPS_receiver">Position
@@ -736,8 +861,8 @@ port lora0 {
     last report is used, as the speed in the previous report may be used by
     other stations for dead reckoning and would otherwise lead to errors when
     sharply reducing speed or stopping. Each port still waits for its
-    <code class="Ic">gap</code>. The status, objects and items are not sent more
-    often.</p>
+    <code class="Ic">gap</code>. The status and objects are not sent more
+  often.</p>
 <p class="Pp">The default is <code class="Ic">fast 100km/h every 3m turn
     30</code>, for a car. Lower speeds suit a bicycle or a walker:</p>
 <div class="Bd Pp Bd-indent Li">
@@ -846,22 +971,24 @@ beacon {
 	init &quot;/usr/local/share/ham/tm-d700.chat&quot;
 }</pre>
 </div>
-<p class="Pp">Two objects, the second sent to APRS-IS only, and an item:</p>
+<p class="Pp">A permanent object, one that is sent to APRS-IS only, and a
+    temporary one that is kept to local stations:</p>
 <div class="Bd Pp Bd-indent Li">
-<pre>object &quot;PARK&quot; {
+<pre>object permanent &quot;PARK&quot; {
 	position 57.1303N 2.1039W symbol &quot;\;&quot;
 	comment &quot;Duthie Park&quot;
 }
 
-object &quot;EGPD&quot; {
+object permanent &quot;EGPD&quot; {
 	position 57.2025N 2.1981W symbol &quot;AD&quot;
 	comment &quot;Aberdeen Airport&quot;
 	transmit on none
 }
 
-item &quot;MARISCHAL&quot; {
-	position 57.1495N 2.0964W symbol &quot;Gz&quot;
-	comment &quot;Marischal College&quot;
+object &quot;NET&quot; {
+	position 57.1495N 2.0964W symbol &quot;En&quot;
+	comment &quot;Net tonight 2000 145.500&quot;
+	transmit via &quot;RFONLY&quot;
 }</pre>
 </div>
 </section>

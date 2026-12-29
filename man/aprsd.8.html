@@ -53,7 +53,7 @@
   <li>keep track of the stations, objects, items and messages that it
     hears;</li>
   <li>send the station's position, which may come from a GPS receiver, and its
-      status, objects and items;</li>
+      status and objects;</li>
   <li>digipeat packets, on the port that heard them or on others;</li>
   <li>act as an IGate, passing packets to the APRS Internet Service (APRS-IS)
       and messages from it;</li>
@@ -66,8 +66,7 @@
 <p class="Pp">What has been heard is kept in memory only, and is lost when
     <code class="Nm">aprsd</code> stops.
     <a class="Xr" href="aprsctl.8.html" aria-label="aprsctl,
-    section 8">aprsctl(8)</a> shows it, and adds and kills objects and
-  items.</p>
+    section 8">aprsctl(8)</a> shows it, and changes its objects.</p>
 <p class="Pp"><code class="Nm">aprsd</code> must be started as root. The
     processes that handle packets and network connections run as the
     &#x201C;_aprsd&#x201D; user.</p>
@@ -117,14 +116,14 @@
   <dt>?APRSS</dt>
   <dd>Its status.</dd>
   <dt>?APRSO</dt>
-  <dd>Its objects and items that are sent on that port.</dd>
+  <dd>Its objects that are sent on that port.</dd>
   <dt>?APRST, ?PING?</dt>
   <dd>A message with the header of the query as it was heard, which shows the
       route that it took.</dd>
 </dl>
 <p class="Pp">At most one query a minute is answered on each port, and none for
-    which there is nothing to send. The position, status, objects and items are
-    those of
+    which there is nothing to send. The position, status and objects are those
+    of
     <a class="Xr" href="aprsd.conf.5.html" aria-label="aprsd.conf,
     section 5">aprsd.conf(5)</a> and
     <a class="Xr" href="aprsctl.8.html" aria-label="aprsctl,

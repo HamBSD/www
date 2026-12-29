@@ -49,7 +49,7 @@
     <a class="Xr" href="aprsd.8.html" aria-label="aprsd,
     section 8">aprsd(8)</a> over its control socket. Root and members of the
     &#x201C;_aprsd&#x201D; group may use it, but only root may send messages,
-    set the position, add and kill objects and items, and reset ports.</p>
+    set the position, add and change its objects, and reset ports.</p>
 <p class="Pp">The options are as follows:</p>
 <dl class="Bl-tag">
   <dt id="s"><a class="permalink" href="#s"><code class="Fl">-s</code></a>
@@ -66,7 +66,10 @@
       port it was last heard on or &#x201C;aprsis&#x201D; for APRS-IS, how long
       ago that was, the number of packets heard and the path of the last one.
       &#x201C;direct&#x201D; means that no digipeater had repeated it. An object
-      or item shows who sent it in place of a path. With
+      or item shows who sent it in place of a path. A message that is an object
+      or item, to show where something is, is listed as one too, marked
+      &#x201C;in a message&#x201D;. Permanent objects of different stations are
+      listed separately if they have the same name. With
       <var class="Ar">port</var>, which may be <code class="Cm">aprsis</code>,
       list only what was last heard there.
     <p class="Pp">Entries not heard for 2 hours, or for three times the longest
@@ -135,9 +138,9 @@
   <dd>List the ports, and <code class="Cm">aprsis</code> if there is an
       <code class="Ic">aprsis</code> block, with their callsign, type, address,
       flags, the number of packets heard, sent and lost, net time, and the path
-      of the beacons, objects and items sent there. Lost packets are those that
-      a port heard but could not read, and those that should have been uploaded
-      to APRS-IS but were not, as it was down or too slow. The flags are:
+      of the beacons and objects sent there. Lost packets are those that a port
+      heard but could not read, and those that should have been uploaded to
+      APRS-IS but were not, as it was down or too slow. The flags are:
     <p class="Pp"></p>
     <dl class="Bl-tag Bl-compact">
       <dt>down</dt>
@@ -172,20 +175,21 @@
   <dd>Show each packet heard or sent on the ports, or on
       <var class="Ar">port</var>, as text until interrupted. After the time and
       the port, &#x201C;rx&#x201D; marks a packet that was heard, and
-      &#x201C;tx&#x201D; one that was sent. Sent packets are beacons, objects
-      and items, replies to queries, messages, acknowledgements of messages, and
+      &#x201C;tx&#x201D; one that was sent. Sent packets are beacons and
+      objects, replies to queries, messages, acknowledgements of messages, and
       what is digipeated or gated from APRS-IS. A packet that has to wait is
       shown when it is sent, and one that is dropped is not shown. Anything but
       printable ASCII is shown as an octal escape. Traffic to and from APRS-IS
       cannot be monitored.</dd>
   <dt id="beacon"><a class="permalink" href="#beacon"><code class="Cm">beacon
     list</code></a></dt>
-  <dd>List the station's position and status, and its objects and items: where
-      each is, when it was last sent, how long until it is next sent, and its
-      ports, with its comment or status text below. The next time is not shown
-      while there is nowhere up to send it, or while the position is not known.
-      A GPS receiver that the position is taken from, whether it has no fix, and
-      any altitude are shown before the comment.</dd>
+  <dd>List the station's position and status, and its objects by their kind:
+      where each is, when it was last sent, how long until it is next sent, and
+      its ports, with its comment or status text below. The next time is not
+      shown while there is nowhere up to send it, or while the position is not
+      known. A GPS receiver that the position is taken from, whether it has no
+      fix, and any altitude are shown before the comment, and so is an object's
+      own path.</dd>
   <dt id="position"><a class="permalink" href="#position"><code class="Cm">position
     set</code></a> <var class="Ar">lat lon</var>
     [<code class="Cm">altitude</code> <var class="Ar">number</var>m]</dt>
@@ -209,44 +213,134 @@
   </dd>
   <dt id="object"><a class="permalink" href="#object"><code class="Cm">object
     list</code></a></dt>
-  <dd style="width: auto;">&#x00A0;</dd>
-  <dt id="item"><a class="permalink" href="#item"><code class="Cm">item
-    list</code></a></dt>
-  <dd>List only the objects, or only the items.</dd>
+  <dd>List only the objects. One that another station has adopted, replaced or
+      killed is not sent any more, and is shown with the callsign of that
+      station. One that was adopted is shown with the callsign of its sender,
+      and if its sender asked for that, with how much longer it is sent
+    for.</dd>
   <dt id="object~2"><a class="permalink" href="#object~2"><code class="Cm">object
-    add</code></a> <var class="Ar">name lat lon symbol</var>
-    [<var class="Ar">comment ...</var>]</dt>
-  <dd style="width: auto;">&#x00A0;</dd>
-  <dt id="item~2"><a class="permalink" href="#item~2"><code class="Cm">item
-    add</code></a> <var class="Ar">name lat lon symbol</var>
-    [<var class="Ar">comment ...</var>]</dt>
-  <dd>Add an object or item, or replace the object or item with that name. Upper
-      and lower case are different in <var class="Ar">name</var>.
-      <var class="Ar">lat</var> and <var class="Ar">lon</var> are in decimal
-      degrees followed by the hemisphere, as in
-      &#x2018;<code class="Li">57.1303N 2.1039W</code>&#x2019;, and
-      <var class="Ar">symbol</var> is the symbol table and code, such as
-      &#x2018;<code class="Li">\;</code>&#x2019; for a park or picnic area. The
-      remaining arguments form the comment.
-    <p class="Pp">It is sent at once to APRS-IS and on the ports of the
+    add</code></a> [<code class="Fl">-f</code>] [<code class="Fl">-g</code>
+    <var class="Ar">callsign</var> [<code class="Fl">-e</code>
+    <var class="Ar">hours</var>]] [<code class="Fl">-p</code>
+    <var class="Ar">port</var>] [<code class="Fl">-v</code>
+    <var class="Ar">path</var>] [<var class="Ar">kind</var>]
+    <var class="Ar">name lat lon symbol</var> [<var class="Ar">comment
+    ...</var>]</dt>
+  <dd>Add an object, or replace the object with that name.
+      <var class="Ar">kind</var> is <code class="Cm">permanent</code>,
+      <code class="Cm">temporary</code> or <code class="Cm">mobile</code>, as
+      described in
+      <a class="Xr" href="aprsd.conf.5.html" aria-label="aprsd.conf,
+      section 5">aprsd.conf(5)</a>. Without it, a new object is temporary, and
+      one that is replaced stays the kind that it was. Upper and lower case are
+      different in <var class="Ar">name</var>. <var class="Ar">lat</var> and
+      <var class="Ar">lon</var> are in decimal degrees followed by the
+      hemisphere, as in &#x2018;<code class="Li">57.1303N
+      2.1039W</code>&#x2019;, and <var class="Ar">symbol</var> is the symbol
+      table and code, such as &#x2018;<code class="Li">\;</code>&#x2019; for a
+      park or picnic area. The remaining arguments form the comment.
+    <p class="Pp">It is sent on each <var class="Ar">port</var>, or with
+        <code class="Fl">-p</code> <code class="Cm">none</code> on none, and to
+        APRS-IS. Without <code class="Fl">-p</code>, those are the ports of the
         top-level <code class="Ic">transmit on</code> line in
         <a class="Xr" href="aprsd.conf.5.html" aria-label="aprsd.conf,
-        section 5">aprsd.conf(5)</a>, which also describes how it is repeated,
-        and what happens if another station uses the same name. It is refused if
-        one of the ports has no room for it in its
-        <code class="Ic">net-time</code>.</p>
+        section 5">aprsd.conf(5)</a>. <code class="Fl">-v</code> sets the
+        digipeater path to use on all of them, such as
+        &#x2018;<code class="Li">WIDE1-1,RFONLY</code>&#x2019;, or
+        <code class="Cm">none</code>. Without it, the path is that of each port.
+        An object that is replaced keeps its ports and path unless they are
+        given.</p>
+    <p class="Pp">The change is sent at once:
+        <a class="Xr" href="aprsd.conf.5.html" aria-label="aprsd.conf,
+        section 5">aprsd.conf(5)</a> describes how it is repeated, and what
+        happens if another station uses the same name. It is refused if one of
+        the ports has no room for it in its
+      <code class="Ic">net-time</code>.</p>
+    <p class="Pp">It is also refused if another station sends an object or item
+        with that name. <code class="Fl">-f</code> takes the name over, unless
+        the other is a permanent object. Two permanent objects may have the same
+        name.</p>
+    <p class="Pp"><code class="Fl">-g</code> also gives the object to the
+        station <var class="Ar">callsign</var>, as <code class="Cm">object
+        give</code> does.</p>
   </dd>
   <dt id="object~3"><a class="permalink" href="#object~3"><code class="Cm">object
-    kill</code></a> <var class="Ar">name</var></dt>
-  <dd style="width: auto;">&#x00A0;</dd>
-  <dt id="item~3"><a class="permalink" href="#item~3"><code class="Cm">item
-    kill</code></a> <var class="Ar">name</var></dt>
-  <dd>Kill the object or item with that name, so that it is taken off maps. It
-      is sent marked as killed at once, again more often for a while, and a last
-      time after the port's <code class="Ic">net-time</code>, and then
-      forgotten.</dd>
+    move</code></a> <var class="Ar">name lat lon</var></dt>
+  <dd>Change the position of an object, and nothing else. If another station has
+      changed the object since, its symbol and comment are kept as that station
+      has them, and this station sends the object from now on. If another
+      station has adopted it, this station sends the change until that has
+      adopted it too.</dd>
+  <dt id="object~4"><a class="permalink" href="#object~4"><code class="Cm">object
+    give</code></a> [<code class="Fl">-e</code> <var class="Ar">hours</var>]
+    <var class="Ar">callsign name</var></dt>
+  <dd>Ask the object manager of the station <var class="Ar">callsign</var> to
+      adopt an object of this station, and to send it for this many
+      <var class="Ar">hours</var>, from 1 to 9. The default is 9.
+    <p class="Pp">The object is sent as a request on its ports, with
+        <var class="Ar">callsign</var> first in its path, and to APRS-IS as
+        usual. The other station has to hear this one without a digipeater. Once
+        it is heard to send the object, this station stops, on all ports. If it
+        has not done so by the end of the port's
+        <code class="Ic">net-time</code>, the object is sent as it was before,
+        and that is logged.</p>
+    <p class="Pp">When the time is over, neither station sends the object. Give
+        it again, before or after that, to have it sent for longer, or use
+        <code class="Cm">object restore</code> to send it from this station.</p>
+    <p class="Pp">A permanent object cannot be given, and nor can one that is
+        not sent on a port.</p>
+  </dd>
+  <dt id="object~5"><a class="permalink" href="#object~5"><code class="Cm">object
+    kill</code></a> [<code class="Fl">-f</code>] <var class="Ar">name</var></dt>
+  <dd>Kill the object with that name, so that it is taken off maps. It is sent
+      marked as killed at once, again more often for a while, and a last time
+      after the port's <code class="Ic">net-time</code>, and then forgotten.
+    <p class="Pp">It is refused if another station has replaced or killed the
+        object, as this would take the other station's object off maps.
+        <code class="Fl">-f</code> does that anyway, until the other is next
+        heard.</p>
+  </dd>
+  <dt id="object~6"><a class="permalink" href="#object~6"><code class="Cm">object
+    rm</code></a> <var class="Ar">name</var></dt>
+  <dd>Remove an object that another station has replaced or killed from the
+      list, and send nothing.</dd>
+  <dt id="object~7"><a class="permalink" href="#object~7"><code class="Cm">object
+    restore</code></a> <var class="Ar">name</var></dt>
+  <dd>Send an object again as it was before another station adopted, replaced or
+      killed it.</dd>
+  <dt id="object~8"><a class="permalink" href="#object~8"><code class="Cm">object
+    adopt</code></a> [<var class="Ar">kind</var>]
+    <var class="Ar">name</var></dt>
+  <dd>Send another station's object or item as an object of this station from
+      now on, with its position, symbol and comment. The comment is cut to what
+      may be sent. <var class="Ar">kind</var> is
+      <code class="Cm">temporary</code> or <code class="Cm">mobile</code>.
+      Without it, and for its ports and path, an object that replaced one of
+      this station's is sent as that was, and any other is temporary and is sent
+      as one that is added without options.</dd>
+  <dt id="object~9"><a class="permalink" href="#object~9"><code class="Cm">object
+    msg</code></a> <var class="Ar">callsign name</var></dt>
+  <dd>Show an object to one station, by sending it in a message. It may be an
+      object of this station, or an object or item that was heard. Not every
+      program puts such a message on its map: others show it as text.
+    <p class="Pp">The message is sent as with <code class="Cm">msg reply</code>.
+        The comment is cut to what fits. The object is sent as an item, so its
+        name needs at least 3 characters, without &#x2018;!&#x2019; or
+        &#x2018;_&#x2019;.</p>
+  </dd>
 </dl>
-<p class="Pp">The position, and objects and items added or killed with
+<p class="Pp">A permanent object of another station cannot be adopted, and an
+    object that it replaced cannot be restored until it is killed. If the other
+    station goes on sending its own, it replaces this station's again the next
+    time that it is heard.</p>
+<p class="Pp"><a class="Xr" href="aprsd.8.html" aria-label="aprsd,
+    section 8">aprsd(8)</a> can also adopt objects by itself: see &#x201C;Object
+    manager&#x201D; in
+    <a class="Xr" href="aprsd.conf.5.html" aria-label="aprsd.conf,
+    section 5">aprsd.conf(5)</a>. Such an object can be changed or killed like
+    any other. One that is changed is then an object of this station, which is
+    not dropped when its time is over.</p>
+<p class="Pp">The position, and objects added or changed with
     <code class="Nm">aprsctl</code>, are not saved: when
     <a class="Xr" href="aprsd.8.html" aria-label="aprsd,
     section 8">aprsd(8)</a> restarts it starts again from
@@ -294,6 +388,22 @@ Station N0CALL-9
 <div class="Bd Pp Bd-indent Li">
 <pre># aprsctl object add PARK 57.1303N 2.1039W '\;' Duthie Park picnic
 # aprsctl object kill PARK</pre>
+</div>
+<p class="Pp">Follow the lead car of a rally, on one port and not on
+  APRS-IS:</p>
+<div class="Bd Pp Bd-indent Li">
+<pre># aprsctl object add -p vhf0 -v WIDE1-1,RFONLY mobile LEADER \
+    57.1303N 2.1039W '/&gt;'
+# aprsctl object move LEADER 57.1495N 2.0964W</pre>
+</div>
+<p class="Pp">Have the digipeater N0CALL-2 send it for the next 4 hours:</p>
+<div class="Bd Pp Bd-indent Li">
+<pre># aprsctl object give -e 4 N0CALL-2 LEADER</pre>
+</div>
+<p class="Pp">Take back an object that another station has adopted or
+  replaced:</p>
+<div class="Bd Pp Bd-indent Li">
+<pre># aprsctl object restore LEADER</pre>
 </div>
 <p class="Pp">Answer a message:</p>
 <div class="Bd Pp Bd-indent Li">
