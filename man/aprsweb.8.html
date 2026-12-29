@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="stylesheet" href="mandoc.css" type="text/css" media="all"/>
+  <title>APRSWEB(8)</title>
+</head>
+<!-- This is an automatically generated file.  Do not edit.
+   Copyright (c) 2026 Iain R. Learmonth <irl@hambsd.org>
+  
+   Permission to use, copy, modify, and distribute this software for any
+   purpose with or without fee is hereby granted, provided that the above
+   copyright notice and this permission notice appear in all copies.
+  
+   THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+   WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+   MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+   ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+   WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+   ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+   OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+   -->
+<body>
+<div class="head" role="doc-pageheader" aria-label="Manual header
+  line"><span class="head-ltitle">APRSWEB(8)</span>
+  <span class="head-vol">System Manager's Manual</span>
+  <span class="head-rtitle">APRSWEB(8)</span></div>
+<main class="manual-text">
+<section class="Sh">
+<h2 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h2>
+<p class="Pp"><code class="Nm">aprsweb</code> &#x2014;
+    <span class="Nd" role="doc-subtitle">web pages of the stations heard by the
+    APRS daemon</span></p>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="SYNOPSIS"><a class="permalink" href="#SYNOPSIS">SYNOPSIS</a></h2>
+<table class="Nm">
+  <tr>
+    <td><code class="Nm">aprsweb</code></td>
+    <td></td>
+  </tr>
+</table>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="DESCRIPTION"><a class="permalink" href="#DESCRIPTION">DESCRIPTION</a></h2>
+<p class="Pp">The <code class="Nm">aprsweb</code> CGI program shows what
+    <a class="Xr" href="aprsd.8.html" aria-label="aprsd,
+    section 8">aprsd(8)</a> hears on web pages, which update themselves every
+    minute:</p>
+<dl class="Bl-tag">
+  <dt><span class="Pa">/stations</span></dt>
+  <dd>The stations, objects and items heard, with a link to the details of each.
+      If the station's own position is known, the distance and bearing from it
+      are shown. This is also the page shown when none is given.</dd>
+  <dt><span class="Pa">/map</span></dt>
+  <dd>The same on a map, with the station's own beacons. Select one to see more
+      about it.</dd>
+  <dt><span class="Pa">/ports</span></dt>
+  <dd>The ports, and how many packets each has heard and sent.</dd>
+  <dt><span class="Pa">/beacons</span></dt>
+  <dd>The station's own position, status, objects and items, when each was last
+      sent, and whether the GPS receiver has a fix.</dd>
+</dl>
+<p class="Pp">What only came from APRS-IS is left out of the stations and the
+    map until the visitor asks for it. Messages, and the devices and addresses
+    of ports, are never shown.</p>
+<p class="Pp">If
+    <a class="Xr" href="aprsd.8.html" aria-label="aprsd,
+    section 8">aprsd(8)</a> takes the station's position from a GPS receiver,
+    the pages show where the receiver is now, which may be more recent than the
+    last position sent on the air.</p>
+<p class="Pp"><code class="Nm">aprsweb</code> is meant to be run by
+    <a class="Xr" href="https://man.openbsd.org/slowcgi.8" aria-label="slowcgi,
+    section 8">slowcgi(8)</a> in the
+    <a class="Xr" href="https://man.openbsd.org/chroot.2" aria-label="chroot,
+    section 2">chroot(2)</a> environment of
+    <a class="Xr" href="https://man.openbsd.org/httpd.8" aria-label="httpd,
+    section 8">httpd(8)</a>. It is disabled by default. To enable it:</p>
+<ol class="Bl-enum">
+  <li>Allow it to be executed:
+    <p class="Pp"></p>
+    <div class="Bd Bd-indent"><code class="Li"># chmod 0555
+      /var/www/cgi-bin/aprsweb</code></div>
+  </li>
+  <li>Add the socket that it uses to
+      <a class="Xr" href="aprsd.conf.5.html" aria-label="aprsd.conf,
+      section 5">aprsd.conf(5)</a>, and restart
+      <a class="Xr" href="aprsd.8.html" aria-label="aprsd,
+      section 8">aprsd(8)</a>:
+    <p class="Pp"></p>
+    <div class="Bd Bd-indent"><code class="Li">socket
+      &quot;/var/www/run/aprsd.rsock&quot; restricted</code></div>
+  </li>
+  <li>Add the program to
+      <a class="Xr" href="https://man.openbsd.org/httpd.conf.5" aria-label="httpd.conf,
+      section 5">httpd.conf(5)</a>. Its other files are in the default document
+      root:
+    <div class="Bd Pp Bd-indent Li">
+    <pre>server &quot;aprs.example.net&quot; {
+	listen on * port 80
+	location &quot;/cgi-bin/aprsweb*&quot; {
+		fastcgi
+		root &quot;&quot;
+	}
+}</pre>
+    </div>
+  </li>
+  <li>Enable and start
+      <a class="Xr" href="https://man.openbsd.org/slowcgi.8" aria-label="slowcgi,
+      section 8">slowcgi(8)</a> and
+      <a class="Xr" href="https://man.openbsd.org/httpd.8" aria-label="httpd,
+      section 8">httpd(8)</a>:
+    <div class="Bd Pp Bd-indent Li">
+    <pre># rcctl enable slowcgi httpd
+# rcctl start slowcgi httpd</pre>
+    </div>
+  </li>
+</ol>
+<p class="Pp">The pages are then at
+    <a class="Lk" href="http://aprs.example.net/cgi-bin/aprsweb">http://aprs.example.net/cgi-bin/aprsweb</a>.</p>
+<section class="Ss">
+<h3 class="Ss" id="Map"><a class="permalink" href="#Map">Map</a></h3>
+<p class="Pp">The background of the map comes from OpenStreetMap, so the
+    browsers of visitors contact its servers. Its tile usage policy applies.</p>
+<p class="Pp">Stations are shown as dots: blue if heard on RF, grey if they only
+    came from APRS-IS, and red for the station's own beacons. Their APRS symbols
+    are shown instead if the images of the aprs.fi set are installed. To
+    download them, or update them later, run this as root:</p>
+<p class="Pp"></p>
+<div class="Bd Bd-indent"><code class="Li">#
+  aprsweb-download-symbols</code></div>
+<p class="Pp">The licences of the symbols vary, and those of some are not known.
+    See
+    <a class="Lk" href="https://github.com/hessu/aprs-symbols">https://github.com/hessu/aprs-symbols</a>
+    before using them on a public server. To go back to dots, remove
+    <span class="Pa">/var/www/htdocs/aprsweb/symbols</span>.</p>
+</section>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="ENVIRONMENT"><a class="permalink" href="#ENVIRONMENT">ENVIRONMENT</a></h2>
+<p class="Pp">These can be set with <code class="Ic">fastcgi param</code> in
+    <a class="Xr" href="https://man.openbsd.org/httpd.conf.5" aria-label="httpd.conf,
+    section 5">httpd.conf(5)</a>:</p>
+<dl class="Bl-tag">
+  <dt id="APRSWEB_APRSIS_ONLY"><a class="permalink" href="#APRSWEB_APRSIS_ONLY"><code class="Ev">APRSWEB_APRSIS_ONLY</code></a></dt>
+  <dd>Set to 1 to always show only what came from APRS-IS, for a station with no
+      ports.</dd>
+  <dt id="APRSWEB_TILES"><a class="permalink" href="#APRSWEB_TILES"><code class="Ev">APRSWEB_TILES</code></a></dt>
+  <dd>The URL of the map tiles, with
+      &#x2018;<code class="Li">{z}</code>&#x2019;,
+      &#x2018;<code class="Li">{x}</code>&#x2019; and
+      &#x2018;<code class="Li">{y}</code>&#x2019; in place of the zoom level and
+      the numbers of the tile, to use another tile server.</dd>
+  <dt id="APRSWEB_ATTRIBUTION"><a class="permalink" href="#APRSWEB_ATTRIBUTION"><code class="Ev">APRSWEB_ATTRIBUTION</code></a></dt>
+  <dd>The credit for the tiles that is shown on the map, as HTML. The default
+      credits OpenStreetMap.</dd>
+</dl>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="FILES"><a class="permalink" href="#FILES">FILES</a></h2>
+<dl class="Bl-tag">
+  <dt><span class="Pa">/usr/local/sbin/aprsweb-download-symbols</span></dt>
+  <dd>Script that installs images of the APRS symbols.</dd>
+  <dt><span class="Pa">/var/www/cgi-bin/aprsweb</span></dt>
+  <dd>The CGI program.</dd>
+  <dt><span class="Pa">/var/www/htdocs/aprsweb</span></dt>
+  <dd>Style sheet and scripts, including Leaflet.</dd>
+  <dt><span class="Pa">/var/www/htdocs/aprsweb/symbols</span></dt>
+  <dd>Optional images of the APRS symbols.</dd>
+  <dt><span class="Pa">/var/www/run/aprsd.rsock</span></dt>
+  <dd>Restricted control socket of
+      <a class="Xr" href="aprsd.8.html" aria-label="aprsd,
+      section 8">aprsd(8)</a>.</dd>
+</dl>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="EXAMPLES"><a class="permalink" href="#EXAMPLES">EXAMPLES</a></h2>
+<p class="Pp">Use another tile server:</p>
+<div class="Bd Pp Bd-indent Li">
+<pre>location &quot;/cgi-bin/aprsweb*&quot; {
+	fastcgi {
+		param APRSWEB_TILES \
+		    &quot;https://tiles.example.net/{z}/{x}/{y}.png&quot;
+	}
+	root &quot;&quot;
+}</pre>
+</div>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="SEE_ALSO"><a class="permalink" href="#SEE_ALSO">SEE
+  ALSO</a></h2>
+<p class="Pp"><a class="Xr" href="aprsd.conf.5.html" aria-label="aprsd.conf,
+    section 5">aprsd.conf(5)</a>,
+    <a class="Xr" href="https://man.openbsd.org/httpd.conf.5" aria-label="httpd.conf,
+    section 5">httpd.conf(5)</a>,
+    <a class="Xr" href="aprsctl.8.html" aria-label="aprsctl,
+    section 8">aprsctl(8)</a>,
+    <a class="Xr" href="aprsd.8.html" aria-label="aprsd,
+    section 8">aprsd(8)</a>,
+    <a class="Xr" href="https://man.openbsd.org/httpd.8" aria-label="httpd,
+    section 8">httpd(8)</a>,
+    <a class="Xr" href="https://man.openbsd.org/slowcgi.8" aria-label="slowcgi,
+    section 8">slowcgi(8)</a></p>
+</section>
+</main>
+<div class="foot" role="doc-pagefooter" aria-label="Manual footer
+  line"><span class="foot-left">HamBSD</span> <span class="foot-date">December
+  28, 2026</span> <span class="foot-right">APRSWEB(8)</span></div>
+</body>
+</html>

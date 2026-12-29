@@ -106,8 +106,8 @@
     <dl class="Bl-tag Bl-compact">
       <dt>down</dt>
       <dd>not connected to its TNC, or still running its chat script, or for
-          <code class="Cm">aprsis</code>, not logged in with a correct
-        passcode</dd>
+          <code class="Cm">aprsis</code>, not logged in, or not with a correct
+          passcode</dd>
       <dt>digi</dt>
       <dd>digipeats</dd>
       <dt>gate</dt>
@@ -115,7 +115,8 @@
       <dt>msgs</dt>
       <dd>sends messages from APRS-IS</dd>
       <dt>rx-only</dt>
-      <dd>never transmits</dd>
+      <dd>never transmits, or for <code class="Cm">aprsis</code>, never
+        uploads</dd>
     </dl>
   </dd>
   <dt id="port~2"><a class="permalink" href="#port~2"><code class="Cm">port
@@ -123,8 +124,13 @@
   <dd>Close the device of a <code class="Ic">kiss-serial</code> port, open it
       again and run its chat script. This is for when the TNC has left KISS
       mode, such as after its power was off, or when the script has been
-      changed. The port is down until the script has finished, which
-      <code class="Cm">port list</code> shows.</dd>
+      changed.
+      <a class="Xr" href="aprsd.8.html" aria-label="aprsd,
+      section 8">aprsd(8)</a> also does this by itself when nothing is heard for
+      a while, as described in
+      <a class="Xr" href="aprsd.conf.5.html" aria-label="aprsd.conf,
+      section 5">aprsd.conf(5)</a>. The port is down until the script has
+      finished, which <code class="Cm">port list</code> shows.</dd>
   <dt id="monitor"><a class="permalink" href="#monitor"><code class="Cm">monitor</code></a>
     [<var class="Ar">port</var>]</dt>
   <dd>Show each packet heard or sent on the ports, or on

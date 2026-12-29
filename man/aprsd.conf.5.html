@@ -73,6 +73,15 @@ mycall $call</pre>
     <var class="Ar">callsign</var></dt>
   <dd>The station's callsign, with an optional SSID from 0 to 15. It is
       required.</dd>
+  <dt id="socket"><a class="permalink" href="#socket"><code class="Ic">socket</code></a>
+    <var class="Ar">path</var> <code class="Ic">restricted</code></dt>
+  <dd>Create a second control socket at the absolute <var class="Ar">path</var>,
+      for programs that show others what the station hears, such as
+      <a class="Xr" href="aprsweb.8.html" aria-label="aprsweb,
+      section 8">aprsweb(8)</a>. Any local user can connect to it, but only to
+      list stations, ports and the station's own beacons. It leaves out the
+      devices and addresses of ports. Messages cannot be read, and nothing can
+      be changed.</dd>
 </dl>
 </section>
 <section class="Ss">
@@ -182,6 +191,15 @@ hw.ucomnames=ucom0:usb0.0.00002.0,ucom1:usb0.0.00005.0</pre>
         <a class="Xr" href="aprsd.8.html" aria-label="aprsd,
         section 8">aprsd(8)</a> tries again as for
         <code class="Ic">connect</code>.</p>
+    <p class="Pp">A TNC that has lost power or left KISS mode looks the same as
+        a quiet channel. If nothing is heard on the port for 1.2 times its
+        <code class="Ic">net-time</code>, or for 12 minutes if it is
+        <code class="Ic">receive-only</code>, it is reset as by
+        &#x2018;<code class="Li">aprsctl port reset</code>&#x2019;, and again
+        each time that passes until something is heard. The station's own
+        packets count only once a digipeater has repeated them. Packets that
+        arrive during a reset are missed, so on a channel that is often quiet
+        use a longer <code class="Ic">net-time</code>.</p>
   </dd>
   <dt id="init"><a class="permalink" href="#init"><code class="Ic">init</code></a>
     <var class="Ar">path</var></dt>
@@ -453,6 +471,13 @@ port lora0 {
       section 8">aprsctl(8)</a> to show. The filters are described in
       <a class="Lk" href="http://www.aprs-is.net/javAPRSFilter.aspx">Server-side
       Filter Commands</a>. Messages can be gated without one.</dd>
+  <dt id="no-upload"><a class="permalink" href="#no-upload"><code class="Ic">no-upload</code></a></dt>
+  <dd>Log in without a passcode and only receive, so that nothing is uploaded,
+      not even the station's own beacons. What is received depends on the
+      <code class="Ic">filter</code>. It cannot be used with
+      <code class="Ic">passcode</code>, <code class="Ic">net-time</code> or
+      <code class="Ic">gate from</code>, or with <code class="Ic">gate from
+      aprsis</code> in a port.</dd>
   <dt id="net-time~2"><a class="permalink" href="#net-time~2"><code class="Ic">net-time</code></a>
     <var class="Ar">time</var></dt>
   <dd>How often to upload each of the station's beacons, objects and items, from
@@ -852,6 +877,8 @@ item &quot;MARISCHAL&quot; {
     section 8">aprsctl(8)</a>,
     <a class="Xr" href="aprsd.8.html" aria-label="aprsd,
     section 8">aprsd(8)</a>,
+    <a class="Xr" href="aprsweb.8.html" aria-label="aprsweb,
+    section 8">aprsweb(8)</a>,
     <a class="Xr" href="https://man.openbsd.org/chat.8" aria-label="chat,
     section 8">chat(8)</a>,
     <a class="Xr" href="https://man.openbsd.org/ldattach.8" aria-label="ldattach,
