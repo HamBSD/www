@@ -395,7 +395,11 @@ port lora0 {
     eight hops, the packet is not digipeated.</p>
 <p class="Pp">A packet is sent on each port at most once in 30 seconds, however
     many copies of it are heard. Packets from <code class="Ic">mycall</code> and
-    from the callsign of any port are not digipeated.</p>
+    from the callsign of any port are not digipeated, and nor are messages to
+    them.</p>
+<p class="Pp">An IGate may send a packet from RF back to RF, inside a
+    third-party packet. Such a copy is not digipeated on a port that sent the
+    original in the last minute.</p>
 </section>
 <section class="Ss">
 <h3 class="Ss" id="Gating_messages"><a class="permalink" href="#Gating_messages">Gating
@@ -427,8 +431,9 @@ port lora0 {
     third-party packet, &#x201C;}SENDER&gt;DEST,TCPIP,MYCALL*:message&#x201D;.
     The sender's last position from APRS-IS is sent after it, at most every 30
     minutes, so that stations on RF can see where the sender is. At most 10
-    packets a minute are gated to each port, and none that was sent there in the
-    last 30 seconds.</p>
+    packets a minute are gated to each port, counting the acknowledgements of
+    messages to this station, and none that was sent there in the last 30
+    seconds.</p>
 <p class="Pp">When a message for a station that has been heard on RF is not
     sent, the reason is logged.</p>
 </section>

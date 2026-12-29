@@ -48,8 +48,8 @@
     running
     <a class="Xr" href="aprsd.8.html" aria-label="aprsd,
     section 8">aprsd(8)</a> over its control socket. Root and members of the
-    &#x201C;_aprsd&#x201D; group may use it, but only root may add and kill
-    objects and items, and reset ports.</p>
+    &#x201C;_aprsd&#x201D; group may use it, but only root may send messages,
+    add and kill objects and items, and reset ports.</p>
 <p class="Pp">The options are as follows:</p>
 <dl class="Bl-tag">
   <dt id="s"><a class="permalink" href="#s"><code class="Fl">-s</code></a>
@@ -82,17 +82,53 @@
   <dt id="msg"><a class="permalink" href="#msg"><code class="Cm">msg
     list</code></a> [<code class="Fl">-a</code>]
     [<var class="Ar">port</var>]</dt>
-  <dd>List the messages heard for this station, newest first: those for
-      <code class="Ic">mycall</code> with any SSID, or for the
+  <dd>List the messages for this station, and those from it, newest first: to or
+      from <code class="Ic">mycall</code> with any SSID, or the
       <code class="Ic">callsign</code> of a port. With
       <code class="Fl">-a</code>, list every message heard. With
       <var class="Ar">port</var>, which may be <code class="Cm">aprsis</code>,
       list only those first heard there. The last 500 messages are kept, with up
       to 67 bytes of text each.
     <p class="Pp">The ACK column shows whether a numbered message has been
-        answered: &#x201C;yes&#x201D; if it has been acknowledged,
-        &#x201C;rej&#x201D; if it has been rejected, and &#x201C;no&#x201D; if
-        neither has been heard.</p>
+        answered: &#x201C;yes&#x201D; if it has been acknowledged, by
+        <a class="Xr" href="aprsd.8.html" aria-label="aprsd,
+        section 8">aprsd(8)</a> if it was for this station, &#x201C;rej&#x201D;
+        if it has been rejected, and &#x201C;no&#x201D; if neither has been
+        heard.</p>
+  </dd>
+  <dt id="msg~2"><a class="permalink" href="#msg~2"><code class="Cm">msg
+    reply</code></a> [<code class="Fl">-p</code> <var class="Ar">port</var>]
+    <var class="Ar">callsign text ...</var></dt>
+  <dd>Send a message from <code class="Ic">mycall</code> to
+      <var class="Ar">callsign</var>, whether or not that station has sent one.
+      The remaining arguments form the text, which is up to 67 printable
+      characters without &#x2018;{&#x2019;, &#x2018;|&#x2019; and
+      &#x2018;~&#x2019;.
+    <p class="Pp">It goes first to where the station was last heard, on a port
+        or through APRS-IS, and then more widely, as described in
+        <a class="Xr" href="aprsd.8.html" aria-label="aprsd,
+        section 8">aprsd(8)</a>. With <code class="Fl">-p</code>, it goes out
+        only on <var class="Ar">port</var>, or only to APRS-IS if that is
+        <code class="Cm">aprsis</code>. If it cannot be sent anywhere, it is
+        refused.</p>
+    <p class="Pp">Until it is acknowledged or rejected, it is sent up to 5 times
+        in 7.5 minutes, with a longer wait after each. <code class="Cm">msg
+        list</code> shows whether it was acknowledged.</p>
+  </dd>
+  <dt id="msg~3"><a class="permalink" href="#msg~3"><code class="Cm">msg
+    chat</code></a> [<code class="Fl">-p</code> <var class="Ar">port</var>]
+    <var class="Ar">callsign</var></dt>
+  <dd>Exchange messages with one station on a terminal. The last messages to and
+      from <var class="Ar">callsign</var>, at most 3, are shown first, and then
+      new ones as they arrive.
+    <p class="Pp">Press Enter to write a message, and Enter again to send it, as
+        <code class="Cm">msg reply</code> does. Messages that arrive in between
+        are shown once it is sent. Enter on an empty line sends nothing. Press
+        <code class="Ic">q</code> to quit, when not writing a message.</p>
+    <p class="Pp">It is shown when the other station acknowledges or rejects a
+        message, and when
+        <a class="Xr" href="aprsd.8.html" aria-label="aprsd,
+        section 8">aprsd(8)</a> stops repeating one that was not answered.</p>
   </dd>
   <dt id="port"><a class="permalink" href="#port"><code class="Cm">port
     list</code></a></dt>
@@ -137,10 +173,11 @@
       <var class="Ar">port</var>, as text until interrupted. After the time and
       the port, &#x201C;rx&#x201D; marks a packet that was heard, and
       &#x201C;tx&#x201D; one that was sent. Sent packets are beacons, objects
-      and items, replies to queries, and what is digipeated or gated from
-      APRS-IS. A packet that has to wait is shown when it is sent, and one that
-      is dropped is not shown. Anything but printable ASCII is shown as an octal
-      escape. Traffic to and from APRS-IS cannot be monitored.</dd>
+      and items, replies to queries, messages, acknowledgements of messages, and
+      what is digipeated or gated from APRS-IS. A packet that has to wait is
+      shown when it is sent, and one that is dropped is not shown. Anything but
+      printable ASCII is shown as an octal escape. Traffic to and from APRS-IS
+      cannot be monitored.</dd>
   <dt id="beacon"><a class="permalink" href="#beacon"><code class="Cm">beacon
     list</code></a></dt>
   <dd>List the station's position and status, and its objects and items: where
@@ -236,6 +273,10 @@ Station N0CALL-9
 <div class="Bd Pp Bd-indent Li">
 <pre># aprsctl object add PARK 57.1303N 2.1039W '\;' Duthie Park picnic
 # aprsctl object kill PARK</pre>
+</div>
+<p class="Pp">Answer a message:</p>
+<div class="Bd Pp Bd-indent Li">
+<pre># aprsctl msg reply G4AAA Thanks, see you on Sunday</pre>
 </div>
 </section>
 <section class="Sh">
