@@ -715,8 +715,10 @@ port lora0 {
     section 8">aprsd(8)</a> is started.</p>
 <p class="Pp">The last position is used for up to a minute after the receiver
     loses its fix. After that a fixed <code class="Ic">position</code> in the
-    same block is sent instead, if there is one. Otherwise only the status is
-    sent until there is a fix again.</p>
+    same block, or one set with
+    <a class="Xr" href="aprsctl.8.html" aria-label="aprsctl,
+    section 8">aprsctl(8)</a>, is sent instead, if there is one. Otherwise only
+    the status is sent until there is a fix again.</p>
 </section>
 <section class="Ss">
 <h3 class="Ss" id="SmartBeaconing"><a class="permalink" href="#SmartBeaconing">SmartBeaconing</a></h3>

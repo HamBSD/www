@@ -49,7 +49,7 @@
     <a class="Xr" href="aprsd.8.html" aria-label="aprsd,
     section 8">aprsd(8)</a> over its control socket. Root and members of the
     &#x201C;_aprsd&#x201D; group may use it, but only root may send messages,
-    add and kill objects and items, and reset ports.</p>
+    set the position, add and kill objects and items, and reset ports.</p>
 <p class="Pp">The options are as follows:</p>
 <dl class="Bl-tag">
   <dt id="s"><a class="permalink" href="#s"><code class="Fl">-s</code></a>
@@ -186,6 +186,27 @@
       while there is nowhere up to send it, or while the position is not known.
       A GPS receiver that the position is taken from, whether it has no fix, and
       any altitude are shown before the comment.</dd>
+  <dt id="position"><a class="permalink" href="#position"><code class="Cm">position
+    set</code></a> <var class="Ar">lat lon</var>
+    [<code class="Cm">altitude</code> <var class="Ar">number</var>m]</dt>
+  <dd>Change the station's position, and send it at once wherever the position
+      is sent. <var class="Ar">lat</var> and <var class="Ar">lon</var> are in
+      decimal degrees followed by the hemisphere, as in
+      &#x2018;<code class="Li">57.1795N 2.1106W</code>&#x2019;. The altitude is
+      in whole metres above sea level, such as 120m. Without one, no altitude is
+      sent.
+    <p class="Pp">If the position is taken from a GPS receiver, that is still
+        what is sent whenever it has a fix. The position set here is used while
+        it has none, in place of any <code class="Ic">position</code>
+        <var class="Ar">lat lon</var> in
+        <a class="Xr" href="aprsd.conf.5.html" aria-label="aprsd.conf,
+        section 5">aprsd.conf(5)</a>.</p>
+    <p class="Pp">There has to be a <code class="Ic">position</code> in the
+        <code class="Ic">beacon</code> block of
+        <a class="Xr" href="aprsd.conf.5.html" aria-label="aprsd.conf,
+        section 5">aprsd.conf(5)</a>, which also gives the symbol and
+      comment.</p>
+  </dd>
   <dt id="object"><a class="permalink" href="#object"><code class="Cm">object
     list</code></a></dt>
   <dd style="width: auto;">&#x00A0;</dd>
@@ -225,8 +246,8 @@
       time after the port's <code class="Ic">net-time</code>, and then
       forgotten.</dd>
 </dl>
-<p class="Pp">Objects and items added or killed with
-    <code class="Nm">aprsctl</code> are not saved: when
+<p class="Pp">The position, and objects and items added or killed with
+    <code class="Nm">aprsctl</code>, are not saved: when
     <a class="Xr" href="aprsd.8.html" aria-label="aprsd,
     section 8">aprsd(8)</a> restarts it starts again from
     <a class="Xr" href="aprsd.conf.5.html" aria-label="aprsd.conf,
@@ -277,6 +298,10 @@ Station N0CALL-9
 <p class="Pp">Answer a message:</p>
 <div class="Bd Pp Bd-indent Li">
 <pre># aprsctl msg reply G4AAA Thanks, see you on Sunday</pre>
+</div>
+<p class="Pp">Set the position after moving a portable station:</p>
+<div class="Bd Pp Bd-indent Li">
+<pre># aprsctl position set 57.1795N 2.1106W altitude 65m</pre>
 </div>
 </section>
 <section class="Sh">
