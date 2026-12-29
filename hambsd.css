@@ -29,6 +29,16 @@
 	text-align: center;
 }
 
+img.diagram {
+	max-width: 1000px;
+	background: #fff;
+}
+
+img.photo {
+	float: right;
+	width: 300px;
+}
+
 @media (prefers-color-scheme: dark) {
 	#HamBSD {
 		color: #5CC4E0;

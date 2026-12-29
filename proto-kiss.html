@@ -49,7 +49,7 @@ was presented at the ARRL 6th Computer Networking Conference in 1987.
 The work is divided between the computer and the TNC:
 
 <p><img src="packets/kiss-stack.svg" alt="A computer running AX.25 and the protocols above it, connected by KISS to a TNC, which is connected to a radio"
-style="max-width: 1000px; background: #fff;">
+class="diagram">
 
 <p>
 The TNC does three things. It converts between bytes from the computer and the
@@ -76,7 +76,7 @@ A stream of bytes has no boundaries in it, so KISS marks where each frame starts
 and ends with a special byte, FEND (Frame End):
 
 <p><img src="packets/kiss.svg" alt="Bit field diagram for a KISS data frame"
-style="max-width: 1000px; background: #fff;">
+class="diagram">
 
 <p>
 The byte after the first FEND is split into two fields of 4 bits. The first is a
