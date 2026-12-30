@@ -154,8 +154,14 @@ the others.
 do I get it back?</a></h2>
 
 <p>
-A TNC that has lost power may no longer be in KISS mode. Run its script again
-with <a href="/man/aprsctl.8.html">aprsctl(8)</a>, giving the name of the port:
+A TNC that has lost power may no longer be in KISS mode. If <code>aprsd</code>
+hears nothing on a serial port for 1.2 times its <code>net-time</code>, it opens
+the port again and runs the script. For a <code>net-time</code> of 10 minutes,
+that is after 12 minutes.
+
+<p>
+To do it at once, use <a href="/man/aprsctl.8.html">aprsctl(8)</a>, giving the
+name of the port:
 
 <pre class="cmdbox">
 # aprsctl port reset vhf0</pre>

@@ -25,6 +25,7 @@ FAQ: Beacons and objects
   <li><a href="#nettime">How often does it transmit, and can I change that?</a>
   <li><a href="#callsign">Can each radio have its own callsign?</a>
   <li><a href="#objects">How do I add an object for an event?</a>
+  <li><a href="#kinds">Which kind of object should I use?</a>
   <li><a href="#takeover">Why did my object stop being sent?</a>
   <li><a href="#tracker">Can it send my position as I move?</a>
   <li><a href="#smartbeaconing">What is SmartBeaconing, and how do I set it up?</a>
@@ -104,7 +105,7 @@ Customs differ between areas and bands, so ask local operators what they use.
 transmit, and can I change that?</a></h2>
 
 <p>
-Each beacon, object and item is sent once in the <code>net-time</code> of the
+Each beacon and object is sent once in the <code>net-time</code> of the
 port. The default depends on the path: 10 minutes for one hop or none, 20
 minutes for two and 30 minutes for more. To change it for a port:
 
@@ -150,7 +151,7 @@ port lora0 {
 <p>
 Your position and status are sent on each port from its own callsign, and
 packets that it digipeats carry it. Each callsign shows on maps separately.
-Objects, items, messages and the APRS-IS login always use <code>mycall</code>.
+Objects, messages and the APRS-IS login always use <code>mycall</code>.
 
 <h2 id="objects"><a class="permalink" href="#objects">How do I add an object for
 an event?</a></h2>
@@ -180,9 +181,40 @@ object "PARK" {
 	comment "Duthie Park"
 }</pre>
 
+<h2 id="kinds"><a class="permalink" href="#kinds">Which kind of object should I
+use?</a></h2>
+
+<ul>
+  <li><code>permanent</code> is for something fixed that is always there, such
+      as a repeater. No other station can take it over and multiple permanent
+      objects can share a name as long as they are sent by different stations.
+  <li><code>temporary</code> is for something fixed that is only temporary, such
+      as a checkpoint at an event. This is the default.
+  <li><code>mobile</code> is for something that moves position, such as the lead
+      car of a rally. It is sent with the time that you last set its position,
+      so that others can tell how old the position data is.
+</ul>
+
 <p>
-Items are much the same, but are meant for things that stay where they are and
-do not change, and are sent without a time.
+Give the kind before the name, in <a
+href="/man/aprsd.conf.5.html">aprsd.conf(5)</a> or with
+<code>aprsctl object add</code>:
+
+<pre class="cmdbox">
+object permanent "REPEATER" {
+	position 57.1303N 2.1039W symbol "/r"
+}</pre>
+
+<p>
+To move an object, and keep everything else about it:
+
+<pre class="cmdbox">
+# aprsctl object move LEADCAR 57.1412N 2.0987W</pre>
+
+<p>
+<code>aprsd</code> does not send APRS items, which are like objects but have no
+timestamp. It still shows those sent by other stations and digipeats or gates
+them if configured to do so.
 
 <h2 id="takeover"><a class="permalink" href="#takeover">Why did my object stop
 being sent?</a></h2>
@@ -190,15 +222,31 @@ being sent?</a></h2>
 <p>
 Another station has probably sent or killed an object or item with the same
 name. In APRS, whoever sent it last owns it, so <code>aprsd</code> stops sending
-yours. The <a href="faq-aprsd.html#log">log</a> says which station it was:
+yours, unless it is <a href="#kinds">permanent</a>. Use <code>aprsctl</code> to
+list your objects, which also displays the callsign of the station that has
+taken one over:
 
 <pre class="cmdbox">
-# grep 'not sent any more' /var/log/daemon</pre>
+$ aprsctl object list</pre>
 
 <p>
-To take it back, add it again with <code>aprsctl object add</code>. Agree with
-the other operator first, or choose another name. An object that was added with
-<code>aprsctl</code> also stops when <code>aprsd</code> restarts.
+Agree with the other operator what to do, and then use one of these:
+
+<pre class="cmdbox">
+# aprsctl object restore PARK
+# aprsctl object adopt PARK
+# aprsctl object rm PARK</pre>
+
+<p>
+The first sends yours again as it was. The second sends the other station's from
+your station instead, which may remove the need for digipeating if the new
+station relied on your station for digipeating. The third forgets your older
+version, and leaves the other alone to continue sending.
+
+<p>
+A station can also adopt your object to save time on the air, and then send it for
+you. See &ldquo;Object manager&rdquo; in <a
+href="/man/aprsd.conf.5.html">aprsd.conf(5)</a>.
 
 <h2 id="tracker"><a class="permalink" href="#tracker">Can it send my position as
 I move?</a></h2>

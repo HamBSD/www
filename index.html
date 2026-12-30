@@ -2,7 +2,7 @@
 <html lang=en id=project-main class=not-openbsd>
     <meta charset=utf-8>
     <title>HamBSD</title>
-    <meta name="description" content="the main HamBSD page">
+    <meta name="description" content="The HamBSD project aims to bring amateur packet radio to OpenBSD, including support for TCP/IP over AX.25 and APRS tracking/digipeating.">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
     <link rel="canonical" href="https://www.hambsd.org/index.html">
@@ -60,15 +60,9 @@
 	</picture>
 </h2>
 
-<p id="current-status">
-Current status:
-<br>
-	<a href="/man/aprsd.8.html">aprsd(8)</a> supports digipeating, IGating and tracking with a GPS receiver, using KISS TNCs
-	over TCP or serial.
-<p id="current-goal">
-Next goal:
-<br>
-	Make <a href="/man/aprsd.8.html">aprsd(8)</a> easy to install and update, with an OpenBSD port.
+<p id="latest-release">
+Latest release: <a href="releases.html#0.3">hambsd-apps 0.3</a>, released on 30
+December 2026.
 <p>
 The HamBSD project aims to bring amateur packet radio to <a
 href="https://openbsd.org">OpenBSD</a>, including support for TCP/IP over <a
@@ -77,8 +71,21 @@ href="http://www.aprs.org/">APRS</a> tracking/digipeating.
 
 <p>
 The amateur radio community needs a reliable platform for packet radio for use
-in both leisure and emergency scenarios. It should be expected that the system
-is stable and resilient (but as yet it is neither).
+in both leisure and emergency scenarios. It should be stable and resilient.
+HamBSD is still in development, so do not rely on it in an emergency yet.
+
+<p>
+Today, <a href="/man/aprsd.8.html">aprsd(8)</a> runs an APRS digipeater, IGate or
+tracker with a GPS receiver, and <a href="/man/ipaxd.8.html">ipaxd(8)</a> carries
+IPv4 over AX.25. Both use KISS TNCs, over TCP or a serial port.
+
+<p>
+The software is freely usable and re-usable by everyone under the <a
+href="copyright.html">ISC licence</a>.
+
+<p>
+<a href="faq-install.html">Install HamBSD</a> on OpenBSD 8.0, or <a
+href="faq.html">read the FAQ</a> first.
 
 </article>
 </main>

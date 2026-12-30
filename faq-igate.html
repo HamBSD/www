@@ -50,14 +50,18 @@ aprsis {
 }</pre>
 
 <p>
-This uploads your own position, status, objects and items, if you have set any
-up. To upload what your radio hears as well, set up an <a
-href="#receive">IGate</a>.
+This uploads your own position, status and objects, if you have set any up. To
+upload what your radio hears as well, set up an <a href="#receive">IGate</a>.
 
 <p>
 <code>aprsctl port list</code> shows <code>aprsis</code> as <code>down</code>
 until the server has accepted the passcode. If it stays down, look in the <a
 href="faq-aprsd.html#log">log</a>.
+
+<p>
+To only receive from APRS-IS and not upload, you do not need a passcode. Use
+<code>no-upload</code> in its place, with a <a href="#filter">filter</a> to
+choose what you receive.
 
 <h2 id="receive"><a class="permalink" href="#receive">How do I run a
 receive-only IGate?</a></h2>

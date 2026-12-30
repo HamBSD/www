@@ -19,13 +19,8 @@
 
 /* index.html */
 
-#current-goal {
-	color: #E00000;
-	text-align: center;
-}
-
-#current-status {
-	color: #00A000;
+#latest-release {
+	color: #8106A9;
 	text-align: center;
 }
 
@@ -52,11 +47,7 @@ img.photo {
 		color: #D08CF0;
 	}
 
-	#current-goal {
-		color: var(--red);
-	}
-
-	#current-status {
-		color: var(--green);
+	#latest-release {
+		color: #D08CF0;
 	}
 }

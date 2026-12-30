@@ -37,6 +37,8 @@
         Keep the entire code base as unrestricted as possible (at least unrestricted
         enough to upstream to OpenBSD)
     <li>
+        Do not let serious problems sit unsolved
+    <li>
         Consider the needs of both leisure and emergency operators
 </ul>
 
@@ -47,18 +49,64 @@
         <a href="/man/aprsd.8.html">aprsd(8)</a> &mdash; a privilege-separated APRS tracker, digipeater and IGate:
         <ul>
             <li>
-                controlled from <a href="/man/aprsctl.8.html">aprsctl(8)</a>, such as setting the
-                position and replying to messages
+                configurable digipeating, internet gating, and filter rules (since 0.1)
             <li>
-                a read-only station "looking glass", served through <a
-                    href="https://man.openbsd.org/slowcgi.8">slowcgi(8)</a>
+                SmartBeaconing (since 0.2)
+            <li>
+                beaconing based on dead reckoning error (since 0.2)
+            <li>
+                an object manager, which adopts the objects of other stations (since 0.3)
+            <li>
+                controlled from <a href="/man/aprsctl.8.html">aprsctl(8)</a>, such as setting the
+                position and replying to messages (since 0.3)
+            <li>
+                a read-only station "looking glass", <a
+                    href="/man/aprsweb.8.html">aprsweb(8)</a>, served through <a
+                    href="https://man.openbsd.org/slowcgi.8">slowcgi(8)</a> (since 0.3)
             <li>
                 TLS connections to APRS-IS using client certificate authentication
             <li>
+                a local server for other LAN programs to use the station's ports
+            <li>
                 using data available via some mechanism from a weather station
         </ul>
-    <li>ipaxd(8) &mdash; a new IP-over-AX.25 tunnel daemon using a <a
-            href="https://man.openbsd.org/tun.4">tun(4)</a> interface</li>
+    <li>
+        <a href="/man/ipaxd.8.html">ipaxd(8)</a> &mdash; an IP-over-AX.25 daemon using <a
+            href="https://man.openbsd.org/tap.4">tap(4)</a> interfaces:
+        <ul>
+            <li>
+                IPv4 over AX.25 in datagram mode (since 0.3)
+            <li>
+                IPv4 over AX.25 in connected mode
+            <li>
+                ECN marking on congested channels
+            <li>
+                IPv6 over AX.25, using 6LoWPAN
+        </ul>
+    <li>
+        <a href="manual.html">libham</a> &mdash; a library for packet radio software:
+        <ul>
+            <li>
+                KISS encoding and decoding, with <a
+                    href="/man/kiss_decode.3.html">kiss_decode(3)</a> (since 0.1)
+                <ul>
+                    <li>
+                        extensions: ACKMODE, SMACK
+                </ul>
+            <li>
+                AX.25 parsing and formatting, with <a
+                    href="/man/ax25_parse.3.html">ax25_parse(3)</a> and <a
+                    href="/man/ax25_aton.3.html">ax25_aton(3)</a> (since 0.1)
+            <li>
+                TNC2 text parsing and formatting, with <a
+                    href="/man/tnc2_parse.3.html">tnc2_parse(3)</a> (since 0.1)
+            <li>
+                APRS-IS parsing, with <a
+                    href="/man/aprsis_parse.3.html">aprsis_parse(3)</a> (since 0.1)
+            <li>
+                LoRa APRS parsing and formatting, with <a
+                    href="/man/lora_parse.3.html">lora_parse(3)</a> (since 0.1)
+        </ul>
     <li>
         softmodem(8) &mdash; a new software modem supporting Bell 103 AFSK, Bell 202 AFSK and
             PACTOR(?) modes

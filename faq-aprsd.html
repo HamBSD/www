@@ -31,7 +31,8 @@ FAQ: Running aprsd
   <li><a href="#down">Why is my port down?</a>
   <li><a href="#silent">Why is nothing heard or sent?</a>
   <li><a href="#map">Why am I not on the map?</a>
-  <li><a href="#acks">Why do people keep resending messages to me?</a>
+  <li><a href="#messages">How do I read and send messages?</a>
+  <li><a href="#web">How do I show what is heard on a web page?</a>
 </ul>
 
 <hr>
@@ -94,9 +95,9 @@ restarts?</a></h2>
 
 <p>
 Everything that has been heard is kept in memory only, so the lists of stations
-and messages start again empty. Objects and items that were added with <a
-href="/man/aprsctl.8.html">aprsctl(8)</a> are lost too. Put any that you want to
-keep in <a href="/man/aprsd.conf.5.html">aprsd.conf(5)</a>.
+and messages start again empty. Objects that were added, and a position that was
+set, with <a href="/man/aprsctl.8.html">aprsctl(8)</a> are lost too. Put any that
+you want to keep in <a href="/man/aprsd.conf.5.html">aprsd.conf(5)</a>.
 
 <h2 id="heard"><a class="permalink" href="#heard">How do I see what has been
 heard?</a></h2>
@@ -112,8 +113,8 @@ $ aprsctl msg list</pre>
 <p>
 The first lists the stations, objects and items heard, with the most recent
 first. The second shows everything known about one of them. The third lists the
-messages sent to your station, and <code>msg list -a</code> lists every message
-heard.
+messages to and from your station, and <code>msg list -a</code> lists every
+message heard.
 
 <p>
 Stations that have not been heard for two hours are normally forgotten.
@@ -142,7 +143,7 @@ log in again:
 # usermod -G _aprsd username</pre>
 
 <p>
-Only root can add and kill objects and items, and reset ports.
+Only root can send messages, set the position, change objects and reset ports.
 
 <h2 id="log"><a class="permalink" href="#log">Where are the logs?</a></h2>
 
@@ -226,14 +227,39 @@ radio.
   <li><code>aprsctl beacon list</code> shows when the position was last sent.
 </ul>
 
-<h2 id="acks"><a class="permalink" href="#acks">Why do people keep resending
-messages to me?</a></h2>
+<h2 id="messages"><a class="permalink" href="#messages">How do I read and send
+messages?</a></h2>
 
 <p>
-<code>aprsd</code> keeps the messages that are sent to your station, but does
-not acknowledge them yet, so the sender's radio or program tries again. It
-cannot send messages of its own yet either. You can read them with <code>aprsctl
-msg list</code>.
+To list the messages to and from your station, and send one as root:
+
+<pre class="cmdbox">
+$ aprsctl msg list
+# aprsctl msg reply N0CALL-9 See you at the park</pre>
+
+<p>
+The message is repeated until the other station acknowledges it, up to 5 times.
+The ACK column of <code>msg list</code> shows whether it has.
+
+<p>
+To write to one station and see its answers as they arrive:
+
+<pre class="cmdbox">
+# aprsctl msg chat N0CALL-9</pre>
+
+<p>
+<code>aprsd</code> acknowledges the messages that are sent to you, even if you
+have not read them.
+
+<h2 id="web"><a class="permalink" href="#web">How do I show what is heard on a web
+page?</a></h2>
+
+<p>
+Use <a href="/man/aprsweb.8.html">aprsweb(8)</a>, which is installed with
+<code>aprsd</code>. It shows the stations, a map, the ports and your beacons, but
+never messages. It runs under <a
+href="https://man.openbsd.org/httpd.8">httpd(8)</a>, and its manual page describes
+how to set it up.
 
 </body>
 </html>

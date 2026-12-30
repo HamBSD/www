@@ -21,11 +21,12 @@ FAQ: Installing
 
 <ul>
   <li><a href="#need">What do I need?</a>
-  <li><a href="#package">How do I install the package?</a>
+  <li><a href="#package">How do I install the packages?</a>
   <li><a href="#get">Where do I download the source?</a>
   <li><a href="#verify">How do I check that it is genuine?</a>
   <li><a href="#build">How do I build and install the source?</a>
-  <li><a href="#start">How do I set it up and start it?</a>
+  <li><a href="#start">How do I set up aprsd and start it?</a>
+  <li><a href="#ipaxd">How do I set up ipaxd and start it?</a>
   <li><a href="#upgrade">How do I upgrade?</a>
   <li><a href="#remove">How do I remove it?</a>
 </ul>
@@ -35,12 +36,12 @@ FAQ: Installing
 <h2 id="need"><a class="permalink" href="#need">What do I need?</a></h2>
 
 <p>
-A machine running <a href="https://www.openbsd.org/">OpenBSD</a>. There is <a
-href="#package">a package</a> for OpenBSD 8.0 on amd64, which is the easiest way
+A machine running <a href="https://www.openbsd.org/">OpenBSD</a>. There are <a
+href="#package">packages</a> for OpenBSD 8.0 on amd64, which are the easiest way
 to install and update HamBSD.
 
 <p>
-On anything else, <a href="#get">build it from source</a>. That needs the
+On other architectures, <a href="#get">build it from source</a>. That needs the
 <code>comp</code> file set, which has the compiler and is installed by default.
 It does not need any packages.
 
@@ -53,11 +54,11 @@ href="faq-tnc.html">Radios and TNCs</a>.
 In the commands on this page, <code>#</code> means that the command is run as
 root, and <code>$</code> means that it can be run as any user.
 
-<h2 id="package"><a class="permalink" href="#package">How do I install the package?</a></h2>
+<h2 id="package"><a class="permalink" href="#package">How do I install the packages?</a></h2>
 
 <p>
 If you installed from source before, <a href="#remove">remove that</a> first,
-but keep the user and <code>/etc/aprsd.conf</code>. The package uses them.
+but keep the users and the configuration files. The packages use them.
 
 <p>
 Install the key that the packages are signed with, so that <a
@@ -68,15 +69,24 @@ href="https://man.openbsd.org/pkg_add.1">pkg_add(1)</a> accepts them:
     https://www.hambsd.org/pub/HamBSD/hambsd-pkg.pub</pre>
 
 <p>
-Then install the package:
+Then install <code>aprsd</code>, for APRS:
 
 <pre class="cmdbox">
 # export PKG_PATH=https://www.hambsd.org/pub/HamBSD/%c/packages/%a/
 # pkg_add aprsd</pre>
 
 <p>
+<code>ipaxd</code>, for IP over AX.25, is a package of its own. You can install
+either or both:
+
+<pre class="cmdbox">
+# pkg_add ipaxd</pre>
+
+<p>
 <code>pkg_add</code> replaces <code>%c</code> with your OpenBSD release and
-<code>%a</code> with your architecture. Next, <a href="#start">set it up</a>.
+<code>%a</code> with your architecture. It will also install
+<code>libham</code>, a library that both daemons need. Next, set up <a
+href="#start">aprsd</a> or <a href="#ipaxd">ipaxd</a>.
 
 <h2 id="get"><a class="permalink" href="#get">Where do I download the source?</a></h2>
 
@@ -86,15 +96,15 @@ href="https://www.hambsd.org/pub/HamBSD/">https://www.hambsd.org/pub/HamBSD/</a>
 Download the latest one and its signature:
 
 <pre class="cmdbox">
-$ ftp https://www.hambsd.org/pub/HamBSD/hambsd-apps-0.2.tar.gz
-$ ftp https://www.hambsd.org/pub/HamBSD/hambsd-apps-0.2.tar.gz.sig</pre>
+$ ftp https://www.hambsd.org/pub/HamBSD/hambsd-apps-0.3.tar.gz
+$ ftp https://www.hambsd.org/pub/HamBSD/hambsd-apps-0.3.tar.gz.sig</pre>
 
 <p>
 <a href="#verify">Check the signature</a>, then unpack it:
 
 <pre class="cmdbox">
-$ tar -zxf hambsd-apps-0.2.tar.gz
-$ cd hambsd-apps-0.2</pre>
+$ tar -zxf hambsd-apps-0.3.tar.gz
+$ cd hambsd-apps-0.3</pre>
 
 <p>
 To try changes that have not been released, <a href="code.html">clone the
@@ -109,7 +119,7 @@ href="releases.html#key">public key</a>, and check the tarball with it:
 
 <pre class="cmdbox">
 $ ftp https://www.hambsd.org/pub/HamBSD/hambsd.pub
-$ signify -V -p hambsd.pub -m hambsd-apps-0.2.tar.gz
+$ signify -V -p hambsd.pub -m hambsd-apps-0.3.tar.gz
 Signature Verified</pre>
 
 <p>
@@ -132,32 +142,38 @@ You can then run the tests, which do not use a radio or the network:
 $ make regress</pre>
 
 <p>
-As root, install it, with the script that starts it as a service:
+As root, install it, with the scripts that start <code>aprsd</code> and
+<code>ipaxd</code> as services:
 
 <pre class="cmdbox">
 # make install
-# install -m 555 etc/rc.d/aprsd /etc/rc.d/aprsd</pre>
+# install -m 555 etc/rc.d/aprsd etc/rc.d/ipaxd /etc/rc.d/</pre>
 
 <p>
-Everything else is installed under <code>/usr/local</code>, including the manual
-pages.
+Everything else is installed under <code>/usr/local</code>, including the
+manual pages, except for <a href="/man/aprsweb.8.html">aprsweb(8)</a>, which is
+under <code>/var/www</code> and cannot be run until its filesystem permissions
+are modified to enable it.
 
 <p>
-The first time that you install it, create the user and group that <a
-href="/man/aprsd.8.html">aprsd(8)</a> runs as:
+The first time that you install it, create the user and group that each daemon
+runs as:
 
 <pre class="cmdbox">
 # groupadd _aprsd
-# useradd -g _aprsd -d /var/empty -s /sbin/nologin -c aprsd _aprsd</pre>
+# useradd -g _aprsd -d /var/empty -s /sbin/nologin -c aprsd _aprsd
+# groupadd _ipaxd
+# useradd -g _ipaxd -d /var/empty -s /sbin/nologin -c ipaxd _ipaxd</pre>
 
 <p>
-Copy the example configuration. Only root should be able to read it, because it
-may hold your APRS-IS passcode:
+Copy the example configurations. Only root should be able to read
+<code>aprsd.conf</code>, because it may hold your APRS-IS passcode:
 
 <pre class="cmdbox">
-# install -m 600 etc/aprsd.conf /etc/aprsd.conf</pre>
+# install -m 600 etc/aprsd.conf /etc/aprsd.conf
+# install -m 644 etc/ipaxd.conf /etc/ipaxd.conf</pre>
 
-<h2 id="start"><a class="permalink" href="#start">How do I set it up and start it?</a></h2>
+<h2 id="start"><a class="permalink" href="#start">How do I set up aprsd and start it?</a></h2>
 
 <p>
 Edit <code>/etc/aprsd.conf</code>, and replace <code>N0CALL</code> with your
@@ -181,80 +197,124 @@ aprsd(ok)</pre>
 <code>aprsd</code> does not start, look in the <a
 href="faq-aprsd.html#log">log</a>.
 
+<h2 id="ipaxd"><a class="permalink" href="#ipaxd">How do I set up ipaxd and start it?</a></h2>
+
+<p>
+Edit <code>/etc/ipaxd.conf</code>, and replace <code>N0CALL</code> with your
+callsign and the addresses with those of your network. The example only
+simulates a radio channel, so it does not transmit. Every option is described in
+<a href="/man/ipaxd.conf.5.html">ipaxd.conf(5)</a>.
+
+<p>
+Before you connect a radio, read &ldquo;Before transmitting&rdquo; in <a
+href="/man/ipaxd.8.html">ipaxd(8)</a>. The kernel sends whatever is routed to the
+interface, so use <a href="https://man.openbsd.org/pf.conf.5">pf.conf(5)</a> to
+allow only what you may transmit.
+
+<p>
+Check the configuration, then start <code>ipaxd</code> now and each time the
+machine boots:
+
+<pre class="cmdbox">
+# ipaxd -n
+configuration OK
+# rcctl enable ipaxd
+# rcctl start ipaxd
+ipaxd(ok)</pre>
+
+<p>
+<code>ipaxctl port list</code> then shows the state of each port. If
+<code>aprsd</code> runs on the same machine, each needs a serial port of its own.
+
 <h2 id="upgrade"><a class="permalink" href="#upgrade">How do I upgrade?</a></h2>
 
 <p>
-Read <a href="releases.html">what has changed</a> first. If you installed the
-package, update it, and check your configuration before you restart
-<code>aprsd</code>:
+Read <a href="releases.html">what has changed</a> first, in case you need to
+change your configuration.
+
+<p>
+If you installed the packages, update them. Leave out any that you do not have:
 
 <pre class="cmdbox">
 # export PKG_PATH=https://www.hambsd.org/pub/HamBSD/%c/packages/%a/
-# pkg_add -u aprsd
-# aprsd -n &amp;&amp; rcctl restart aprsd</pre>
+# pkg_add -u aprsd ipaxd</pre>
 
 <p>
 Without <code>PKG_PATH</code>, <code>pkg_add -u</code> only looks for updates on
-the OpenBSD mirror, and does not find this one.
+the OpenBSD mirror, and does not find these.
+
+<p>
+Then check the configuration of each daemon that you use, and restart it:
+
+<pre class="cmdbox">
+# aprsd -n &amp;&amp; rcctl restart aprsd
+# ipaxd -n &amp;&amp; rcctl restart ipaxd</pre>
 
 <p>
 If you installed from source, <a href="#get">download</a> the new release and <a
-href="#build">build</a> it. Then stop <code>aprsd</code>, install the new
-version, and check your configuration before you start it again:
+href="#build">build</a> it. Then stop the daemons that you use, install the new
+version, and check the configuration of each before you start it again:
 
 <pre class="cmdbox">
-# rcctl stop aprsd
+# rcctl stop aprsd ipaxd
 # make install
-# install -m 555 etc/rc.d/aprsd /etc/rc.d/aprsd
-# aprsd -n &amp;&amp; rcctl start aprsd</pre>
+# install -m 555 etc/rc.d/aprsd etc/rc.d/ipaxd /etc/rc.d/
+# aprsd -n &amp;&amp; rcctl start aprsd
+# ipaxd -n &amp;&amp; rcctl start ipaxd</pre>
 
 <p>
-Neither way changes an <code>/etc/aprsd.conf</code> that you have edited. <a
-href="faq-aprsd.html#restart">What has been heard is lost</a>, as with any
-restart.
+Neither method changes a configuration file that you have edited.
+<code>aprsd</code> <a href="faq-aprsd.html#restart">forgets what it has
+heard</a> when it is restarted.
 
 <p>
-After you upgrade OpenBSD itself, update the package in the same way, or build
-and install from source again. Each OpenBSD release needs its own package, so
-check that <a href="https://www.hambsd.org/pub/HamBSD/">there is one</a> before
-you upgrade.
+After you upgrade OpenBSD itself, update the packages in the same way, or
+build and install from source again. Each OpenBSD release needs its own packages,
+so check that <a href="https://www.hambsd.org/pub/HamBSD/">they are available</a>
+before you upgrade.
 
 <h2 id="remove"><a class="permalink" href="#remove">How do I remove it?</a></h2>
 
 <p>
-Stop the service:
+Stop the services that you use:
 
 <pre class="cmdbox">
-# rcctl stop aprsd
-# rcctl disable aprsd</pre>
+# rcctl stop aprsd ipaxd
+# rcctl disable aprsd ipaxd</pre>
 
 <p>
-If you installed the package, delete it:
+If you installed the packages, delete them. Leave out any that you do not have:
 
 <pre class="cmdbox">
-# pkg_delete aprsd</pre>
+# pkg_delete aprsd ipaxd libham</pre>
 
 <p>
 If you installed from source, delete the files:
 
 <pre class="cmdbox">
-# rm /etc/rc.d/aprsd /usr/local/sbin/aprsd /usr/local/sbin/aprsctl
+# rm /etc/rc.d/aprsd /etc/rc.d/ipaxd
+# cd /usr/local/sbin &amp;&amp; rm aprsd aprsctl aprsweb-download-symbols \
+    ipaxd ipaxctl
+# rm -r /var/www/cgi-bin/aprsweb /var/www/htdocs/aprsweb
 # rm /usr/local/lib/libham.*
 # rm -r /usr/local/include/ham /usr/local/share/ham
-# cd /usr/local/man &amp;&amp; rm man5/aprsd.conf.5 man8/aprsd.8 man8/aprsctl.8
+# cd /usr/local/man/man5 &amp;&amp; rm aprsd.conf.5 ipaxd.conf.5
+# cd /usr/local/man/man8 &amp;&amp; rm aprsd.8 aprsctl.8 aprsweb.8 ipaxd.8 ipaxctl.8
 # cd /usr/local/man/man3 &amp;&amp; rm aprsis_parse.3 ax25_aton.3 ax25_parse.3 \
     kiss_decode.3 lora_parse.3 tnc2_parse.3</pre>
 
 <p>
-Then delete the user and group, unless you are going to install HamBSD again:
+Then delete the users and groups, unless you are going to install HamBSD again:
 
 <pre class="cmdbox">
 # userdel _aprsd
-# groupdel _aprsd</pre>
+# groupdel _aprsd
+# userdel _ipaxd
+# groupdel _ipaxd</pre>
 
 <p>
-Delete <code>/etc/aprsd.conf</code> too, unless you want to keep your
-configuration.
+Delete <code>/etc/aprsd.conf</code> and <code>/etc/ipaxd.conf</code> too, unless
+you want to keep your configuration.
 
 </body>
 </html>

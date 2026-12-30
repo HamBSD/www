@@ -34,12 +34,16 @@ today?</a></h2>
 
 <p>
 HamBSD is amateur packet radio software for
-<a href="https://www.openbsd.org">OpenBSD</a>. Its first application is
-<a href="/man/aprsd.8.html">aprsd(8)</a>, which runs an Automatic Packet
-Reporting System (APRS) station. It can:
+<a href="https://www.openbsd.org">OpenBSD</a>.
+
+<p>
+<a href="/man/aprsd.8.html">aprsd(8)</a> runs an Automatic Packet Reporting
+System (APRS) station. It can:
 
 <ul>
-  <li>show the stations, objects and messages that it hears
+  <li>show the stations, objects and messages that it hears, in a terminal or on
+      web pages with a map
+  <li>send messages, and acknowledge those sent to you
   <li>put your station, and objects such as an event, on the map
   <li>send your position as you move, from a GPS receiver
   <li>digipeat packets, on one radio channel or between several
@@ -48,7 +52,11 @@ Reporting System (APRS) station. It can:
 </ul>
 
 <p>
-It connects to a radio through a Terminal Node Controller (TNC) or a software
+<a href="/man/ipaxd.8.html">ipaxd(8)</a> carries IPv4 over AX.25, so
+that ordinary network programs can use a radio channel.
+
+<p>
+Both connect to a radio through a Terminal Node Controller (TNC) or a software
 modem that uses the KISS protocol, over a serial port or TCP.
 
 <p>
@@ -129,9 +137,10 @@ To report a bug, include:
   <li>what you did, what you expected and what happened instead
   <li>the output of <code>uname -a</code>, and the version or commit of HamBSD
       that you installed
-  <li>your <code>/etc/aprsd.conf</code>, <b>without the passcode</b>
+  <li>your <code>/etc/aprsd.conf</code>, <b>without the passcode</b>, or
+      <code>/etc/ipaxd.conf</code>
   <li>the log from around that time, or the output of
-      <code>aprsd -dv</code> if you can make it happen again
+      <code>aprsd -dv</code> or <code>ipaxd -dv</code> if you can make it happen again
 </ul>
 
 </body>
