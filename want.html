@@ -58,29 +58,94 @@ Europe. (All development currently happens in <em>Scotland</em>.)
 
 <ul>
 <li>Terminal Node Controllers (RS232 or USB)</li>
-<li>Transcievers with built-in TNC (e.g. Kenwood TM-D700, TM-D710, TH-D72,
-  TH-D74)</li>
-<li>All-mode transcievers (e.g. FT-897, FT-857 and Icom 706)</li>
+<li>Transceivers with built-in TNC (e.g. Kenwood TM-D710, TM-D750, TH-D72,
+  TH-D75)</li>
+<li>All-mode transceivers (e.g. FT-897, FT-857 and Icom 706)</li>
+<li>Wideband receivers (e.g. Icom IC-R8600 and IC-R30)</li>
 <li>RS232 protocol analyser</li>
 </ul>
 
 <hr>
-<h3>TNC-X</h3>
+<h3>TNCs</h3>
 <p>
-It looks like the <a
-href="https://mfjenterprises.com/products/mfj-1270x">TNC-X</a> is quite popular
-and is readily available to purchase. It would be great to have one of these
-available for development in <em>Scotland</em>. If purchasing this new, it
-would be the "Complete Wired and Tested TNC-X including USB and Enclosure"
-option that is preferred to allow testing of both the serial port connection
-and USB connection. Additionally, the "<a
-href="https://mfjenterprises.com/products/mfj-5060">5 Pin DIN to 6 Pin Mini-DIN
-TNC/Radio Cable</a>" would be required.
+These would let us test more of KISS and its extensions, and other kinds of
+modem. Used ones are welcome.
+
+<ul>
+<li>A Kantronics TNC with extended KISS (XKISS), such as the KPC-3+, KPC-9612+
+  or <a href="https://kantronics.com/?p=85">9612XE</a>, to test ACKMODE. One
+  with an RS232 port is preferred.</li>
+<li>A robust packet radio TNC for HF, such as the SCS Tracker, which is no
+  longer made, or an <a href="https://github.com/RobustRobby/RPR-TNC">RPR-TNC</a>
+  built from the open design.</li>
+<li>A <a
+  href="https://tarpn.net/t/nino-tnc/n9600a/n9600a_info.html">NinoTNC</a>, to test
+  ACKMODE and IL2P. Kits and built units are <a
+  href="https://www.hamserve.uk/product/ninotnc-n9600a-built-tested">sold in the
+  UK</a>.</li>
+<li>A <a href="https://store.mobilinkd.com/products/mobilinkd-tnc4">Mobilinkd
+  TNC4</a>, used over USB.</li>
+<li>A Quansheng UV-K1 or UV-K5 V3 handheld, which can be a KISS TNC over USB
+  with the <a
+  href="https://github.com/armel/uv-k1-k5v3-firmware-custom">F4HWN
+  firmware</a>.</li>
+<li>A <a href="https://mfjenterprises.com/products/mfj-1270x">TNC-X</a>, with
+  USB and an enclosure if possible, to test both its serial port and USB. MFJ <a
+  href="https://www.arrl.org/news/mfj-ceasing-on-site-production">stopped
+  production in 2024</a>.</li>
+</ul>
+
+<hr>
+<h3>GPS/Weather Stations</h3>
+<p>
+These have a serial port, or can be read over the local network, without needing
+a cloud service.
+
+<ul>
+<li>A Garmin GPS 18x PC or LVC, which sends NMEA 0183 over a serial port. The
+  LVC also has a pulse per second output.</li>
+<li>An <a href="https://www.mouser.lt/pdfDocs/200WX-LAND.pdf">Airmar 200WX</a>,
+  which is a weather station and a GPS receiver in one, and sends NMEA 0183 over
+  a serial port.</li>
+<li>A Davis Vantage Vue or Vantage Pro2, with a <a
+  href="https://www.davisinstruments.com/pages/weatherlink-live">WeatherLink
+  Live</a> for the network or a <a
+  href="https://www.davisinstruments.com/product/weatherlink-windows-serial-port">data
+  logger</a> for a serial port.</li>
+<li>An Ecowitt weather station with a <a
+  href="https://shop.ecowitt.com/products/gw3000">GW3000</a> gateway, which has
+  Ethernet.</li>
+<li>A WeatherFlow <a
+  href="https://tempest.earth/tempest-home-weather-system/">Tempest</a>, which <a
+  href="https://weatherflow.github.io/Tempest/api/udp/v143">broadcasts its
+  readings</a> over UDP.</li>
+<li>A <a href="https://www.peetbros.com/shop/category.aspx?catid=18">Peet Bros.
+  Ultimeter 2100</a>, which has a serial port.</li>
+</ul>
+
+<hr>
+<h3>Build and Test Machines</h3>
+<p>
+These would let us build packages for more architectures, and find bugs that do
+not show on amd64. Each has to be able to run <a
+href="https://www.openbsd.org/plat.html">OpenBSD</a>. In order of usefulness:
+
+<ul>
+<li>arm64: a Raspberry Pi 4, and a 19" rack mount for it.</li>
+<li>octeon: a Ubiquiti EdgeRouter 4 or 6P, and the ER-RMKIT 19" rack mount for
+  it, or an EdgeRouter Pro. These are big-endian, and do not allow unaligned
+  access to memory.</li>
+<li>sparc64: a Sun Ultra 45 or Ultra 25 workstation, or a Sun Blade 2500 or 1500.
+  These are also big-endian with no unaligned access. A tower is
+  preferred to a rack server.</li>
+<li>macppc: a PowerPC Mac mini, which is big-endian and 32-bit.</li>
+<li>riscv64: a StarFive VisionFive 2.</li>
+</ul>
 
 <hr>
 <h3>Dummy Loads</h3>
 <p>
-A couple dummy loads would be useful for supporting development and testing in
-<em>Scotland</em>. They should have either SO-239 sockets, or for units
-intended to plug directly onto the antenna socket, PL-259 plugs. A power rating
-of 10-15W is entirely sufficient.
+A couple of dummy loads would be useful for supporting development and testing.
+They should have either SO-239 sockets, or for units intended to plug directly
+onto the antenna socket, PL-259 plugs. A power rating of 10-15W is entirely
+sufficient.
