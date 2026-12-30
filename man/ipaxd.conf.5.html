@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="stylesheet" href="mandoc.css" type="text/css" media="all"/>
+  <title>IPAXD.CONF(5)</title>
+</head>
+<!-- This is an automatically generated file.  Do not edit.
+   Copyright (c) 2026 Iain R. Learmonth <irl@hambsd.org>
+  
+   Permission to use, copy, modify, and distribute this software for any
+   purpose with or without fee is hereby granted, provided that the above
+   copyright notice and this permission notice appear in all copies.
+  
+   THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+   WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+   MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+   ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+   WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+   ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+   OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+   -->
+<body>
+<div class="head" role="doc-pageheader" aria-label="Manual header
+  line"><span class="head-ltitle">IPAXD.CONF(5)</span>
+  <span class="head-vol">File Formats Manual</span>
+  <span class="head-rtitle">IPAXD.CONF(5)</span></div>
+<main class="manual-text">
+<section class="Sh">
+<h2 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h2>
+<p class="Pp"><code class="Nm">ipaxd.conf</code> &#x2014;
+    <span class="Nd" role="doc-subtitle">IP over AX.25 daemon configuration
+    file</span></p>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="DESCRIPTION"><a class="permalink" href="#DESCRIPTION">DESCRIPTION</a></h2>
+<p class="Pp"><a class="Xr" href="ipaxd.8.html" aria-label="ipaxd,
+    section 8">ipaxd(8)</a> reads its configuration from
+    <code class="Nm">ipaxd.conf</code>. The file sets the station's callsign and
+    has a block for each port, which represents one radio channel and its
+    network interface.</p>
+<p class="Pp">Blank lines and text from a &#x2018;#&#x2019; to the end of a line
+    are ignored. A line ending in a backslash continues on the next line. Text
+    must be quoted if it is a number or a keyword, or contains anything other
+    than letters, digits and the characters &#x2018;-&#x2019;,
+    &#x2018;.&#x2019;, &#x2018;:&#x2019;, &#x2018;/&#x2019; and
+    &#x2018;_&#x2019;.</p>
+<p class="Pp">An option may be given once in a block, except for
+    <code class="Ic">arp</code> and <code class="Ic">route</code>.</p>
+<section class="Ss">
+<h3 class="Ss" id="Macros"><a class="permalink" href="#Macros">Macros</a></h3>
+<p class="Pp">A macro is defined as <var class="Ar">name</var>
+    <span class="No">=</span> <var class="Ar">value</var> and is expanded where
+    <span class="No">$</span><var class="Ar">name</var> appears outside quotes.
+    It must be defined before it is used. Macro names may contain only letters,
+    digits and underscores.</p>
+<div class="Bd Pp Bd-indent Li">
+<pre>call = &quot;N0CALL-10&quot;
+mycall $call</pre>
+</div>
+</section>
+<section class="Ss">
+<h3 class="Ss" id="Station"><a class="permalink" href="#Station">Station</a></h3>
+<dl class="Bl-tag">
+  <dt id="mycall"><a class="permalink" href="#mycall"><code class="Ic">mycall</code></a>
+    <var class="Ar">callsign</var></dt>
+  <dd>The station's callsign, with an optional SSID from 0 to 15. It is
+      required.
+    <p class="Pp">If
+        <a class="Xr" href="aprsd.8.html" aria-label="aprsd,
+        section 8">aprsd(8)</a> or another program uses the same radio channel,
+        use another SSID here.</p>
+  </dd>
+</dl>
+</section>
+<section class="Ss">
+<h3 class="Ss" id="Ports"><a class="permalink" href="#Ports">Ports</a></h3>
+<p class="Pp">At least one port is required, and at most 16 may be defined.</p>
+<dl class="Bl-tag">
+  <dt id="port"><a class="permalink" href="#port"><code class="Ic">port</code></a>
+    <var class="Ar">name</var> {...}</dt>
+  <dd>A port, with a unique <var class="Ar">name</var> shorter than 16
+      characters, other than &#x2018;<code class="Li">self</code>&#x2019;.</dd>
+</dl>
+<p class="Pp">Every port needs these:</p>
+<dl class="Bl-tag">
+  <dt id="protocol"><a class="permalink" href="#protocol"><code class="Ic">protocol
+    kiss-tcp</code></a></dt>
+  <dd>KISS over TCP. Either <code class="Ic">connect</code> or
+      <code class="Ic">listen</code> is required.</dd>
+  <dt id="protocol~2"><a class="permalink" href="#protocol~2"><code class="Ic">protocol
+    kiss-serial</code></a></dt>
+  <dd>KISS over a serial port. A <code class="Ic">device</code> is
+    required.</dd>
+  <dt id="interface"><a class="permalink" href="#interface"><code class="Ic">interface</code></a>
+    <var class="Ar">name</var></dt>
+  <dd>The network interface of this port, from <span class="Pa">tap0</span> to
+      <span class="Pa">tap255</span>. It must not be used by another port or
+      program. Only <span class="Pa">/dev/tap0</span> to
+      <span class="Pa">/dev/tap3</span> exist by default. For more, make the
+      others in <span class="Pa">/dev</span> with
+      <a class="Xr" href="https://man.openbsd.org/MAKEDEV.8" aria-label="MAKEDEV,
+      section 8">MAKEDEV(8)</a>, as in &#x2018;<code class="Li">sh MAKEDEV
+      tap4</code>&#x2019;.
+    <p class="Pp">The interface is created if it does not exist. One that exists
+        is used as it is, including its routing domain.</p>
+  </dd>
+  <dt id="address"><a class="permalink" href="#address"><code class="Ic">address</code></a>
+    <var class="Ar">address</var>/<var class="Ar">prefixlen</var></dt>
+  <dd>The IPv4 address of this station on the port, and the length of the
+      network prefix, from 8 to 30. All stations with that prefix are taken to
+      be in reach on this port, so the networks of two ports may not overlap. It
+      must come before any <code class="Ic">arp</code> or
+      <code class="Ic">route</code>.</dd>
+</dl>
+<p class="Pp">These options are only for <code class="Ic">protocol
+    kiss-tcp</code>:</p>
+<dl class="Bl-tag">
+  <dt id="connect"><a class="permalink" href="#connect"><code class="Ic">connect</code></a>
+    [<var class="Ar">address</var>] <var class="Ar">port</var></dt>
+  <dd>Connect to a TNC, or to a software modem such as Dire Wolf, that serves
+      KISS over TCP on <var class="Ar">address</var> and TCP
+      <var class="Ar">port</var>. The <var class="Ar">address</var> is a numeric
+      IPv4 or IPv6 address, not a host name, and defaults to 127.0.0.1.
+    <p class="Pp">If the connection cannot be made or is lost, the port is down
+        and
+        <a class="Xr" href="ipaxd.8.html" aria-label="ipaxd,
+        section 8">ipaxd(8)</a> tries again after 5 seconds, waiting longer
+        after each failed attempt, up to a minute. Packets that would have been
+        sent in that time are dropped.</p>
+    <p class="Pp">Settings such as TXDELAY must be made in the TNC or modem.
+        KISS has no authentication or encryption, so the connection should not
+        cross an untrusted network.</p>
+  </dd>
+  <dt id="listen"><a class="permalink" href="#listen"><code class="Ic">listen</code></a>
+    [<var class="Ar">address</var>] <var class="Ar">port</var></dt>
+  <dd>Simulate a radio channel for other programs, which connect to
+      <var class="Ar">address</var>, as above, and TCP
+      <var class="Ar">port</var> as they would to a TNC. A frame sent by a
+      client is heard on the port, and by the other clients connected to it. Two
+      copies of
+      <a class="Xr" href="ipaxd.8.html" aria-label="ipaxd,
+      section 8">ipaxd(8)</a> can be tried out like this without a radio.</dd>
+</dl>
+<p class="Pp">These options are only for <code class="Ic">protocol
+    kiss-serial</code>:</p>
+<dl class="Bl-tag">
+  <dt id="device"><a class="permalink" href="#device"><code class="Ic">device</code></a>
+    <var class="Ar">path</var> | <var class="Ar">location</var>
+    [<code class="Ic">speed</code> <var class="Ar">number</var>]
+    [<code class="Ic">parity</code> <code class="Cm">none</code> |
+    <code class="Cm">even</code> | <code class="Cm">odd</code>]
+    [<code class="Ic">stop-bits</code> <code class="Cm">1</code> |
+    <code class="Cm">2</code>] [<code class="Ic">flow-control</code>
+    <code class="Cm">none</code> | <code class="Cm">rts-cts</code>]</dt>
+  <dd>Use the TNC on a serial port, such as <span class="Pa">/dev/cua00</span>
+      or, for a USB adapter, <span class="Pa">/dev/cuaU0</span>. A device can be
+      used by one port only, and not by another program at the same time.
+    <p class="Pp">The number of a USB adapter may change when it is plugged in
+        or the machine is restarted. Instead, the <var class="Ar">location</var>
+        of the USB port that it is plugged into can be given, such as
+        &#x201C;usb0.0.00005.0&#x201D;. The locations are listed by
+        &#x2018;<code class="Li">sysctl hw.ucomnames</code>&#x2019;. The adapter
+        is looked for when
+        <a class="Xr" href="ipaxd.8.html" aria-label="ipaxd,
+        section 8">ipaxd(8)</a> starts. If it is not found, or once it has been
+        unplugged, the port is down until
+        <a class="Xr" href="ipaxd.8.html" aria-label="ipaxd,
+        section 8">ipaxd(8)</a> is restarted.</p>
+    <p class="Pp">The defaults are what most TNCs use for KISS: 9600 baud, with
+        no parity, 1 stop bit and no flow control. There are always 8 data bits.
+        The speed is that of the serial port, not of the radio channel, which is
+        set with <code class="Ic">bitrate</code>.</p>
+    <p class="Pp">If the device at <var class="Ar">path</var> is missing or is
+        unplugged, the port is down and
+        <a class="Xr" href="ipaxd.8.html" aria-label="ipaxd,
+        section 8">ipaxd(8)</a> tries again as for
+        <code class="Ic">connect</code>.</p>
+    <p class="Pp">A TNC that has lost power or left KISS mode looks the same as
+        a quiet channel. Use &#x2018;<code class="Li">ipaxctl port
+        reset</code>&#x2019; once it is back.</p>
+  </dd>
+  <dt id="init"><a class="permalink" href="#init"><code class="Ic">init</code></a>
+    <var class="Ar">path</var></dt>
+  <dd>A script that puts the TNC on a <code class="Ic">device</code> into KISS
+      mode, as described in the &#x201C;Chat scripts&#x201D; section of
+      <a class="Xr" href="aprsd.conf.5.html" aria-label="aprsd.conf,
+      section 5">aprsd.conf(5)</a>. It is run each time that the device is
+      opened, and the port is down until it has finished. It is not needed for a
+      TNC that is always in KISS mode. Scripts for some TNCs are in
+      <span class="Pa">/usr/local/share/ham</span>.</dd>
+</dl>
+<p class="Pp">These options are for either protocol:</p>
+<dl class="Bl-tag">
+  <dt id="ackmode"><a class="permalink" href="#ackmode"><code class="Ic">ackmode
+    disable</code></a></dt>
+  <dd>Do not probe the TNC for ACKMODE support. Some TNCs may crash if they do
+      not correctly ignore commands they do not support.
+    <p class="Pp">Some TNCs and modems have an extension to KISS, called
+        ACKMODE, to send back a notification to the host once a packet has been
+        transmitted. It is tried with the first frames each time that the port
+        is opened, and used if there is an answer. Without one after 3 frames, a
+        timer based on <code class="Ic">bitrate</code> is used instead. Each of
+        those 3 is held up for 5 seconds or more, and is sent again without
+        ACKMODE. Use this option if the TNC does not support ACKMODE, to avoid
+        this delay, or if it stops working or transmits garbage when the port is
+        opened.</p>
+  </dd>
+  <dt id="arp"><a class="permalink" href="#arp"><code class="Ic">arp</code></a>
+    <var class="Ar">address callsign</var> [<code class="Ic">via</code>
+    <var class="Ar">path</var> | <code class="Cm">none</code>]</dt>
+  <dd>Use <var class="Ar">callsign</var> for the IP
+      <var class="Ar">address</var> without asking for it with ARP. The address
+      must be in the network of the port.
+    <p class="Pp">With <code class="Ic">via</code>, everything that is sent to
+        that callsign takes that path instead of the one in
+        <code class="Ic">transmit via</code>, and with
+        <code class="Cm">none</code> it is sent direct.</p>
+  </dd>
+  <dt id="bitrate"><a class="permalink" href="#bitrate"><code class="Ic">bitrate</code></a>
+    <var class="Ar">number</var></dt>
+  <dd>The speed of the radio channel in bits per second. The default is 1200. It
+      decides how long to wait after each frame if ACKMODE is not used. A value
+      that is too high makes the TNC queue frames, which delays ARP and
+      digipeated frames and may overflow its memory; one that is too low wastes
+      time.</dd>
+  <dt id="broadcast"><a class="permalink" href="#broadcast"><code class="Ic">broadcast</code></a></dt>
+  <dd>Send and use IPv4 broadcasts and multicasts, in frames to
+      &#x201C;QST&#x201D;. By default they are dropped, because on a slow
+      channel few are worth their time. ARP requests are always broadcast,
+      regardless of this option.</dd>
+  <dt id="callsign"><a class="permalink" href="#callsign"><code class="Ic">callsign</code></a>
+    <var class="Ar">callsign</var></dt>
+  <dd>The callsign and SSID of this port, by default
+      <code class="Ic">mycall</code>.</dd>
+  <dt id="digipeat"><a class="permalink" href="#digipeat"><code class="Ic">digipeat</code></a>
+    [<code class="Ic">from</code> <var class="Ar">port</var>]</dt>
+  <dd style="width: auto;">&#x00A0;</dd>
+  <dt><code class="Ic">digipeat from</code> {<var class="Ar">port
+    ...</var>}</dt>
+  <dd>Repeat frames of other stations that have the callsign and SSID of this
+      port in the part of their path that is still to be used. There are no
+      aliases such as WIDE1-1, and only frames that carry IPv4 or ARP are
+      repeated. They are sent before the packets of this station.
+    <p class="Pp">Where several ports are configured, a frame heard on one port
+        is repeated on another if its path has the callsign and SSID of that
+        port. Give each port its own <code class="Ic">callsign</code> for this:
+        if ports share one, a frame is repeated on the port that heard it. If
+        the path has more than one of the ports, the last is used.</p>
+    <p class="Pp">With <code class="Ic">from</code>, this port only repeats
+        frames that were heard on the ports named, which can include itself by
+        name or using the alias <code class="Ic">self</code>. Without it, frames
+        heard on any port are repeated. For example, to repeat on uhf0 what is
+        heard on vhf0 or on uhf0 itself:</p>
+    <div class="Bd Pp Bd-indent Li">
+    <pre>port uhf0 {
+	...
+	digipeat from { vhf0 self }
+}</pre>
+    </div>
+    <p class="Pp">A frame is repeated as soon as it is heard, without waiting
+        for the digipeaters that come before this one, which are then removed
+        from the path. Copies of it that those digipeaters send within 15
+        seconds are not repeated.</p>
+  </dd>
+  <dt id="kiss-port"><a class="permalink" href="#kiss-port"><code class="Ic">kiss-port</code></a>
+    <var class="Ar">number</var></dt>
+  <dd>The channel to use of a TNC with several, each of which has its own KISS
+      port number from 0 to 15. Frames from the others are ignored. The default
+      is 0. It may not be used with <code class="Ic">listen</code>.</dd>
+  <dt id="mtu"><a class="permalink" href="#mtu"><code class="Ic">mtu</code></a>
+    <var class="Ar">number</var></dt>
+  <dd>The size of the largest packet that is sent, from 68 to 512 bytes. The
+      default is 256, which all AX.25 stations should be able to receive.
+      Smaller packets are more likely to arrive on a poor channel. It should be
+      the same at all stations on the channel.</dd>
+  <dt id="route"><a class="permalink" href="#route"><code class="Ic">route</code></a>
+    <var class="Ar">network</var>/<var class="Ar">prefixlen</var>
+    <var class="Ar">gateway</var></dt>
+  <dd style="width: auto;">&#x00A0;</dd>
+  <dt><code class="Ic">route default</code> <var class="Ar">gateway</var></dt>
+  <dd>Add a route to another network through the station at
+      <var class="Ar">gateway</var>, which must be in the network of the port.
+      If there is a route to that network already it is kept, and a warning is
+      logged.</dd>
+  <dt id="transmit"><a class="permalink" href="#transmit"><code class="Ic">transmit
+    via</code></a> <var class="Ar">path</var></dt>
+  <dd>Send every frame, including ARP, through these digipeaters, which are up
+      to 8 callsigns separated by commas. A path with a comma must be quoted.
+      The default is to send direct only.
+    <p class="Pp">This is only the path of what this station sends. The other
+        station does not use it for its replies, so it also has to be configured
+        with a path, back to this station.</p>
+    <p class="Pp">A frame for this station is used as soon as it is heard,
+        whether or not the digipeaters in its path have repeated it, and later
+        copies are dropped.</p>
+  </dd>
+</dl>
+</section>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="FILES"><a class="permalink" href="#FILES">FILES</a></h2>
+<dl class="Bl-tag Bl-compact">
+  <dt><span class="Pa">/etc/ipaxd.conf</span></dt>
+  <dd>Default configuration file.</dd>
+  <dt><span class="Pa">/usr/local/share/ham</span></dt>
+  <dd>Chat scripts for TNCs.</dd>
+</dl>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="EXAMPLES"><a class="permalink" href="#EXAMPLES">EXAMPLES</a></h2>
+<p class="Pp">A 1200 bit/s channel, with Dire Wolf on the same machine:</p>
+<div class="Bd Pp Bd-indent Li">
+<pre>mycall N0CALL-5
+
+port vhf0 {
+	protocol kiss-tcp
+	connect 8001
+
+	interface tap0
+	address 10.44.0.1/24
+}</pre>
+</div>
+<p class="Pp">A TM-D700 at 9600 bit/s. One station is only in reach through a
+    digipeater, and is the way to another network:</p>
+<div class="Bd Pp Bd-indent Li">
+<pre>mycall N0CALL-5
+
+port uhf0 {
+	protocol kiss-serial
+	device /dev/cuaU0 speed 9600
+	init /usr/local/share/ham/tm-d700.chat
+	bitrate 9600
+
+	interface tap1
+	address 10.44.2.1/24
+
+	arp 10.44.2.9 N0CALL-9 via N0CALL-3
+	route 10.45.0.0/16 10.44.2.9
+}</pre>
+</div>
+<p class="Pp">Rules for
+    <a class="Xr" href="https://man.openbsd.org/pf.conf.5" aria-label="pf.conf,
+    section 5">pf.conf(5)</a>, which decide what may be transmitted, are in
+    <a class="Xr" href="ipaxd.8.html" aria-label="ipaxd,
+    section 8">ipaxd(8)</a>.</p>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="SEE_ALSO"><a class="permalink" href="#SEE_ALSO">SEE
+  ALSO</a></h2>
+<p class="Pp"><a class="Xr" href="https://man.openbsd.org/tap.4" aria-label="tap,
+    section 4">tap(4)</a>,
+    <a class="Xr" href="aprsd.conf.5.html" aria-label="aprsd.conf,
+    section 5">aprsd.conf(5)</a>,
+    <a class="Xr" href="https://man.openbsd.org/hostname.if.5" aria-label="hostname.if,
+    section 5">hostname.if(5)</a>,
+    <a class="Xr" href="https://man.openbsd.org/pf.conf.5" aria-label="pf.conf,
+    section 5">pf.conf(5)</a>,
+    <a class="Xr" href="ipaxctl.8.html" aria-label="ipaxctl,
+    section 8">ipaxctl(8)</a>,
+    <a class="Xr" href="ipaxd.8.html" aria-label="ipaxd,
+    section 8">ipaxd(8)</a>,
+    <a class="Xr" href="https://man.openbsd.org/MAKEDEV.8" aria-label="MAKEDEV,
+    section 8">MAKEDEV(8)</a></p>
+</section>
+</main>
+<div class="foot" role="doc-pagefooter" aria-label="Manual footer
+  line"><span class="foot-left">HamBSD</span> <span class="foot-date">December
+  30, 2026</span> <span class="foot-right">IPAXD.CONF(5)</span></div>
+</body>
+</html>

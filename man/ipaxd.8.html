@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="stylesheet" href="mandoc.css" type="text/css" media="all"/>
+  <title>IPAXD(8)</title>
+</head>
+<!-- This is an automatically generated file.  Do not edit.
+   Copyright (c) 2026 Iain R. Learmonth <irl@hambsd.org>
+  
+   Permission to use, copy, modify, and distribute this software for any
+   purpose with or without fee is hereby granted, provided that the above
+   copyright notice and this permission notice appear in all copies.
+  
+   THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+   WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+   MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+   ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+   WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+   ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+   OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+   -->
+<body>
+<div class="head" role="doc-pageheader" aria-label="Manual header
+  line"><span class="head-ltitle">IPAXD(8)</span> <span class="head-vol">System
+  Manager's Manual</span> <span class="head-rtitle">IPAXD(8)</span></div>
+<main class="manual-text">
+<section class="Sh">
+<h2 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h2>
+<p class="Pp"><code class="Nm">ipaxd</code> &#x2014;
+    <span class="Nd" role="doc-subtitle">IP over AX.25 daemon</span></p>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="SYNOPSIS"><a class="permalink" href="#SYNOPSIS">SYNOPSIS</a></h2>
+<table class="Nm">
+  <tr>
+    <td><code class="Nm">ipaxd</code></td>
+    <td>[<code class="Fl">-dnv</code>] [<code class="Fl">-f</code>
+      <var class="Ar">file</var>] [<code class="Fl">-s</code>
+      <var class="Ar">socket</var>]</td>
+  </tr>
+</table>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="DESCRIPTION"><a class="permalink" href="#DESCRIPTION">DESCRIPTION</a></h2>
+<p class="Pp"><code class="Nm">ipaxd</code> carries IPv4 over the AX.25 amateur
+    radio protocol. Each radio channel appears as an Ethernet interface, using
+    <a class="Xr" href="https://man.openbsd.org/tap.4" aria-label="tap, section
+    4">tap(4)</a>. Packets sent to it are transmitted in AX.25 UI frames through
+    a TNC, and those heard are received on it. KISS TNCs can be used on a serial
+    port or via TCP.</p>
+<p class="Pp">Everything that works with an Ethernet interface also works here,
+    including
+    <a class="Xr" href="https://man.openbsd.org/route.8" aria-label="route,
+    section 8">route(8)</a>,
+    <a class="Xr" href="https://man.openbsd.org/arp.8" aria-label="arp, section
+    8">arp(8)</a>,
+    <a class="Xr" href="https://man.openbsd.org/pf.4" aria-label="pf, section
+    4">pf(4)</a> and
+    <a class="Xr" href="https://man.openbsd.org/tcpdump.8" aria-label="tcpdump,
+    section 8">tcpdump(8)</a>. Remember that the interface is much slower: a
+    packet of 256 bytes takes about two seconds to transmit at 1200 bit/s. See
+    <a class="Sx" href="#Slow_links">Slow links</a>.</p>
+<p class="Pp">The other station may run <code class="Nm">ipaxd</code> too, or
+    another implementation of IP over AX.25 in datagram mode, such as JNOS (see
+    <a class="Sx" href="#CAVEATS">CAVEATS</a>) or &#x201C;kissattach&#x201D; on
+    Linux (although this has been removed from the latest releases of the Linux
+    kernel).</p>
+<p class="Pp">The ports are set up in
+    <a class="Xr" href="ipaxd.conf.5.html" aria-label="ipaxd.conf,
+    section 5">ipaxd.conf(5)</a>. <code class="Nm">ipaxd</code> must be
+    restarted to read a changed configuration.
+    <a class="Xr" href="ipaxctl.8.html" aria-label="ipaxctl,
+    section 8">ipaxctl(8)</a> can be used to query its state and to make
+    changes.</p>
+<p class="Pp"><code class="Nm">ipaxd</code> must be started as root. The
+    processes that handle packets run as the &#x201C;_ipaxd&#x201D; user.</p>
+<p class="Pp">The options are as follows:</p>
+<dl class="Bl-tag">
+  <dt id="d"><a class="permalink" href="#d"><code class="Fl">-d</code></a></dt>
+  <dd>Do not daemonize, and log to standard error.</dd>
+  <dt id="f"><a class="permalink" href="#f"><code class="Fl">-f</code></a>
+    <var class="Ar">file</var></dt>
+  <dd>Use <var class="Ar">file</var> as the configuration file instead of the
+      default <span class="Pa">/etc/ipaxd.conf</span>.</dd>
+  <dt id="n"><a class="permalink" href="#n"><code class="Fl">-n</code></a></dt>
+  <dd>Check the configuration file for validity and exit.</dd>
+  <dt id="s"><a class="permalink" href="#s"><code class="Fl">-s</code></a>
+    <var class="Ar">socket</var></dt>
+  <dd>Use <var class="Ar">socket</var> as the control socket instead of the
+      default <span class="Pa">/var/run/ipaxd.sock</span>.</dd>
+  <dt id="v"><a class="permalink" href="#v"><code class="Fl">-v</code></a></dt>
+  <dd>Produce more verbose output, including what a chat script sends to a TNC
+      and receives from it.</dd>
+</dl>
+<section class="Ss">
+<h3 class="Ss" id="Before_transmitting"><a class="permalink" href="#Before_transmitting">Before
+  transmitting</a></h3>
+<p class="Pp">Packets are sent with no operator present, under the callsign in
+    <a class="Xr" href="ipaxd.conf.5.html" aria-label="ipaxd.conf,
+    section 5">ipaxd.conf(5)</a>. Check that your local laws allow this.
+    Encryption and traffic for others are often prohibited, or require
+    additional authorisation, when using the amateur spectrum allocations.</p>
+<p class="Pp">The kernel sends whatever is routed to the interface, which can
+    include <a class="Xr" href="https://man.openbsd.org/ssh.1" aria-label="ssh,
+    section 1">ssh(1)</a>, HTTPS, and packets from other networks if
+    <var class="Va">net.inet.ip.forwarding</var> is set in
+    <a class="Xr" href="https://man.openbsd.org/sysctl.conf.5" aria-label="sysctl.conf,
+    section 5">sysctl.conf(5)</a>. <code class="Nm">ipaxd</code> does not look
+    at what is in a packet. Use
+    <a class="Xr" href="https://man.openbsd.org/pf.conf.5" aria-label="pf.conf,
+    section 5">pf.conf(5)</a> to block everything on the interface other than
+    what is allowed, as in <a class="Sx" href="#EXAMPLES">EXAMPLES</a>.</p>
+<p class="Pp">With <code class="Ic">digipeat</code> in
+    <a class="Xr" href="ipaxd.conf.5.html" aria-label="ipaxd.conf,
+    section 5">ipaxd.conf(5)</a>, frames of other stations are also transmitted,
+    with no operator present.
+    <a class="Xr" href="https://man.openbsd.org/pf.4" aria-label="pf, section
+    4">pf(4)</a> does not see these.</p>
+<p class="Pp">Nothing on the air verifies that a packet is really from the
+    callsign or the address that it claims to be from, and anyone can listen to
+    transmitted packets.</p>
+</section>
+<section class="Ss">
+<h3 class="Ss" id="Callsigns_and_addresses"><a class="permalink" href="#Callsigns_and_addresses">Callsigns
+  and addresses</a></h3>
+<p class="Pp">A callsign and its SSID map to the virtual Ethernet address of a
+    station. Where other programs show an Ethernet address,
+    &#x2018;<code class="Li">ipaxctl arp list</code>&#x2019; and
+    &#x2018;<code class="Li">ipaxctl monitor</code>&#x2019; show the callsign.
+    There is no need to convert one by hand:
+    <a class="Xr" href="https://man.openbsd.org/arp.8" aria-label="arp, section
+    8">arp(8)</a> accepts the IP address, for example to remove the entry for a
+    station that has changed its callsign:</p>
+<p class="Pp"></p>
+<div class="Bd Bd-indent"><code class="Li"># arp -d 10.44.0.2</code></div>
+<p class="Pp">When a packet is sent to an IP address that does not have a known
+    callsign, the callsign will be looked up with ARP, as on Ethernet. It is
+    kept for 20 minutes after it was last confirmed. A request is sent at most
+    once every 3 seconds for each address, however often the kernel asks.
+    <code class="Ic">arp</code> lines in
+    <a class="Xr" href="ipaxd.conf.5.html" aria-label="ipaxd.conf,
+    section 5">ipaxd.conf(5)</a> save this time on the air for stations that do
+    not change, and can prevent ARP spoofing.</p>
+<p class="Pp">The address of a callsign is 02 followed by the six characters of
+    the callsign, padded with spaces, as their ASCII codes less 32 in 6 bits
+    each, and the SSID in 4 bits. N0CALL-7 is 02:b9:08:e1:b2:c7.</p>
+</section>
+<section class="Ss">
+<h3 class="Ss" id="Interfaces"><a class="permalink" href="#Interfaces">Interfaces</a></h3>
+<p class="Pp">The status of the interface, as shown by
+    <a class="Xr" href="https://man.openbsd.org/ifconfig.8" aria-label="ifconfig,
+    section 8">ifconfig(8)</a>, is &quot;active&quot; while
+    <code class="Nm">ipaxd</code> is running and &quot;no carrier&quot; while it
+    is not. It does not depend on the TNC: see <code class="Ic">port list</code>
+    in
+    <a class="Xr" href="ipaxctl.8.html" aria-label="ipaxctl,
+    section 8">ipaxctl(8)</a> for that. Packets sent while the connection to a
+    TNC is lost are dropped. KISS does not provide a means of knowing when a TNC
+    on a serial port has been powered off or disconnected, so its port is still
+    shown as up.</p>
+<p class="Pp"><code class="Nm">ipaxd</code> removes an interface that it created
+    when it stops, with its routes and ARP entries. It will not remove an
+    interface that it did not create, for example one that was created with
+    <span class="Pa">/etc/hostname.tap0</span>, and preserves its address and
+    routes. You can remove a manually created interface's configuration with
+    <a class="Xr" href="https://man.openbsd.org/ifconfig.8" aria-label="ifconfig,
+    section 8">ifconfig(8)</a> and
+    <a class="Xr" href="https://man.openbsd.org/route.8" aria-label="route,
+    section 8">route(8)</a>.</p>
+<p class="Pp"><a class="Xr" href="https://man.openbsd.org/pf.4" aria-label="pf,
+    section 4">pf(4)</a> can only have a queue on an interface that exists when
+    its rules are loaded, which is before <code class="Nm">ipaxd</code> starts.
+    To create <span class="Pa">tap0</span> earlier, put the line
+    &#x2018;<code class="Li">up</code>&#x2019; in
+    <span class="Pa">/etc/hostname.tap0</span>, as described in
+    <a class="Xr" href="https://man.openbsd.org/hostname.if.5" aria-label="hostname.if,
+    section 5">hostname.if(5)</a>. Do not start <code class="Nm">ipaxd</code>
+    from there: it should be started later in the boot by
+    <a class="Xr" href="https://man.openbsd.org/rc.d.8" aria-label="rc.d,
+    section 8">rc.d(8)</a>.</p>
+</section>
+<section class="Ss">
+<h3 class="Ss" id="Slow_links"><a class="permalink" href="#Slow_links">Slow
+  links</a></h3>
+<p class="Pp">The kernel is tuned for faster networks. By default, on an
+    interface it may queue 256 packets, which would take 9 minutes to send at
+    1200 bit/s, and TCP starts by sending 10 segments at once. Until these have
+    gone nothing else can be sent. This tuning will help:</p>
+<ul class="Bl-bullet">
+  <li>Queue less, with a <code class="Ic">queue</code> in
+      <a class="Xr" href="https://man.openbsd.org/pf.conf.5" aria-label="pf.conf,
+      section 5">pf.conf(5)</a> that is a little slower than the channel. The
+      packets then wait in
+      <a class="Xr" href="https://man.openbsd.org/pf.4" aria-label="pf, section
+      4">pf(4)</a>, which drops some when there are too many, and TCP slows
+      down. The interface has to exist when the rules are loaded: see
+      <a class="Sx" href="#Interfaces">Interfaces</a>.</li>
+  <li>Limit the size of TCP segments to that of a packet with
+      <code class="Ic">scrub</code> and <code class="Cm">max-mss</code> in
+      <a class="Xr" href="https://man.openbsd.org/pf.conf.5" aria-label="pf.conf,
+      section 5">pf.conf(5)</a>. Forwarded packets that are too large are
+      otherwise fragmented, and all of the fragments are sent again if one is
+      lost. Set <code class="Cm">max-mss</code> to the
+      <code class="Ic">mtu</code> of the port less 40, which is the size of the
+      IPv4 and TCP headers.</li>
+  <li>If this machine is not intended to be making high speed transfers on other
+      interfaces, set <var class="Va">net.inet.tcp.rfc3390</var> to 0 in
+      <a class="Xr" href="https://man.openbsd.org/sysctl.conf.5" aria-label="sysctl.conf,
+      section 5">sysctl.conf(5)</a>. This makes the initial window of TCP one
+      segment instead of 10. Congestion control then increases the window as
+      segments are acknowledged, so that a new connection does not fill the
+      queue at once. This is for all interfaces, and slows down the start of
+      connections on fast ones.</li>
+</ul>
+</section>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="FILES"><a class="permalink" href="#FILES">FILES</a></h2>
+<dl class="Bl-tag Bl-compact">
+  <dt><span class="Pa">/dev/tap*</span></dt>
+  <dd>Devices of the interfaces.</dd>
+  <dt><span class="Pa">/etc/ipaxd.conf</span></dt>
+  <dd>Default configuration file.</dd>
+  <dt><span class="Pa">/var/run/ipaxd.sock</span></dt>
+  <dd>Default control socket, for
+      <a class="Xr" href="ipaxctl.8.html" aria-label="ipaxctl,
+      section 8">ipaxctl(8)</a>.</dd>
+</dl>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="EXAMPLES"><a class="permalink" href="#EXAMPLES">EXAMPLES</a></h2>
+<p class="Pp">Start <code class="Nm">ipaxd</code> now, and at each boot:</p>
+<div class="Bd Pp Bd-indent Li">
+<pre># rcctl enable ipaxd
+# rcctl start ipaxd</pre>
+</div>
+<p class="Pp">These rules for
+    <a class="Xr" href="https://man.openbsd.org/pf.conf.5" aria-label="pf.conf,
+    section 5">pf.conf(5)</a> allow only
+    <a class="Xr" href="https://man.openbsd.org/ping.8" aria-label="ping,
+    section 8">ping(8)</a>, and connections to and from TCP ports 23 and 80, on
+    a 1200 bit/s port with the default <code class="Ic">mtu</code>:</p>
+<div class="Bd Pp Bd-indent Li">
+<pre>queue radio on tap0 bandwidth 1K max 1K qlimit 8 default
+
+match on tap0 scrub (max-mss 216)
+block on tap0
+pass on tap0 inet proto icmp
+pass on tap0 inet proto tcp to port { 23 80 }</pre>
+</div>
+<p class="Pp">Check that the interface sends nothing unexpected before
+    connecting a radio:</p>
+<p class="Pp"></p>
+<div class="Bd Bd-indent"><code class="Li"># tcpdump -n -e -i tap0</code></div>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="SEE_ALSO"><a class="permalink" href="#SEE_ALSO">SEE
+  ALSO</a></h2>
+<p class="Pp"><a class="Xr" href="https://man.openbsd.org/pf.4" aria-label="pf,
+    section 4">pf(4)</a>,
+    <a class="Xr" href="https://man.openbsd.org/tap.4" aria-label="tap, section
+    4">tap(4)</a>,
+    <a class="Xr" href="https://man.openbsd.org/hostname.if.5" aria-label="hostname.if,
+    section 5">hostname.if(5)</a>,
+    <a class="Xr" href="ipaxd.conf.5.html" aria-label="ipaxd.conf,
+    section 5">ipaxd.conf(5)</a>,
+    <a class="Xr" href="https://man.openbsd.org/pf.conf.5" aria-label="pf.conf,
+    section 5">pf.conf(5)</a>,
+    <a class="Xr" href="https://man.openbsd.org/arp.8" aria-label="arp, section
+    8">arp(8)</a>,
+    <a class="Xr" href="https://man.openbsd.org/ifconfig.8" aria-label="ifconfig,
+    section 8">ifconfig(8)</a>,
+    <a class="Xr" href="ipaxctl.8.html" aria-label="ipaxctl,
+    section 8">ipaxctl(8)</a>,
+    <a class="Xr" href="https://man.openbsd.org/rcctl.8" aria-label="rcctl,
+    section 8">rcctl(8)</a>,
+    <a class="Xr" href="https://man.openbsd.org/route.8" aria-label="route,
+    section 8">route(8)</a>,
+    <a class="Xr" href="https://man.openbsd.org/tcpdump.8" aria-label="tcpdump,
+    section 8">tcpdump(8)</a></p>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="STANDARDS"><a class="permalink" href="#STANDARDS">STANDARDS</a></h2>
+<p class="Pp"><span class="Rs"><span class="RsA">D. Plummer</span>,
+    <cite class="RsB">An Ethernet Address Resolution Protocol</cite>,
+    <a class="RsR" href="https://www.rfc-editor.org/rfc/rfc826.html">RFC
+    826</a>, <span class="RsD">November 1982</span>.</span></p>
+<p class="Pp"><span class="Rs"><span class="RsA">W. Beech</span>,
+    <span class="RsA">D. Nielsen</span>, and <span class="RsA">J. Taylor</span>,
+    <cite class="RsB">AX.25 Link Access Protocol for Amateur Packet Radio,
+    Version 2.2</cite>, <span class="RsD">July 1998</span>.</span></p>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="CAVEATS"><a class="permalink" href="#CAVEATS">CAVEATS</a></h2>
+<p class="Pp">Only datagram mode is implemented: a lost packet is not repeated
+    by AX.25, but by TCP or whatever else sent it.</p>
+<p class="Pp">JNOS can also carry IP in AX.25 connections, which
+    <code class="Nm">ipaxd</code> does not support. To use the two together, set
+    the interface in JNOS to datagram mode, for example in its
+    <span class="Pa">autoexec.nos</span>:</p>
+<p class="Pp"></p>
+<div class="Bd Bd-indent"><code class="Li">mode ax0 datagram</code></div>
+<p class="Pp">A serial port cannot be shared with
+    <a class="Xr" href="aprsd.8.html" aria-label="aprsd,
+    section 8">aprsd(8)</a>.</p>
+</section>
+</main>
+<div class="foot" role="doc-pagefooter" aria-label="Manual footer
+  line"><span class="foot-left">HamBSD</span> <span class="foot-date">December
+  30, 2026</span> <span class="foot-right">IPAXD(8)</span></div>
+</body>
+</html>

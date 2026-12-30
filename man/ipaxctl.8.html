@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="stylesheet" href="mandoc.css" type="text/css" media="all"/>
+  <title>IPAXCTL(8)</title>
+</head>
+<!-- This is an automatically generated file.  Do not edit.
+   Copyright (c) 2026 Iain R. Learmonth <irl@hambsd.org>
+  
+   Permission to use, copy, modify, and distribute this software for any
+   purpose with or without fee is hereby granted, provided that the above
+   copyright notice and this permission notice appear in all copies.
+  
+   THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+   WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+   MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+   ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+   WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+   ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+   OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+   -->
+<body>
+<div class="head" role="doc-pageheader" aria-label="Manual header
+  line"><span class="head-ltitle">IPAXCTL(8)</span>
+  <span class="head-vol">System Manager's Manual</span>
+  <span class="head-rtitle">IPAXCTL(8)</span></div>
+<main class="manual-text">
+<section class="Sh">
+<h2 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h2>
+<p class="Pp"><code class="Nm">ipaxctl</code> &#x2014;
+    <span class="Nd" role="doc-subtitle">control the IP over AX.25
+  daemon</span></p>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="SYNOPSIS"><a class="permalink" href="#SYNOPSIS">SYNOPSIS</a></h2>
+<table class="Nm">
+  <tr>
+    <td><code class="Nm">ipaxctl</code></td>
+    <td>[<code class="Fl">-s</code> <var class="Ar">socket</var>]
+      <var class="Ar">command</var> [<var class="Ar">argument ...</var>]</td>
+  </tr>
+</table>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="DESCRIPTION"><a class="permalink" href="#DESCRIPTION">DESCRIPTION</a></h2>
+<p class="Pp">The <code class="Nm">ipaxctl</code> program queries and controls a
+    running
+    <a class="Xr" href="ipaxd.8.html" aria-label="ipaxd,
+    section 8">ipaxd(8)</a> over its control socket. Root and members of the
+    &#x201C;_ipaxd&#x201D; group may use it, but only root may reset ports.</p>
+<p class="Pp">The options are as follows:</p>
+<dl class="Bl-tag">
+  <dt id="s"><a class="permalink" href="#s"><code class="Fl">-s</code></a>
+    <var class="Ar">socket</var></dt>
+  <dd>Use <var class="Ar">socket</var> instead of the default
+      <span class="Pa">/var/run/ipaxd.sock</span>.</dd>
+</dl>
+<p class="Pp">The commands are as follows:</p>
+<dl class="Bl-tag">
+  <dt id="arp"><a class="permalink" href="#arp"><code class="Cm">arp
+    list</code></a> [<var class="Ar">port</var>]</dt>
+  <dd>List the kernel's ARP table for the interface of each port, or of
+      <var class="Ar">port</var>, with callsigns. Use
+      <a class="Xr" href="https://man.openbsd.org/arp.8" aria-label="arp,
+      section 8">arp(8)</a> to change it.</dd>
+  <dt id="monitor"><a class="permalink" href="#monitor"><code class="Cm">monitor</code></a>
+    [<var class="Ar">port</var>]</dt>
+  <dd>Show the frames that are sent and heard, on all ports or on
+      <var class="Ar">port</var>, until interrupted. All frames are shown,
+      including those that are not for this station or do not carry IP.
+      <a class="Xr" href="https://man.openbsd.org/tcpdump.8" aria-label="tcpdump,
+      section 8">tcpdump(8)</a> on the interface decodes more of the packets,
+      but only those that the kernel sends and receives.</dd>
+  <dt id="port"><a class="permalink" href="#port"><code class="Cm">port
+    list</code></a></dt>
+  <dd>List the ports, with whether each is up and the number of frames heard and
+      sent, and of packets that were dropped.</dd>
+  <dt id="port~2"><a class="permalink" href="#port~2"><code class="Cm">port
+    reset</code></a> <var class="Ar">port</var></dt>
+  <dd>Close a <code class="Ic">kiss-serial</code> port and open it again, which
+      runs its <code class="Ic">init</code> script. Use this when a TNC has been
+      turned off and on again, because
+      <a class="Xr" href="ipaxd.8.html" aria-label="ipaxd,
+      section 8">ipaxd(8)</a> cannot tell that from a quiet channel.</dd>
+  <dt id="port~3"><a class="permalink" href="#port~3"><code class="Cm">port
+    show</code></a> <var class="Ar">port</var></dt>
+  <dd>Show a port in full, including why frames and packets were not used.</dd>
+</dl>
+<p class="Pp">The reasons in <code class="Cm">port show</code> that may need
+    attention are:</p>
+<dl class="Bl-tag">
+  <dt>broadcast, which is off</dt>
+  <dd>The kernel sent a broadcast, and the port does not have
+      <code class="Ic">broadcast</code> in
+      <a class="Xr" href="ipaxd.conf.5.html" aria-label="ipaxd.conf,
+      section 5">ipaxd.conf(5)</a>.</dd>
+  <dt>no callsign for next hop</dt>
+  <dd>A packet was sent to an Ethernet address that does not hold a callsign,
+      for example one set with
+      <a class="Xr" href="https://man.openbsd.org/arp.8" aria-label="arp,
+      section 8">arp(8)</a>.</dd>
+  <dt>ARP request repeated too soon</dt>
+  <dd>The kernel asked for the same address again within 3 seconds. If there are
+      many, stations are being sent to that are not on the air.</dd>
+  <dt>from our own callsign</dt>
+  <dd>Another station uses this callsign, or a digipeater repeated a frame of
+      this station.</dd>
+  <dt>already heard</dt>
+  <dd>A digipeater sent a copy of a frame that this station had already used.
+      This is normal if both can be heard.</dd>
+  <dt>invalid IPv4, invalid ARP</dt>
+  <dd>The packet in a frame was damaged, or its sender is faulty.</dd>
+  <dt>refused by kernel</dt>
+  <dd>The packet could not be written to the interface, which may be down.</dd>
+</dl>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="FILES"><a class="permalink" href="#FILES">FILES</a></h2>
+<dl class="Bl-tag Bl-compact">
+  <dt><span class="Pa">/var/run/ipaxd.sock</span></dt>
+  <dd>Default control socket.</dd>
+</dl>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="EXAMPLES"><a class="permalink" href="#EXAMPLES">EXAMPLES</a></h2>
+<p class="Pp">See whether another station answers, in two terminals:</p>
+<div class="Bd Pp Bd-indent Li">
+<pre># ipaxctl monitor vhf0
+# ping 10.44.0.2</pre>
+</div>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="SEE_ALSO"><a class="permalink" href="#SEE_ALSO">SEE
+  ALSO</a></h2>
+<p class="Pp"><a class="Xr" href="ipaxd.conf.5.html" aria-label="ipaxd.conf,
+    section 5">ipaxd.conf(5)</a>,
+    <a class="Xr" href="https://man.openbsd.org/arp.8" aria-label="arp, section
+    8">arp(8)</a>,
+    <a class="Xr" href="ipaxd.8.html" aria-label="ipaxd,
+    section 8">ipaxd(8)</a>,
+    <a class="Xr" href="https://man.openbsd.org/tcpdump.8" aria-label="tcpdump,
+    section 8">tcpdump(8)</a></p>
+</section>
+</main>
+<div class="foot" role="doc-pagefooter" aria-label="Manual footer
+  line"><span class="foot-left">HamBSD</span> <span class="foot-date">December
+  30, 2026</span> <span class="foot-right">IPAXCTL(8)</span></div>
+</body>
+</html>

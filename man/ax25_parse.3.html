@@ -79,7 +79,9 @@
     <var class="Fa">ctrl</var> and <var class="Fa">pid</var> are the control
     field and the protocol identifier, which are
     <code class="Dv">AX25_CTRL_UI</code> and
-    <code class="Dv">AX25_PID_NOL3</code> in APRS packets.
+    <code class="Dv">AX25_PID_NOL3</code> in APRS packets. UI frames with IPv4
+    or ARP packets have the protocol identifier
+    <code class="Dv">AX25_PID_IP</code> or <code class="Dv">AX25_PID_ARP</code>.
     <var class="Fa">info</var> is the information field, of
     <var class="Fa">infolen</var> bytes. It can hold any bytes and does not end
     with a NUL.</p>
