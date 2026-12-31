@@ -260,7 +260,8 @@ hw.ucomnames=ucom0:usb0.0.00002.0,ucom1:usb0.0.00005.0</pre>
       <code class="Ic">gap</code> leave time for.
     <p class="Pp">With <code class="Ic">smartbeaconing</code>, a moving station
         sends its position more often than this: see
-        <a class="Sx" href="#SmartBeaconing">SmartBeaconing</a>.</p>
+        <a class="Sx" href="#SmartBeaconing">SmartBeaconing</a>. An object may
+        have its own time, with <code class="Ic">transmit every</code>.</p>
     <p class="Pp">The default depends on the <code class="Ic">transmit
         via</code> path: 10 minutes for one hop or none, 20 minutes for two and
         30 minutes for more.</p>
@@ -403,10 +404,10 @@ cmd: restart</pre>
     over</code></a> |
     <a class="permalink" href="#under"><code class="Ic" id="under">under</code></a>
     <var class="Ar">number</var>km</dt>
-  <dd>The packet has a position more, or less, than this many kilometres from
-      the one in the <code class="Ic">beacon</code> block. This does not match a
-      packet with no position of its own, such as a message, or any packet while
-      the station's position is not known.</dd>
+  <dd>The packet has a position at least, or less than, this many kilometres
+      from the one in the <code class="Ic">beacon</code> block. This does not
+      match a packet with no position of its own, such as a message, or any
+      packet while the station's position is not known.</dd>
   <dt id="direct"><a class="permalink" href="#direct"><code class="Ic">direct</code></a></dt>
   <dd>The packet was heard from its sender, and not through a digipeater.</dd>
   <dt id="digipeated"><a class="permalink" href="#digipeated"><code class="Ic">digipeated</code></a></dt>
@@ -814,8 +815,9 @@ gate from aprsis via &quot;WIDE1-1&quot;</pre>
     <code class="Ic">mobile</code>] <var class="Ar">name</var> {...}</dt>
   <dd>An object, named with 1 to 9 printable characters, the last of which is
       not a space. It needs a <code class="Ic">position</code> and takes a
-      <code class="Ic">comment</code>, <code class="Ic">transmit on</code> and
-      <code class="Ic">transmit via</code>.
+      <code class="Ic">comment</code>, <code class="Ic">transmit on</code>,
+      <code class="Ic">transmit via</code>, <code class="Ic">transmit
+      every</code> and <code class="Ic">transmit distance</code>.
     <p class="Pp" id="none~2">With <code class="Ic">transmit via</code>
         <var class="Ar">path</var> |
         <a class="permalink" href="#none~2"><code class="Ic">none</code></a>,
@@ -825,6 +827,34 @@ gate from aprsis via &quot;WIDE1-1&quot;</pre>
         object do not upload it, and nor does
         <a class="Xr" href="aprsd.8.html" aria-label="aprsd,
         section 8">aprsd(8)</a>.</p>
+    <p class="Pp"><code class="Ic">transmit every</code>
+        <var class="Ar">time</var> sends the object this often, from every 30
+        seconds to every 24 hours, in place of the
+        <code class="Ic">net-time</code> of each port and of APRS-IS. A change
+        of its position then goes out at its next turn, so a program can use
+        <code class="Ic">object move</code> of
+        <a class="Xr" href="aprsctl.8.html" aria-label="aprsctl,
+        section 8">aprsctl(8)</a> as often as it likes. An object that is sent
+        several times in a port's <code class="Ic">net-time</code> takes as many
+        of the places that there are in it.</p>
+    <p class="Pp" id="under~3"><code class="Ic">transmit distance over</code> |
+        <a class="permalink" href="#under~3"><code class="Ic">under</code></a>
+        <var class="Ar">number</var>km sends the object only while it is at
+        least, or less than, this many kilometres from the station, which needs
+        a <code class="Ic">position</code> in the <code class="Ic">beacon</code>
+        block. Either may move. When the object is a tenth beyond that, it is
+        sent as killed so that others take it off their maps, but this station
+        keeps it, and sends it again once it is back in range. Both go out at
+        once, even with <code class="Ic">transmit every</code>. It is not sent
+        while the station's own position is not known, as when a GPS receiver
+        has no fix. Both can be on one line:</p>
+    <div class="Bd Pp Bd-indent Li">
+    <pre>object mobile &quot;LEADER&quot; {
+	position 57.1303N 2.1039W symbol &quot;/&gt;&quot;
+	comment &quot;Lead car&quot;
+	transmit distance under 100km every 2m
+}</pre>
+    </div>
     <p class="Pp">The kind says what the object stands for:</p>
     <dl class="Bl-tag">
       <dt id="permanent"><a class="permalink" href="#permanent"><code class="Ic">permanent</code></a></dt>
@@ -850,7 +880,9 @@ gate from aprsis via &quot;WIDE1-1&quot;</pre>
     growing intervals, starting at a 32nd of the port's
     <code class="Ic">net-time</code> or at its <code class="Ic">gap</code>,
     whichever is longer, until they reach the <code class="Ic">net-time</code>.
-    It is uploaded to APRS-IS once.</p>
+    It is uploaded to APRS-IS once. An object with <code class="Ic">transmit
+    every</code> is sent once when it is changed, and three times when it is
+    killed, that far apart.</p>
 <p class="Pp">If another station sends or kills an object or item with the same
     name as a temporary or mobile object of this station, on RF or on APRS-IS,
     it has taken the name over. This station then stops sending its own, and
