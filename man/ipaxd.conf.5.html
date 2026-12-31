@@ -45,7 +45,9 @@
     must be quoted if it is a number or a keyword, or contains anything other
     than letters, digits and the characters &#x2018;-&#x2019;,
     &#x2018;.&#x2019;, &#x2018;:&#x2019;, &#x2018;/&#x2019; and
-    &#x2018;_&#x2019;.</p>
+    &#x2018;_&#x2019;. In quoted text, a backslash before the same quote,
+    another backslash, a space or a tab is dropped, and the character after it
+    is kept. Any other backslash is kept.</p>
 <p class="Pp">An option may be given once in a block, except for
     <code class="Ic">arp</code> and <code class="Ic">route</code>.</p>
 <section class="Ss">
