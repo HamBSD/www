@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang=en>
+<meta charset=utf-8>
+
+<title>HamBSD: Protocols: TCP/IP</title>
+<meta name="description" content="HamBSD Protocols TCP/IP">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" type="text/css" href="openbsd.css">
+<link rel="stylesheet" type="text/css" href="hambsd.css">
+<link rel="canonical" href="https://www.hambsd.org/proto-tcpip.html">
+
+<h2 id="HamBSD">
+<a href="index.html">
+<b>Ham</b><i>BSD</i></a>
+Protocols: TCP/IP
+<small>
+<a href="protocols.html">[Protocols Index]</a>
+</small>
+</h2>
+<hr>
+
+<p>
+TCP/IP works over amateur packet radio, much as it does over Ethernet or Wi-Fi.
+Each IP packet is carried in an <a href="proto-ax25.html">AX.25</a> frame, and
+callsigns take the place of Ethernet addresses. Ordinary programs such as ping,
+telnet or a web server can then be used by radio, without knowing that it is
+there. It is much slower than other networks, and that affects what it is good
+for.
+
+<p>
+Amateurs took an interest in the Internet protocols early. Hank Magnuski, KA6M,
+obtained a block of 16 million addresses for amateur radio, which is listed as
+network 44 in <a href="https://www.rfc-editor.org/rfc/rfc790">RFC 790</a>, from
+1981. In 1984 Brian Kantor, WB6CYT, <a
+href="https://www.qsl.net/k/kb9mwr/wapr/tcpip/Kantor-Packet_Radio_Networking_Proposal.txt">proposed
+a network</a> that would carry IP over AX.25, an idea that he credited to Phil
+Karn, KA9Q. Karn made the case for TCP/IP at a conference in March 1985, and <a
+href="https://files.tapr.org/meetings/CNC_1987/CNC1987-KA9Q-NetPackageProgressReport-KA9Q.pdf">wrote
+software for it</a> that first ran on the IBM PC under MS-DOS.
+
+<h3 id="how">How it works</h3>
+
+<p>
+A radio channel is one more link in an IP network. The stations on it share a
+network prefix, and any of them can be a router to somewhere else:
+
+<p><img src="packets/tcpip-net.svg" alt="A station is connected to a router by AX.25, the router to other networks by Ethernet, and those to a server"
+class="diagram">
+
+<p>
+On the radio channel, each layer has its usual job:
+
+<table class="zebra">
+<tr><th>Protocol<th>What it does
+<tr><td>TCP or UDP<td>Carries the data of a program from one end to the other.
+    TCP sends again anything that is lost
+<tr><td>IP<td>Finds the way from one network to the next
+<tr><td><a href="proto-ax25.html">AX.25</a><td>Carries one packet across the
+    radio channel, from one callsign to another
+<tr><td><a href="proto-kiss.html">KISS</a><td>Passes the frame between the
+    computer and the TNC
+</table>
+
+<p>
+Only AX.25 and KISS come from amateur radio. The rest of the network sees
+ordinary IP packets. A digipeater repeats the AX.25 frame and does not look at
+the IP packet in it, so it does not count as a hop.
+
+<h3 id="format">Packet format</h3>
+
+<p>
+An IP packet is usually sent in a UI frame. The protocol identifier (PID) is
+0xCC, and the information field is the IP packet, with nothing added. This is a
+ping from <code>N0CALL-10</code>, at 10.44.0.1, to <code>N0CALL-11</code>, at
+10.44.0.2. It has no data of its own:
+
+<pre>
+9C 60 86 82 98 98 F6       destination, N0CALL-11
+9C 60 86 82 98 98 75       source, N0CALL-10, the last address
+03                         control, a UI frame
+CC                         PID, IP
+45 00 00 1C 00 01 00 00    IP header
+40 01 66 86
+0A 2C 00 01                source, 10.44.0.1
+0A 2C 00 02                destination, 10.44.0.2
+08 00 F7 FD 00 01 00 01    ICMP echo request
+</pre>
+
+<p>
+The largest IP packet that fits is normally 256 bytes, because that is the most
+data that every AX.25 station can be expected to receive. Ethernet allows 1500.
+TCP keeps to the limit by making its segments smaller. Larger packets that come
+from other networks have to be split into fragments, and if one fragment is
+lost, the whole packet is.
+
+<h3 id="arp">Finding a callsign</h3>
+
+<p>
+A station knows the IP address that it wants to reach, but needs a callsign to
+put in the frame. The Address Resolution Protocol (ARP) finds it, as on
+Ethernet. The station sends a request to <code>QST</code>, which is an old
+amateur radio code for a call to all stations. The station with that IP address
+answers with its callsign.
+
+<p>
+ARP has a PID of its own, 0xCD. The packet has the same layout as on Ethernet,
+with these values:
+
+<table class="zebra">
+<tr><th>Field<th>AX.25<th>Ethernet
+<tr><td>Hardware type<td>3<td>1
+<tr><td>Protocol type<td>0x00CC<td>0x0800
+<tr><td>Hardware address length<td>7<td>6
+<tr><td>Hardware addresses<td>Callsigns, encoded as in an AX.25 address<td>MAC
+    addresses
+</table>
+
+<p>
+ARP cannot find a path through digipeaters. If one is needed, the operator sets
+it by hand at both ends, often with the callsign as well. This also saves the
+time that ARP would take on the channel.
+
+<h3 id="modes">With or without a connection</h3>
+
+<p>
+There are two ways to carry IP in AX.25, and the stations at both ends should
+use the same one:
+
+<ul>
+  <li><b>Datagram mode</b> uses UI frames, as above. If a frame is lost, nothing
+      on the radio channel notices. TCP finds out in the end, and sends the data
+      again from the start of the route.
+  <li><b>Virtual circuit mode</b> sends the packets over an AX.25 connection,
+      which sends a lost frame again itself. This helps on a poor link, or when
+      the radio channel is only one part of a long route, but the
+      acknowledgements take time on a channel that has little to spare.
+</ul>
+
+<p>
+Datagram mode is the simpler of the two, and works well when most frames arrive.
+
+<h3 id="addresses">Addresses</h3>
+
+<p>
+A few stations that only talk to each other can use private addresses, as at
+home. To be reachable from other amateur networks, they need unique addresses.
+Network 44 is for this. It is now called <a
+href="https://www.ardc.net/44net/">44Net</a>, or AMPRNet, and covers 44.0.0.0/9
+and 44.128.0.0/10. Radio amateurs can ask for addresses at no cost, from Amateur
+Radio Digital Communications (ARDC), which looks after them.
+
+<p>
+Radio links rarely reach from one amateur network to the next, so most of 44Net
+is joined up over the Internet. There are <a
+href="https://wiki.ampr.org/wiki/FAQ">several ways to connect</a>, including
+tunnels, which carry IP packets inside other IP packets, and VPNs.
+
+<p>
+All of this is about IPv4. IPv6 expects every link to carry packets of 1280
+bytes, which is five times the usual size on AX.25, so it needs another layer to
+split them up.
+
+<h3 id="practice">In practice</h3>
+
+<p>
+At 1200 bit/s, a full packet takes about two seconds to send. Of its 256 bytes,
+40 are the headers of IP and TCP. At best this moves about 100 bytes of data a
+second, before counting acknowledgements and the time spent waiting for other
+stations. A file of 100 kB takes about 15 minutes at best, and most web pages
+are much larger than that. Text, small files, messages and measurements suit it
+better. At 9600 bit/s, more becomes possible.
+
+<p>
+Software that was made for fast networks may need some adjustment:
+
+<ul>
+  <li><b>Queues:</b> a computer may queue hundreds of packets, which can take
+      minutes to send. A short queue lets TCP notice sooner that it has to slow
+      down.
+  <li><b>Opening window:</b> TCP often starts by sending ten segments at once.
+      One or two are enough here.
+  <li><b>Background traffic:</b> computers send many packets that nobody asked
+      for, to look up names, find printers or check for updates. A firewall
+      should block everything on the radio interface except what is wanted.
+</ul>
+
+<p>
+Amateur radio also has rules that other networks do not. In most countries,
+stations may not hide the meaning of what they send, so SSH, HTTPS and most VPNs
+cannot normally be used by radio. Passwords that are sent in the clear can be
+read by anyone listening. A router has to be careful about whose traffic it
+transmits, because the holder of the callsign is responsible for it. The FAQ has
+more on <a href="faq-general.html#licence">licences</a>.
+
+<p>
+Nothing in AX.25 or ARP proves who sent a packet. Any station can answer for any
+IP address, as on an Ethernet without protection. Other protocols can add
+authentication on top. For example, IPsec with <a
+href="https://www.rfc-editor.org/rfc/rfc2410">NULL encryption</a> shows that an
+IP packet came from someone with the right key, and was not changed on the way.
+The contents can still be read by anyone, so it does not hide the meaning of
+what is sent.
+
+<h3 id="know">Did you know?</h3>
+
+<p>
+Amateur radio helped to test an idea that TCP still uses. TCP measures how long
+an acknowledgement takes, to decide when to send something again. If a segment
+was sent twice, it cannot tell which copy was acknowledged, so the measurement
+may be wrong. In 1987 Phil Karn and Craig Partridge published a solution, now
+called Karn's algorithm, which ignores these measurements and keeps to a longer
+wait until it has a good one. <a
+href="https://www.cs.auckland.ac.nz/compsci742s2c/resources/karn-partridge.pdf">Their
+paper</a> says that it was in heavy use on &ldquo;perhaps the worst medium ever
+used to pass IP datagrams: amateur packet radio&rdquo;, where more than half of
+the packets were often lost. The current standard, <a
+href="https://www.rfc-editor.org/rfc/rfc6298">RFC 6298</a>, still requires it.
+
+<h3 id="chronology">A chronology</h3>
+
+<table>
+<tr><td>1981<td>Network 44 is listed for amateur radio in RFC 790
+<tr><td>1984<td>Brian Kantor proposes an amateur network that uses TCP/IP over
+    AX.25
+<tr><td>1985<td>Phil Karn proposes TCP/IP at an ARRL conference
+<tr><td>1987<td>Karn describes his software for the IBM PC. Karn's algorithm is
+    published
+<tr><td>1988<td><a
+    href="https://web.tapr.org/meetings/CNC_1988/CNC1988-AmateurTCP-IPanUpdate-KA9Q.pdf">About
+    1000 amateurs</a> use TCP/IP, in several dozen countries. Karn's software
+    can now carry it over AX.25 connections
+<tr><td>1991<td><a href="https://www.rfc-editor.org/rfc/rfc1226">RFC 1226</a>
+    does the reverse, and carries AX.25 frames over IP
+<tr><td>2013<td>The KISS port of <a
+    href="https://github.com/wb2osz/direwolf">Dire Wolf</a>, a software modem by
+    John Langner, WB2OSZ, is made to work with the AX.25 support in Linux
+<tr><td>2019<td>A quarter of network 44 is <a
+    href="https://nediv.arrl.org/2020/10/12/sale-of-amateur-radio-amprnet-tcp-ip-addresses-raised-108-million/">sold
+    to Amazon</a> for $108 million, to fund grants by ARDC
+<tr><td>2026<td>AX.25 is <a
+    href="https://wiki.ampr.org/wiki/AX.25_on_Linux">removed from the Linux
+    kernel</a>. HamBSD releases <a href="man/ipaxd.8.html">ipaxd(8)</a>, which
+    carries IPv4 over AX.25 on OpenBSD
+</table>
+
+<h3 id="see">See also</h3>
+
+<ul>
+  <li><a href="proto-ax25.html">AX.25</a>, which carries the packets by radio
+  <li><a href="https://www.rfc-editor.org/rfc/rfc826">RFC 826</a>, on ARP
+  <li><a href="https://wiki.ampr.org/">The 44Net wiki</a>, on addresses and how
+      to connect
+  <li><a href="man/ipaxd.8.html">ipaxd(8)</a> and <a
+      href="man/ipaxd.conf.5.html">ipaxd.conf(5)</a>, for setting this up on
+      OpenBSD, with an example of firewall rules
+</ul>
+
+</body>
+</html>
