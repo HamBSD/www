@@ -274,7 +274,8 @@ hw.ucomnames=ucom0:usb0.0.00002.0,ucom1:usb0.0.00005.0</pre>
       which is used in place of this one: see
       <a class="Sx" href="#Beacons">Beacons</a>.</dd>
   <dt id="gate"><a class="permalink" href="#gate"><code class="Ic">gate from
-    aprsis</code></a> [<code class="Ic">via</code> <var class="Ar">path</var> |
+    aprsis</code></a> [<var class="Ar">match ...</var>]
+    [<code class="Ic">via</code> <var class="Ar">path</var> |
     <code class="Ic">via none</code>]</dt>
   <dd>Send messages from APRS-IS on this port, for stations that are local to
       it. They are sent through <var class="Ar">path</var>, which by default is
@@ -282,20 +283,19 @@ hw.ucomnames=ucom0:usb0.0.00002.0,ucom1:usb0.0.00005.0</pre>
       <code class="Ic">aprsis</code> block with a passcode is required. See
       <a class="Sx" href="#Gating_messages">Gating messages</a>.</dd>
   <dt id="digipeat"><a class="permalink" href="#digipeat"><code class="Ic">digipeat</code></a>
-    [<code class="Ic">from</code> <var class="Ar">port</var> |
-    {<var class="Ar">port ...</var>}]</dt>
+    [<var class="Ar">match ...</var>]</dt>
   <dd>Digipeat packets that have the port's own <code class="Ic">callsign</code>
       in their path. This and the other forms of
       <code class="Ic">digipeat</code> are described in
-      <a class="Sx" href="#Digipeating">Digipeating</a>.</dd>
+      <a class="Sx" href="#Digipeating">Digipeating</a>, and
+      <var class="Ar">match</var> in
+      <a class="Sx" href="#Matching_packets">Matching packets</a>.</dd>
   <dt><code class="Ic">digipeat alias</code> <var class="Ar">name</var>
-    [<code class="Ic">from</code> <var class="Ar">port</var> |
-    {<var class="Ar">port ...</var>}] [<code class="Ic">preempt</code>]</dt>
+    [<var class="Ar">match ...</var>] [<code class="Ic">preempt</code>]</dt>
   <dd>Digipeat packets with the alias <var class="Ar">name</var>, such as
       &#x201C;LORA&#x201D;, in their path.</dd>
   <dt><code class="Ic">digipeat wide</code> [<code class="Ic">max-hops</code>
-    <var class="Ar">number</var>] [<code class="Ic">from</code>
-    <var class="Ar">port</var> | {<var class="Ar">port ...</var>}]</dt>
+    <var class="Ar">number</var>] [<var class="Ar">match ...</var>]</dt>
   <dd>Digipeat packets with WIDEn-N or TRACEn-N in their path, where n is no
       more than <var class="Ar">number</var>, from 1 to 7. The default is 1,
       which answers only WIDE1-1 and TRACE1-1, as a fill-in digipeater does.
@@ -358,6 +358,70 @@ cmd: restart</pre>
     reset</code>&#x2019; runs the script again.</p>
 </section>
 <section class="Ss">
+<h3 class="Ss" id="Matching_packets"><a class="permalink" href="#Matching_packets">Matching
+  packets</a></h3>
+<p class="Pp"><code class="Ic">digipeat</code>, <code class="Ic">gate</code> and
+    <code class="Ic">adopt</code> lines, and <code class="Ic">block</code> in a
+    filter, choose the packets that they are for in the same way. Each takes any
+    of these, in any order, and a packet has to match all of them:</p>
+<dl class="Bl-tag">
+  <dt id="from"><a class="permalink" href="#from"><code class="Ic">from</code></a>
+    <var class="Ar">port</var> | {<var class="Ar">port ...</var>}</dt>
+  <dd>Where the packet came from. What this may name, and what it means to leave
+      it out, is described with each kind of line.</dd>
+  <dt id="type"><a class="permalink" href="#type"><code class="Ic">type</code></a>
+    <var class="Ar">type</var> | {<var class="Ar">type ...</var>}</dt>
+  <dd>The packet is one of these: <code class="Ic">position</code>,
+      <code class="Ic">object</code>, <code class="Ic">item</code>,
+      <code class="Ic">message</code>, <code class="Ic">query</code>,
+      <code class="Ic">status</code>, <code class="Ic">telemetry</code> or
+      <code class="Ic">weather</code>. Acknowledgements and bulletins are
+      messages, and a weather station's position is both a position and weather.
+      A third-party packet has the type and position of the packet it
+    carries.</dd>
+  <dt id="name"><a class="permalink" href="#name"><code class="Ic">name</code></a>
+    <var class="Ar">name</var> | {<var class="Ar">name ...</var>}</dt>
+  <dd>The packet is an object or item with one of these names, in the same
+    case.</dd>
+  <dt id="source"><a class="permalink" href="#source"><code class="Ic">source</code></a>
+    <var class="Ar">callsign</var> | {<var class="Ar">callsign ...</var>}</dt>
+  <dd>The packet is from one of these stations, each a
+      <var class="Ar">callsign</var> with its SSID, or carries a third-party
+      packet from it.</dd>
+  <dt id="addressee"><a class="permalink" href="#addressee"><code class="Ic">addressee</code></a>
+    <var class="Ar">callsign</var> | {<var class="Ar">callsign ...</var>}</dt>
+  <dd>The packet is a message to one of these, or an acknowledgement or
+      rejection of one. Bulletins are addressed to &#x201C;BLN&#x201D; and what
+      tells them apart, so &quot;BLN*&quot; matches them all, and
+      &quot;BLN?CLUB&quot; those for the group CLUB.</dd>
+  <dt id="path"><a class="permalink" href="#path"><code class="Ic">path</code></a>
+    <var class="Ar">callsign</var> | {<var class="Ar">callsign ...</var>}</dt>
+  <dd>The packet's path includes one of these, used or not. This is the path
+      that it was heard with, or in a filter the one that it is about to be sent
+      with.</dd>
+  <dt id="distance"><a class="permalink" href="#distance"><code class="Ic">distance
+    over</code></a> |
+    <a class="permalink" href="#under"><code class="Ic" id="under">under</code></a>
+    <var class="Ar">number</var>km</dt>
+  <dd>The packet has a position more, or less, than this many kilometres from
+      the one in the <code class="Ic">beacon</code> block. This does not match a
+      packet with no position of its own, such as a message, or any packet while
+      the station's position is not known.</dd>
+  <dt id="direct"><a class="permalink" href="#direct"><code class="Ic">direct</code></a></dt>
+  <dd>The packet was heard from its sender, and not through a digipeater.</dd>
+  <dt id="digipeated"><a class="permalink" href="#digipeated"><code class="Ic">digipeated</code></a></dt>
+  <dd>The packet was heard through a digipeater. A line cannot have both.</dd>
+</dl>
+<p class="Pp">In a name or callsign, &#x2018;?&#x2019; matches any one
+    character, and a &#x2018;*&#x2019; at the end matches any ending. In a name
+    or addressee, a backslash before either of these, or before another
+    backslash, makes it an ordinary character: &quot;LOST\?&quot; only matches
+    &#x201C;LOST?&#x201D;. As &#x2018;\\&#x2019; in quotes is one backslash, a
+    real backslash before one of these is written as four.</p>
+<p class="Pp">A line may have up to 64 names and callsigns. Combinations that no
+    packet can match, such as a message with a name, are errors.</p>
+</section>
+<section class="Ss">
 <h3 class="Ss" id="Digipeating"><a class="permalink" href="#Digipeating">Digipeating</a></h3>
 <p class="Pp">A packet carries the path that its sender asks for, and each
     <code class="Ic">digipeat</code> line names a kind of hop that a port
@@ -365,7 +429,8 @@ cmd: restart</pre>
 <p class="Pp">The line goes in the port that sends the packet, and
     <code class="Ic">from</code> lists the ports that the packet may be heard
     on. There, <code class="Ic">self</code> is the port that the line is in, and
-    it is the default.</p>
+    it is the default. What else a packet has to match is described in
+    <a class="Sx" href="#Matching_packets">Matching packets</a>.</p>
 <div class="Bd Pp Bd-indent Li">
 <pre>mycall N0CALL-10
 
@@ -385,10 +450,16 @@ port lora0 {
 	digipeat alias LORA from vhf0 preempt
 }</pre>
 </div>
-<p class="Pp">A port may have more than one <code class="Ic">digipeat
-    wide</code> line, but not for the same port in <code class="Ic">from</code>.
-    A port that digipeats from another needs a different callsign from it,
-    unless the other is <code class="Ic">receive-only</code>.</p>
+<p class="Pp">A port may have up to 32 <code class="Ic">digipeat</code> lines.
+    If several of them are <code class="Ic">digipeat wide</code>, or are for the
+    same alias, only the first of those that matches a packet is used for it.
+    This port repeats messages for three hops, but anything else for one:</p>
+<div class="Bd Pp Bd-indent Li">
+<pre>digipeat wide type message max-hops 3
+digipeat wide</pre>
+</div>
+<p class="Pp">A port that digipeats from another needs a different callsign from
+    it, unless the other is <code class="Ic">receive-only</code>.</p>
 <p class="Pp">A port answers the next hop in the path that has not been used. It
     answers a later one only if that is its own callsign, or an alias with
     <code class="Ic">preempt</code>; the unused hops before it are then removed
@@ -420,6 +491,19 @@ port lora0 {
   <li>it is not to or from <code class="Ic">mycall</code> or the callsign of a
       port.</li>
 </ul>
+<p class="Pp">A line may be for some messages only, by their
+    <code class="Ic">source</code>, <code class="Ic">addressee</code> or
+    <code class="Ic">path</code>, as in
+    <a class="Sx" href="#Matching_packets">Matching packets</a>. A port may have
+    up to 32 lines. The first that matches a message decides the path that it is
+    sent with, and if none does, the message is not sent:</p>
+<div class="Bd Pp Bd-indent Li">
+<pre>gate from aprsis addressee &quot;N0CALL*&quot; via &quot;WIDE1-1,WIDE2-1&quot;
+gate from aprsis via &quot;WIDE1-1&quot;</pre>
+</div>
+<p class="Pp">The path here is that which the message had on APRS-IS. This
+    station's own messages and acknowledgements are sent with the path of the
+    port's first line.</p>
 <p class="Pp">A station is local to a port if, within three times the port's
     <code class="Ic">net-time</code>, it was heard there through no more
     digipeaters than there are hops in the path for messages, and was not heard
@@ -435,10 +519,10 @@ port lora0 {
 <p class="Pp">A message is sent from <code class="Ic">mycall</code> as a
     third-party packet, &#x201C;}SENDER&gt;DEST,TCPIP,MYCALL*:message&#x201D;.
     The sender's last position from APRS-IS is sent after it, at most every 30
-    minutes, so that stations on RF can see where the sender is. At most 10
-    packets a minute are gated to each port, counting the acknowledgements of
-    messages to this station, and none that was sent there in the last 30
-    seconds.</p>
+    minutes on each port, so that stations on RF can see where the sender is. At
+    most 10 packets a minute are gated to each port, counting the
+    acknowledgements of messages to this station, and none that was sent there
+    in the last 30 seconds.</p>
 <p class="Pp">When a message for a station that has been heard on RF is not
     sent, the reason is logged.</p>
 </section>
@@ -496,10 +580,14 @@ port lora0 {
       minutes.</dd>
   <dt id="gate~2"><a class="permalink" href="#gate~2"><code class="Ic">gate
     from</code></a> <var class="Ar">port</var> | {<var class="Ar">port
-    ...</var>} [<code class="Ic">delay</code> <var class="Ar">time</var>]</dt>
-  <dd>Upload what is heard on these ports. A passcode is required. Packets with
-      NOGATE, RFONLY, TCPIP or TCPXX in their path, general queries and
-      malformed third-party packets are not uploaded.
+    ...</var>} [<var class="Ar">match ...</var>] [<code class="Ic">delay</code>
+    <var class="Ar">time</var>]</dt>
+  <dd>Upload what is heard on these ports. A passcode is required. There may be
+      up to 32 of these lines, and what they match is described in
+      <a class="Sx" href="#Matching_packets">Matching packets</a>. The first
+      that matches a packet decides its delay, and a packet that matches none is
+      not uploaded. Packets with NOGATE, RFONLY, TCPIP or TCPXX in their path,
+      general queries and malformed third-party packets are not uploaded.
     <p class="Pp">With <code class="Ic">delay</code>, a packet heard directly
         from its sender is held for <var class="Ar">time</var>, from 1 to 30
         seconds. If a copy from a digipeater is heard and uploaded meanwhile,
@@ -527,11 +615,11 @@ port lora0 {
 	block name &quot;TEST*&quot; to aprsis
 }</pre>
 </div>
-<p class="Pp">Each rule is <code class="Ic">block</code> and one or more of
-    these, in any order. A packet is blocked if it matches all of them in any
-    one rule.</p>
+<p class="Pp">Each rule is <code class="Ic">block</code> and what it matches, as
+    in <a class="Sx" href="#Matching_packets">Matching packets</a>, with these
+    differences. A packet is blocked if it matches any one rule.</p>
 <dl class="Bl-tag">
-  <dt id="from"><a class="permalink" href="#from"><code class="Ic">from</code></a>
+  <dt id="from~2"><a class="permalink" href="#from~2"><code class="Ic">from</code></a>
     <var class="Ar">port</var> | {<var class="Ar">port ...</var>}</dt>
   <dd>The packet came from one of these ports. They may include
       <code class="Ic">aprsis</code>, and <code class="Ic">engine</code>, which
@@ -543,56 +631,9 @@ port lora0 {
   <dd>The packet is to be sent on one of these ports, which may include
       <code class="Ic">aprsis</code>. Without <code class="Ic">to</code>, the
       rule covers them all.</dd>
-  <dt id="type"><a class="permalink" href="#type"><code class="Ic">type</code></a>
-    <var class="Ar">type</var> | {<var class="Ar">type ...</var>}</dt>
-  <dd>The packet is one of these: <code class="Ic">position</code>,
-      <code class="Ic">object</code>, <code class="Ic">item</code>,
-      <code class="Ic">message</code>, <code class="Ic">query</code>,
-      <code class="Ic">status</code>, <code class="Ic">telemetry</code> or
-      <code class="Ic">weather</code>. Acknowledgements and bulletins are
-      messages, and a weather station's position is both a position and weather.
-      A third-party packet has the type and position of the packet it
-    carries.</dd>
-  <dt id="name"><a class="permalink" href="#name"><code class="Ic">name</code></a>
-    <var class="Ar">name</var> | {<var class="Ar">name ...</var>}</dt>
-  <dd>The packet is an object or item with one of these names, in the same
-    case.</dd>
-  <dt id="source"><a class="permalink" href="#source"><code class="Ic">source</code></a>
-    <var class="Ar">callsign</var> | {<var class="Ar">callsign ...</var>}</dt>
-  <dd>The packet is from one of these stations, each a
-      <var class="Ar">callsign</var> with its SSID, or carries a third-party
-      packet from it.</dd>
-  <dt id="addressee"><a class="permalink" href="#addressee"><code class="Ic">addressee</code></a>
-    <var class="Ar">callsign</var> | {<var class="Ar">callsign ...</var>}</dt>
-  <dd>The packet is a message to one of these, or an acknowledgement or
-      rejection of one. Bulletins are addressed to &#x201C;BLN&#x201D; and what
-      tells them apart, so &quot;BLN*&quot; matches them all, and
-      &quot;BLN?CLUB&quot; those for the group CLUB.</dd>
-  <dt id="path"><a class="permalink" href="#path"><code class="Ic">path</code></a>
-    <var class="Ar">callsign</var> | {<var class="Ar">callsign ...</var>}</dt>
-  <dd>The path that the packet is about to be sent with includes one of these,
-      used or not.</dd>
-  <dt id="distance"><a class="permalink" href="#distance"><code class="Ic">distance
-    over</code></a> |
-    <a class="permalink" href="#under"><code class="Ic" id="under">under</code></a>
-    <var class="Ar">number</var>km</dt>
-  <dd>The packet has a position more, or less, than this many kilometres from
-      the one in the <code class="Ic">beacon</code> block. This does not match a
-      packet with no position of its own, such as a message, or any packet while
-      the station's position is not known.</dd>
-  <dt id="direct"><a class="permalink" href="#direct"><code class="Ic">direct</code></a></dt>
-  <dd>The packet was heard from its sender, and not through a digipeater.</dd>
-  <dt id="digipeated"><a class="permalink" href="#digipeated"><code class="Ic">digipeated</code></a></dt>
-  <dd>The packet was heard through a digipeater. A rule cannot have both.</dd>
 </dl>
-<p class="Pp">In a name or callsign, &#x2018;?&#x2019; matches any one
-    character, and a &#x2018;*&#x2019; at the end matches any ending. In a name
-    or addressee, a backslash before either of these, or before another
-    backslash, makes it an ordinary character: &quot;LOST\?&quot; only matches
-    &#x201C;LOST?&#x201D;. As &#x2018;\\&#x2019; in quotes is one backslash, a
-    real backslash before one of these is written as four.</p>
-<p class="Pp">There may be 64 rules, each with up to 64 names and callsigns. A
-    blocked packet is logged, with the line number of a rule that blocks it.</p>
+<p class="Pp">There may be 64 rules. A blocked packet is logged, with the line
+    number of a rule that blocks it.</p>
 </section>
 <section class="Ss">
 <h3 class="Ss" id="Object_manager"><a class="permalink" href="#Object_manager">Object
@@ -620,7 +661,7 @@ port lora0 {
     of these, in any order. An object is adopted if it matches all of them in
     any one rule.</p>
 <dl class="Bl-tag">
-  <dt id="from~2"><a class="permalink" href="#from~2"><code class="Ic">from</code></a>
+  <dt id="from~3"><a class="permalink" href="#from~3"><code class="Ic">from</code></a>
     <var class="Ar">port</var> | {<var class="Ar">port ...</var>}</dt>
   <dd>The object was heard on one of these ports, which may not be
       <code class="Ic">receive-only</code>. Without
@@ -636,7 +677,7 @@ port lora0 {
     <code class="Ic">distance over</code> |
     <a class="permalink" href="#under~2"><code class="Ic" id="under~2">under</code></a>
     <var class="Ar">number</var>km</dt>
-  <dd>As in <a class="Sx" href="#Filters">Filters</a>.</dd>
+  <dd>As in <a class="Sx" href="#Matching_packets">Matching packets</a>.</dd>
 </dl>
 <p class="Pp">The block also takes <code class="Ic">transmit via</code>
     <var class="Ar">path</var> | <code class="Ic">none</code>, the digipeater
