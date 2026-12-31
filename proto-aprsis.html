@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang=en>
+<meta charset=utf-8>
+
+<title>HamBSD: Protocols: APRS-IS</title>
+<meta name="description" content="HamBSD Protocols APRS-IS">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" type="text/css" href="openbsd.css">
+<link rel="stylesheet" type="text/css" href="hambsd.css">
+<link rel="canonical" href="https://www.hambsd.org/proto-aprsis.html">
+
+<h2 id="HamBSD">
+<a href="index.html">
+<b>Ham</b><i>BSD</i></a>
+Protocols: APRS-IS
+<small>
+<a href="protocols.html">[Protocols Index]</a>
+</small>
+</h2>
+<hr>
+
+<p>
+The APRS Internet Service (APRS-IS) is a network of servers that carries <a
+href="proto-aprs.html">APRS</a> packets over the Internet. A radio channel only
+reaches the stations in range. APRS-IS joins these local channels together, so
+that a packet heard by radio in one country can be seen on a map in another, and
+a message can reach a station on the far side of the world.
+
+<p>
+It was started by Steve Dimse, K4HG. At a conference in 1996 he predicted that
+APRS would have a nationwide backbone on the Internet within a year. <a
+href="https://files.tapr.org/software_library/aprs/aprsspec/aprstcp/aprserve_dcc.html">His
+paper for the 1997 conference</a> describes APRServe, a server that he wrote to
+link the separate sites that already put local packets on the web. Six places in
+the United States had live packets all the time, and APRServe heard between 450
+and 600 stations.
+
+<p>
+The protocol is simple: lines of text over a TCP connection. There is no single
+document that defines it, but <a
+href="https://www.aprs-is.net/Connecting.aspx">aprs-is.net</a>, by Pete Loveall,
+AE5PL, describes how servers and clients should behave.
+
+<h3 id="how">How it works</h3>
+
+<p>
+APRS on the radio needs no server, as each station sends to everyone in range.
+On the Internet there is no channel to share, so servers do that job. A client
+connects to one server and sends its packets there. The server passes them to
+the other servers, and each of those passes them to its own clients.
+
+<p><img src="packets/aprsis-net.svg" alt="A radio station is heard by an IGate, which is a client of a server. The servers pass packets to each other, and to a website and another IGate, which transmits to a second radio station"
+class="diagram">
+
+<p>
+There are several kinds of client:
+
+<ul>
+  <li><b>IGates</b> are connected to a radio as well. They upload what they
+      hear, and may transmit messages from the Internet.
+  <li><b>Stations without a radio</b> send their own position, weather or
+      messages over the Internet.
+  <li><b>Websites</b> and other services receive packets to draw maps and keep a
+      history, or answer messages that are sent to them.
+</ul>
+
+<p>
+The servers are run by volunteers. A small number of core servers pass every
+packet between them. Many clients connect to the <a
+href="https://www.aprs2.net/">Tier 2 network</a>, which has more than 80 servers
+around the world. Its names, such as <code>rotate.aprs2.net</code> and
+<code>euro.aprs2.net</code>, each stand for a group of servers, so a client does
+not depend on any specific one of them.
+
+<h3 id="login">Logging in</h3>
+
+<p>
+A client opens a TCP connection, and sends one line to log in. This is the start
+of a connection, with <code>&gt;</code> marking the line from the client:
+
+<pre>
+  # aprsc 2.1.10
+&gt; user N0CALL-10 pass 12345 vers example 1.0 filter r/57.18/-2.11/50
+  # logresp N0CALL-10 verified, server T2EXAMPLE
+</pre>
+
+<table class="zebra">
+<tr><th>Part<th>Meaning
+<tr><td><code>user N0CALL-10</code><td>The callsign of the client. Each
+    connection needs its own, so an operator with several uses a different SSID
+    for each
+<tr><td><code>pass 12345</code><td>The passcode for the callsign, or
+    <code>-1</code> to only receive
+<tr><td><code>vers example 1.0</code><td>The name and version of the software
+<tr><td><code>filter r/57.18/-2.11/50</code><td>Which packets to send to the
+    client, here those within 50 km of a place
+</table>
+
+<p>
+Lines that start with <code>#</code> are comments, not packets. The server sends
+one from time to time when there is nothing else to send, so that the client can
+tell that the connection still works.
+
+<p>
+The passcode is a number that goes with a callsign, and is the same for every
+SSID. It is meant to keep APRS-IS for licensed amateurs. Without the right one,
+the server ignores what the client sends, but the client can still receive. The
+authors of APRS software give passcodes to their users. If you need one for
+HamBSD, <a href="faq-general.html#help">ask us</a>.
+
+<h3 id="format">Packet format</h3>
+
+<p>
+After the login, each line is one packet, in the text format that is described
+on the <a href="proto-aprs.html#format">APRS page</a>. It is known as the TNC2
+format, after a TNC that displayed packets this way. A line ends with a carriage
+return and a line feed, and may be up to 512 bytes long with these included.
+
+<p>
+APRS-IS adds something to the end of the path:
+
+<pre>
+N0CALL-9&gt;APRS,N0CALL-1*,WIDE2-1,qAR,N0CALL-10:!5710.77N/00206.64W&gt;On my way
+</pre>
+
+<p>
+Here a car, <code>N0CALL-9</code>, was repeated by the digipeater
+<code>N0CALL-1</code> and heard by the IGate <code>N0CALL-10</code>. The path
+from the radio channel is kept, and <code>qAR,N0CALL-10</code> says how the
+packet came to APRS-IS. This is called the <a
+href="https://www.aprs-is.net/q.aspx">q construct</a>. These are the ones seen
+most often:
+
+<table class="zebra">
+<tr><th>Construct<th>Meaning
+<tr><td><code>qAC</code><td>The client sent a packet of its own. The callsign
+    after it is that of the server
+<tr><td><code>qAR</code><td>An IGate heard the packet by radio. The callsign
+    after it is that of the IGate
+<tr><td><code>qAO</code><td>The same, but the IGate will not send messages back
+    to the station, usually because it only receives
+<tr><td><code>qAS</code><td>The packet came from another server, or was made by
+    one
+</table>
+
+<p>
+The letters are case-sensitive. A packet that began on the Internet has
+<code>TCPIP*</code> in place of a radio path:
+
+<pre>
+N0CALL-5&gt;APRS,TCPIP*,qAC,T2EXAMPLE:&gt;At home
+</pre>
+
+<h3 id="servers">What the servers do</h3>
+
+<p>
+A packet is often heard by several IGates, and each uploads it. The servers pass
+on only the first copy. For 30 seconds they discard any other packet with the
+same source, destination and data, whatever its path. The path that is seen on
+APRS-IS is therefore the one that arrived first, and not the only way that the
+packet was heard.
+
+<p>
+The q construct also stops packets from going round in circles. A server that
+finds its own name there has seen the packet before, and discards it.
+
+<p>
+A client can choose how much to receive by the port that it connects to:
+
+<table class="zebra">
+<tr><th>Port<th>What the server sends
+<tr><td>14580<td>Only what the client asks for with a filter, and the messages
+    and few other packets that an IGate needs. Most clients should use this one
+<tr><td>10152<td>Every packet from the whole world
+</table>
+
+<p>
+An IGate does not need a filter to do its work. The server remembers which
+stations it has uploaded, and sends it the messages that are for them. <a
+href="https://www.aprs-is.net/javAPRSFilter.aspx">Filters</a> ask for more, and
+several can be given with spaces between them:
+
+<table class="zebra">
+<tr><th>Filter<th>What it asks for
+<tr><td><code>r/57.18/-2.11/50</code><td>Positions and objects within 50 km of a
+    latitude and longitude. South and west are negative
+<tr><td><code>m/50</code><td>The same, within 50 km of the client's own last
+    position
+<tr><td><code>b/N0CALL-9/N0CALL-7</code><td>Packets from these stations
+<tr><td><code>p/N0</code><td>Packets from callsigns that start with this
+<tr><td><code>t/w</code><td>Packets of one type, here weather
+<tr><td><code>-t/w</code><td>The same with a <code>-</code> leaves them out
+</table>
+
+<h3 id="igate">Between radio and the Internet</h3>
+
+<p>
+Passing a packet from one side to the other is called gating. The two directions
+are very different. The Internet has room for everything that is heard by radio,
+but a radio channel at 1200 bit/s would be swamped by even a small part of
+APRS-IS.
+
+<p>
+<b>From radio to the Internet</b>, an IGate uploads nearly everything. It leaves
+out packets that came from the Internet in the first place, and general queries,
+which only make sense to the stations in range. A sender can also ask for a
+packet to stay off APRS-IS, by ending its path with <code>NOGATE</code> or
+<code>RFONLY</code>.
+
+<p>
+<b>From the Internet to radio</b>, an IGate normally sends only messages, and
+only if they are for a station that it has heard by radio lately. It does not
+send them if the station has also been seen on the Internet lately, or if the
+sender has been heard by radio too, as there should be no need. The IGate also
+sends the position of the sender, so that the station can see where the message
+came from.
+
+<p>
+A packet from the Internet cannot be transmitted as it is, because the frame has
+to carry the callsign of the station that is transmitting. The IGate puts the
+packet inside one of its own, after a <code>}</code>:
+
+<pre>
+N0CALL-10&gt;APRS,WIDE1-1:}N0CALL-5&gt;APRS,TCPIP,N0CALL-10*::N0CALL-9 :Are you there?{1
+</pre>
+
+<p>
+This is a third-party packet. <code>TCPIP</code> in the inner path tells other
+IGates that it came from the Internet, so they do not upload it again. The q
+construct is removed, as it is never sent by radio.
+
+<h3 id="practice">In practice</h3>
+
+<p>
+An IGate that only receives is useful and easy to run. The more there are, the
+more is heard, and the servers remove the extra copies. IGates that transmit
+need more care, because each one near a station may transmit the same message to
+it. One or two are enough for most areas.
+
+<p>
+An IGate must not change the packets that it uploads. The servers compare the
+data to find copies, so one that has lost a space at the end, for example, may
+look like a new packet.
+
+<p>
+Nothing on APRS-IS proves who sent a packet. A verified login only shows that
+the client knew the passcode for its callsign, and the passcode is sent as plain
+text, so it can be copied. An IGate also uploads packets from other callsigns,
+and cannot tell whether a station that it hears is using its own. Treat the
+callsign on a packet as a claim, especially before acting on a message.
+
+<h3 id="know">Did you know?</h3>
+
+<p>
+The port numbers come from radio frequencies. <a
+href="https://files.tapr.org/software_library/aprs/aprsspec/aprstcp/aprserve_dcc.html">The
+1997 paper</a> says that port 14579 was chosen for the VHF frequency of APRS.
+Most networks in the United States were <a
+href="https://www.qsl.net/w4sat/aprsfaq.htm">on 145.79 MHz</a> then. The full
+stream of packets was on port 10151, for the HF frequency, 10.151 MHz. The ports
+used today, 14580 and 10152, are each one higher.
+
+<h3 id="chronology">A chronology</h3>
+
+<table>
+<tr><td>1996<td>Steve Dimse predicts an Internet backbone for APRS within a year
+<tr><td>1997<td>Dimse describes APRServe, a server that links local sites
+    into one network, at a conference in Baltimore
+<tr><td>2002<td><a
+    href="https://files.tapr.org/meetings/DCC_2004/DCC2004-APRS-ISserver-AE5PL.pdf">javAPRSSrvr</a>,
+    a server by Pete Loveall, is first used. Loveall and Dale Heatherington,
+    WA4DSY, create the q construct
+<tr><td>2003<td>Servers can filter packets for each client. The Tier 2 network
+    starts with five servers
+<tr><td>2012<td>aprsc, a server written in C by Heikki Hannikainen, OH7LZB, and
+    Matti Aarnio, OH2MQK, is <a href="https://blog.aprs.fi/2012/12/">used by
+    about a third</a> of the servers
+<tr><td>2013<td><a href="https://github.com/wb2osz/direwolf">Dire Wolf</a>, a
+    software modem by John Langner, WB2OSZ, can be used as an IGate
+<tr><td>2020<td>HamBSD has its first IGate
+<tr><td>2026<td><a href="man/aprsd.8.html">aprsd(8)</a> is released, with an
+    IGate that works in both directions
+</table>
+
+<h3 id="see">See also</h3>
+
+<ul>
+  <li><a href="proto-aprs.html">APRS</a>, which describes the packets themselves
+  <li><a href="https://www.aprs-is.net/Connecting.aspx">Connecting to
+      APRS-IS</a>, <a href="https://www.aprs-is.net/IGateDetails.aspx">IGate
+      design</a> and <a href="https://www.aprs-is.net/q.aspx">the q
+      construct</a>, at aprs-is.net
+  <li><a href="faq-igate.html">IGates and APRS-IS</a>, in the HamBSD FAQ
+  <li><a href="man/aprsis_parse.3.html">aprsis_parse(3)</a>, for reading packets
+      from APRS-IS in C
+</ul>
+
+</body>
+</html>
