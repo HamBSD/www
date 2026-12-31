@@ -39,9 +39,9 @@
     section 8">aprsd(8)</a> reads its configuration from
     <code class="Nm">aprsd.conf</code>. The file sets the station's callsign and
     has a block for each port, and optional blocks for the connection to
-    APRS-IS, for filters, and for what the station sends about itself. The order
-    of these does not matter, except that a macro must be defined before it is
-    used.</p>
+    APRS-IS, for programs that connect to this station, for filters, and for
+    what the station sends about itself. The order of these does not matter,
+    except that a macro must be defined before it is used.</p>
 <p class="Pp">Blank lines and text from a &#x2018;#&#x2019; to the end of a line
     are ignored. A line ending in a backslash continues on the next line. Text
     must be quoted if it is a number or a keyword, or contains anything other
@@ -56,7 +56,8 @@
     separated by commas.</p>
 <p class="Pp">An option may be given once in a block, except for
     <code class="Ic">digipeat</code>, and <code class="Ic">gate from</code> in
-    the <code class="Ic">aprsis</code> block, which may have several lines.</p>
+    the <code class="Ic">aprsis</code> and <code class="Ic">clients</code>
+    blocks, which may have several lines.</p>
 <section class="Ss">
 <h3 class="Ss" id="Macros"><a class="permalink" href="#Macros">Macros</a></h3>
 <p class="Pp">A macro is defined as <var class="Ar">name</var>
@@ -94,8 +95,8 @@ mycall $call</pre>
   <dt id="port"><a class="permalink" href="#port"><code class="Ic">port</code></a>
     <var class="Ar">name</var> {...}</dt>
   <dd>A port, with a unique <var class="Ar">name</var> shorter than 16
-      characters, other than &#x201C;self&#x201D;, &#x201C;engine&#x201D; or
-      &#x201C;aprsis&#x201D;.</dd>
+      characters, other than &#x201C;self&#x201D;, &#x201C;engine&#x201D;,
+      &#x201C;aprsis&#x201D; or &#x201C;clients&#x201D;.</dd>
 </dl>
 <div class="Bd Pp Bd-indent Li">
 <pre>port vhf0 {
@@ -599,10 +600,91 @@ gate from aprsis via &quot;WIDE1-1&quot;</pre>
 </dl>
 </section>
 <section class="Ss">
+<h3 class="Ss" id="Clients"><a class="permalink" href="#Clients">Clients</a></h3>
+<p class="Pp">A <code class="Ic">clients</code> block makes
+    <a class="Xr" href="aprsd.8.html" aria-label="aprsd,
+    section 8">aprsd(8)</a> an APRS-IS server for programs such as Xastir, so
+    that they show what this station hears and what it gets from APRS-IS, over
+    one connection. They can only listen for now: a packet that a client sends
+    is ignored, and this is logged.</p>
+<p class="Pp">That includes the acknowledgements that a program sends for the
+    messages it shows, so the sender keeps trying. Turn transmitting off in the
+    program, which in Xastir is &#x201C;Allow Transmitting&#x201D; in the
+    settings of the interface, of the type &#x201C;Internet Server&#x201D;.</p>
+<div class="Bd Pp Bd-indent Li">
+<pre>clients {
+	listen 192.0.2.1 14580
+	passcode &quot;$2b$10$abcdefghijklmnopqrstuv...&quot;
+	allow &quot;N0CALL*&quot;
+	gate from { vhf0, engine }
+	gate from aprsis type { message, object }
+}</pre>
+</div>
+<p class="Pp">The options are:</p>
+<dl class="Bl-tag">
+  <dt id="listen~2"><a class="permalink" href="#listen~2"><code class="Ic">listen</code></a>
+    [<var class="Ar">address</var>] <var class="Ar">port</var></dt>
+  <dd>Accept connections to <var class="Ar">address</var> and TCP
+      <var class="Ar">port</var>. The <var class="Ar">address</var> is a numeric
+      IPv4 or IPv6 address, and defaults to 127.0.0.1. APRS-IS servers use port
+      14580. This is required.</dd>
+  <dt id="passcode~2"><a class="permalink" href="#passcode~2"><code class="Ic">passcode</code></a>
+    <var class="Ar">hash</var> |
+    <a class="permalink" href="#aprsis"><code class="Ic" id="aprsis">aprsis</code></a></dt>
+  <dd>What a client has to log in with, which is required.
+      <var class="Ar">hash</var> is a bcrypt hash of a passcode of your own, of
+      up to 72 characters without spaces, made with:
+    <div class="Bd Pp Bd-indent Li">
+    <pre>$ encrypt -b a -p</pre>
+    </div>
+    <p class="Pp">Some programs limit its length: Xastir takes no more than 20
+        characters.</p>
+    <p class="Pp">With <code class="Ic">aprsis</code> instead, it is the APRS-IS
+        passcode for the client's callsign, for programs that accept no other.
+        Anyone can work that out, so <code class="Ic">allow</code> is then
+        required.</p>
+    <p class="Pp">APRS-IS has no encryption, so the passcode can be read on the
+        network. Do not use it for anything else, and do not let an untrusted
+        network reach the <var class="Ar">port</var>.</p>
+  </dd>
+  <dt id="allow"><a class="permalink" href="#allow"><code class="Ic">allow</code></a>
+    <var class="Ar">callsign</var> | {<var class="Ar">callsign ...</var>}</dt>
+  <dd>The callsigns that clients may log in with, which are patterns like those
+      of <code class="Ic">source</code> in
+      <a class="Sx" href="#Matching_packets">Matching packets</a>. By default a
+      client may use any. None can use <code class="Ic">mycall</code> or the
+      <code class="Ic">callsign</code> of a port. Give each program an SSID of
+      its own.</dd>
+  <dt id="gate~3"><a class="permalink" href="#gate~3"><code class="Ic">gate
+    from</code></a> <var class="Ar">port</var> | {<var class="Ar">port
+    ...</var>} [<var class="Ar">match ...</var>]</dt>
+  <dd>Send clients the packets from these ports, which may include
+      <code class="Ic">aprsis</code>, and <code class="Ic">engine</code> for
+      those that this station sends itself, such as its beacons and messages.
+      There may be up to 32 of these lines, and what they match is described in
+      <a class="Sx" href="#Matching_packets">Matching packets</a>. A packet that
+      matches any of them is sent, and without one clients see nothing.</dd>
+</dl>
+<p class="Pp">All clients see the same. A server-side filter that a program asks
+    for is ignored.</p>
+<p class="Pp">Packets are sent as they came, with the path that they were heard
+    with. One that is heard again from a digipeater is sent again. NOGATE and
+    RFONLY only keep a packet off APRS-IS, so clients see those that have them.
+    One of the station's own that is sent on several ports and to APRS-IS at
+    about the same time is sent to clients once. Without
+    <code class="Ic">engine</code>, the station appears on their maps only if a
+    port hears it from a digipeater.</p>
+<p class="Pp">A client that does not log in within 30 seconds, or is refused, is
+    disconnected, and so is one that stops reading what it is sent. At most 32
+    may be connected.</p>
+<p class="Pp">Turn off any IGate that the program has, and its own connection to
+    APRS-IS, or packets take two routes.</p>
+</section>
+<section class="Ss">
 <h3 class="Ss" id="Filters"><a class="permalink" href="#Filters">Filters</a></h3>
 <p class="Pp">Rules in a <code class="Ic">filter</code> block stop packets from
-    being sent on a port or to APRS-IS, whether they are digipeated, gated or
-    the station's own.</p>
+    being sent on a port, to APRS-IS or to clients, whether they are digipeated,
+    gated or the station's own.</p>
 <div class="Bd Pp Bd-indent Li">
 <pre>filter {
 	# Keep VHF objects, and anything far away, off a slow channel.
@@ -630,8 +712,8 @@ gate from aprsis via &quot;WIDE1-1&quot;</pre>
   <dt id="to"><a class="permalink" href="#to"><code class="Ic">to</code></a>
     <var class="Ar">port</var> | {<var class="Ar">port ...</var>}</dt>
   <dd>The packet is to be sent on one of these ports, which may include
-      <code class="Ic">aprsis</code>. Without <code class="Ic">to</code>, the
-      rule covers them all.</dd>
+      <code class="Ic">aprsis</code> and <code class="Ic">clients</code>.
+      Without <code class="Ic">to</code>, the rule covers them all.</dd>
 </dl>
 <p class="Pp">There may be 64 rules. A blocked packet is logged, with the line
     number of a rule that blocks it.</p>

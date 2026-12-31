@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="stylesheet" href="mandoc.css" type="text/css" media="all"/>
+  <title>SATPREDICT(1)</title>
+</head>
+<!-- This is an automatically generated file.  Do not edit.
+   Copyright (c) 2026 Iain R. Learmonth <irl@hambsd.org>
+  
+   Permission to use, copy, modify, and distribute this software for any
+   purpose with or without fee is hereby granted, provided that the above
+   copyright notice and this permission notice appear in all copies.
+  
+   THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+   WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+   MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+   ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+   WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+   ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+   OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+   -->
+<body>
+<div class="head" role="doc-pageheader" aria-label="Manual header
+  line"><span class="head-ltitle">SATPREDICT(1)</span>
+  <span class="head-vol">General Commands Manual</span>
+  <span class="head-rtitle">SATPREDICT(1)</span></div>
+<main class="manual-text">
+<section class="Sh">
+<h2 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h2>
+<p class="Pp"><code class="Nm">satpredict</code> &#x2014;
+    <span class="Nd" role="doc-subtitle">look up the passes and orbits of
+    satellites</span></p>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="SYNOPSIS"><a class="permalink" href="#SYNOPSIS">SYNOPSIS</a></h2>
+<table class="Nm">
+  <tr>
+    <td><code class="Nm">satpredict</code></td>
+    <td>[<code class="Fl">-u</code>] [<code class="Fl">-e</code>
+      <var class="Ar">file</var>] [<code class="Fl">-l</code>
+      <var class="Ar">location</var>] <code class="Cm">list</code></td>
+  </tr>
+</table>
+<br/>
+<table class="Nm">
+  <tr>
+    <td><code class="Nm">satpredict</code></td>
+    <td>[<code class="Fl">-u</code>] [<code class="Fl">-e</code>
+      <var class="Ar">file</var>] <code class="Fl">-l</code>
+      <var class="Ar">location</var> <code class="Cm">passes</code>
+      [<code class="Fl">-h</code> <var class="Ar">hours</var>]
+      [<code class="Fl">-m</code> <var class="Ar">degrees</var>]
+      [<var class="Ar">satellite ...</var>]</td>
+  </tr>
+</table>
+<br/>
+<table class="Nm">
+  <tr>
+    <td><code class="Nm">satpredict</code></td>
+    <td>[<code class="Fl">-u</code>] [<code class="Fl">-e</code>
+      <var class="Ar">file</var>] [<code class="Fl">-l</code>
+      <var class="Ar">location</var>] <code class="Cm">show</code>
+      <var class="Ar">satellite</var></td>
+  </tr>
+</table>
+<br/>
+<table class="Nm">
+  <tr>
+    <td><code class="Nm">satpredict</code></td>
+    <td><code class="Cm">update</code> [<code class="Fl">-f</code>
+      <var class="Ar">file</var>]</td>
+  </tr>
+</table>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="DESCRIPTION"><a class="permalink" href="#DESCRIPTION">DESCRIPTION</a></h2>
+<p class="Pp"><code class="Nm">satpredict</code> predicts when satellites pass
+    over a location, and shows their orbits. It works these out from files
+    containing SGP4 orbital elements, which it can also download and refresh
+    from a remote server.</p>
+<p class="Pp">The options are as follows:</p>
+<dl class="Bl-tag">
+  <dt id="e"><a class="permalink" href="#e"><code class="Fl">-e</code></a>
+    <var class="Ar">file</var></dt>
+  <dd>Read elements from this file only, instead of all files in
+      <span class="Pa">/var/db/satpredict</span>.</dd>
+  <dt id="l"><a class="permalink" href="#l"><code class="Fl">-l</code></a>
+    <var class="Ar">location</var></dt>
+  <dd>Where the station is: a Maidenhead locator of 4 to 8 characters, such as
+      IO87we, or a latitude and longitude in degrees, such as 57.1795N,2.1106W.
+      <code class="Cm">passes</code> needs this.</dd>
+  <dt id="u"><a class="permalink" href="#u"><code class="Fl">-u</code></a></dt>
+  <dd>Show times in UTC instead of local time.</dd>
+</dl>
+<p class="Pp">A <var class="Ar">satellite</var> is given by its name in the
+    files, in any case, or its number in the catalogue of NORAD. AMSAT and
+    others often have different names for the same satellites, and either
+  works.</p>
+<p class="Pp">The commands are as follows:</p>
+<dl class="Bl-tag">
+  <dt id="list"><a class="permalink" href="#list"><code class="Cm">list</code></a></dt>
+  <dd>List the satellites, each with its catalogue number, its orbital period,
+      the inclination of its orbit to the equator in degrees, its lowest and
+      highest altitude above the Earth, and the age of its elements in
+    days.</dd>
+  <dt id="passes"><a class="permalink" href="#passes"><code class="Cm">passes</code></a>
+    [<code class="Fl">-h</code> <var class="Ar">hours</var>]
+    [<code class="Fl">-m</code> <var class="Ar">degrees</var>]
+    [<var class="Ar">satellite ...</var>]</dt>
+  <dd>List the passes of the selected satellites, or of all available
+      satellites, in the next 24 hours, or this many <var class="Ar">hours</var>
+      up to 240. With <code class="Fl">-m</code>, leave out those that do not
+      get this many <var class="Ar">degrees</var> above the horizon.
+    <p class="Pp">For each there is the acquisition of signal (AOS), when it
+        rises, the time that it is highest, and the loss of signal (LOS), when
+        it sets. With them are its azimuth in degrees from true north (AZ), and
+        its elevation when it is highest (EL). A pass that is under way is
+        included. Hills, buildings and refraction are not accounted for.</p>
+  </dd>
+  <dt id="show"><a class="permalink" href="#show"><code class="Cm">show</code></a>
+    <var class="Ar">satellite</var></dt>
+  <dd>Show the elements of a satellite, and the point on the ground that it is
+      over now. If the location of the station is known, also show where the
+      satellite is from there, and the next pass within 10 days.</dd>
+  <dt id="update"><a class="permalink" href="#update"><code class="Cm">update</code></a>
+    [<code class="Fl">-f</code> <var class="Ar">file</var>]</dt>
+  <dd>Download new elements with
+      <a class="Xr" href="https://man.openbsd.org/ftp.1" aria-label="ftp,
+      section 1">ftp(1)</a> from each source in
+      <span class="Pa">/etc/satpredict.conf</span>, or in
+      <var class="Ar">file</var>. This has to be run by a user who can write to
+      <span class="Pa">/var/db/satpredict</span>. If a download fails or is not
+      complete, the old file stays, the others are still downloaded, and the
+      exit status is 2.</dd>
+</dl>
+<section class="Ss">
+<h3 class="Ss" id="Elements"><a class="permalink" href="#Elements">Elements</a></h3>
+<p class="Pp">Elements go out of date, as the drag of the atmosphere changes and
+    satellites are moved. After a few days, those of a low satellite are a few
+    seconds out, and after some weeks it can be minutes. There is a warning for
+    those that are more than 14 days old.</p>
+<p class="Pp">To update them once a day, at a random minute after 6:00, add this
+    to the
+    <a class="Xr" href="https://man.openbsd.org/crontab.5" aria-label="crontab,
+    section 5">crontab(5)</a> of root:</p>
+<p class="Pp"></p>
+<div class="Bd Bd-indent"><code class="Li">~ 6 * * * -n
+  /usr/local/bin/satpredict update</code></div>
+<p class="Pp">AMSAT updates its file twice a day, and CelesTrak its data every
+    two hours. Both ask that nobody download more often than that, and CelesTrak
+    blocks those who do.</p>
+<p class="Pp">Without <span class="Pa">/etc/satpredict.conf</span>, nothing is
+    downloaded. That file can have up to 32 lines, each with a name of letters,
+    digits, &#x2018;-&#x2019; and &#x2018;_&#x2019;, and a URL. This one is for
+    amateur satellites from AMSAT, and weather satellites from CelesTrak:</p>
+<div class="Bd Pp Bd-indent Li">
+<pre># Name and URL.
+amsat https://orbdata.amsat.org/gpdata/AMSAT-GeneralPerturbations.kvn
+weather https://celestrak.org/NORAD/elements/gp.php?GROUP=weather&amp;FORMAT=kvn</pre>
+</div>
+<p class="Pp">Each is kept in a file with that name and the suffix
+    <span class="Pa">.kvn</span>. Other files with that suffix that are put in
+    <span class="Pa">/var/db/satpredict</span> are read too, and not changed. A
+    file has to have orbit mean-elements messages in KVN format. Two-line
+    elements are not supported, as there is no room in them for the catalogue
+    numbers of new satellites and their use is no longer recommended.</p>
+<p class="Pp">If a satellite is in several files, the newest elements are used.
+    Downloads removed from the configuration will not delete the latest
+    download, so this will need to be removed manually to remove the stale
+  data.</p>
+<p class="Pp">Positions are worked out with the SGP4 model. Orbits of 225
+    minutes or more are listed, but passes cannot be worked out for them as they
+    require additional calculations to account for the gravity of the sun and
+    moon.</p>
+</section>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="ENVIRONMENT"><a class="permalink" href="#ENVIRONMENT">ENVIRONMENT</a></h2>
+<dl class="Bl-tag">
+  <dt id="TZ"><a class="permalink" href="#TZ"><code class="Ev">TZ</code></a></dt>
+  <dd>The time zone for times: see
+      <a class="Xr" href="https://man.openbsd.org/environ.7" aria-label="environ,
+      section 7">environ(7)</a>.</dd>
+</dl>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="FILES"><a class="permalink" href="#FILES">FILES</a></h2>
+<dl class="Bl-tag Bl-compact">
+  <dt><span class="Pa">/etc/satpredict.conf</span></dt>
+  <dd>Where to download elements from.</dd>
+  <dt><span class="Pa">/var/db/satpredict/*.kvn</span></dt>
+  <dd>Elements of satellites.</dd>
+</dl>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="EXIT_STATUS"><a class="permalink" href="#EXIT_STATUS">EXIT
+  STATUS</a></h2>
+<dl class="Bl-tag">
+  <dt>0</dt>
+  <dd>Success.</dd>
+  <dt id="passes~2">1</dt>
+  <dd><a class="permalink" href="#passes~2"><code class="Cm">passes</code></a>
+      found none.</dd>
+  <dt>&gt;1</dt>
+  <dd>An error occurred.</dd>
+</dl>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="EXAMPLES"><a class="permalink" href="#EXAMPLES">EXAMPLES</a></h2>
+<p class="Pp">Get the elements for the first time, once there is a
+    <span class="Pa">/etc/satpredict.conf</span>:</p>
+<p class="Pp"></p>
+<div class="Bd Bd-indent"><code class="Li"># satpredict update</code></div>
+<p class="Pp">List the good passes of two satellites in the next two days:</p>
+<div class="Bd Pp Bd-indent Li">
+<pre>$ satpredict -l IO87we passes -h 48 -m 20 ISS SO-50</pre>
+</div>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="SEE_ALSO"><a class="permalink" href="#SEE_ALSO">SEE
+  ALSO</a></h2>
+<p class="Pp"><a class="Xr" href="https://man.openbsd.org/ftp.1" aria-label="ftp,
+    section 1">ftp(1)</a></p>
+</section>
+<section class="Sh">
+<h2 class="Sh" id="STANDARDS"><a class="permalink" href="#STANDARDS">STANDARDS</a></h2>
+<p class="Pp"><span class="Rs"><cite class="RsB">Orbit Data Messages</cite>,
+    <span class="RsR">CCSDS 502.0-B-3</span>,
+    <span class="RsD">2023</span>.</span></p>
+<p class="Pp"><span class="Rs"><span class="RsA">D. Vallado</span>,
+    <span class="RsA">P. Crawford</span>, <span class="RsA">R. Hujsak</span>,
+    and <span class="RsA">T. S. Kelso</span>, <cite class="RsB">Revisiting
+    Spacetrack Report #3</cite>, <span class="RsR">AIAA 2006-6753</span>,
+    <a class="RsU" href="https://celestrak.org/publications/AIAA/2006-6753/">https://celestrak.org/publications/AIAA/2006-6753/</a>,
+    <span class="RsD">2006</span>.</span></p>
+</section>
+</main>
+<div class="foot" role="doc-pagefooter" aria-label="Manual footer
+  line"><span class="foot-left">HamBSD</span> <span class="foot-date">December
+  31, 2026</span> <span class="foot-right">SATPREDICT(1)</span></div>
+</body>
+</html>
