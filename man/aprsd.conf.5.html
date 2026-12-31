@@ -523,6 +523,8 @@ port lora0 {
 	block from engine to hf0 type object
 	# Do not upload anything from this callsign.
 	block source &quot;N0CALL-7&quot; to aprsis
+	# Nor any object for a test.
+	block name &quot;TEST*&quot; to aprsis
 }</pre>
 </div>
 <p class="Pp">Each rule is <code class="Ic">block</code> and one or more of
@@ -551,29 +553,46 @@ port lora0 {
       messages, and a weather station's position is both a position and weather.
       A third-party packet has the type and position of the packet it
     carries.</dd>
+  <dt id="name"><a class="permalink" href="#name"><code class="Ic">name</code></a>
+    <var class="Ar">name</var> | {<var class="Ar">name ...</var>}</dt>
+  <dd>The packet is an object or item with one of these names, in the same
+    case.</dd>
   <dt id="source"><a class="permalink" href="#source"><code class="Ic">source</code></a>
     <var class="Ar">callsign</var> | {<var class="Ar">callsign ...</var>}</dt>
   <dd>The packet is from one of these stations, each a
       <var class="Ar">callsign</var> with its SSID, or carries a third-party
-      packet from it. A &#x2018;*&#x2019; at the end matches any ending.</dd>
+      packet from it.</dd>
+  <dt id="addressee"><a class="permalink" href="#addressee"><code class="Ic">addressee</code></a>
+    <var class="Ar">callsign</var> | {<var class="Ar">callsign ...</var>}</dt>
+  <dd>The packet is a message to one of these, or an acknowledgement or
+      rejection of one. Bulletins are addressed to &#x201C;BLN&#x201D; and what
+      tells them apart, so &quot;BLN*&quot; matches them all, and
+      &quot;BLN?CLUB&quot; those for the group CLUB.</dd>
   <dt id="path"><a class="permalink" href="#path"><code class="Ic">path</code></a>
-    <var class="Ar">callsign</var></dt>
-  <dd>The path that the packet is about to be sent with includes
-      <var class="Ar">callsign</var>, used or not. It may end in
-      &#x2018;*&#x2019; too, as in &quot;WIDE*&quot;.</dd>
+    <var class="Ar">callsign</var> | {<var class="Ar">callsign ...</var>}</dt>
+  <dd>The path that the packet is about to be sent with includes one of these,
+      used or not.</dd>
   <dt id="distance"><a class="permalink" href="#distance"><code class="Ic">distance
-    over</code></a> <var class="Ar">number</var>km</dt>
-  <dd>The packet has a position more than this many kilometres from the one in
-      the <code class="Ic">beacon</code> block. This does not match a packet
-      with no position of its own, such as a message, or any packet while the
-      station's position is not known.</dd>
+    over</code></a> |
+    <a class="permalink" href="#under"><code class="Ic" id="under">under</code></a>
+    <var class="Ar">number</var>km</dt>
+  <dd>The packet has a position more, or less, than this many kilometres from
+      the one in the <code class="Ic">beacon</code> block. This does not match a
+      packet with no position of its own, such as a message, or any packet while
+      the station's position is not known.</dd>
   <dt id="direct"><a class="permalink" href="#direct"><code class="Ic">direct</code></a></dt>
   <dd>The packet was heard from its sender, and not through a digipeater.</dd>
   <dt id="digipeated"><a class="permalink" href="#digipeated"><code class="Ic">digipeated</code></a></dt>
   <dd>The packet was heard through a digipeater. A rule cannot have both.</dd>
 </dl>
-<p class="Pp">There may be 64 rules. A blocked packet is logged, with the line
-    number of a rule that blocks it.</p>
+<p class="Pp">In a name or callsign, &#x2018;?&#x2019; matches any one
+    character, and a &#x2018;*&#x2019; at the end matches any ending. In a name
+    or addressee, a backslash before either of these, or before another
+    backslash, makes it an ordinary character: &quot;LOST\?&quot; only matches
+    &#x201C;LOST?&#x201D;. As &#x2018;\\&#x2019; in quotes is one backslash, a
+    real backslash before one of these is written as four.</p>
+<p class="Pp">There may be 64 rules, each with up to 64 names and callsigns. A
+    blocked packet is logged, with the line number of a rule that blocks it.</p>
 </section>
 <section class="Ss">
 <h3 class="Ss" id="Object_manager"><a class="permalink" href="#Object_manager">Object
@@ -609,10 +628,14 @@ port lora0 {
   <dt id="on-call"><a class="permalink" href="#on-call"><code class="Ic">on-call</code></a></dt>
   <dd>The sender asked for it, as described below.</dd>
   <dt id="direct~2"><a class="permalink" href="#direct~2"><code class="Ic">direct</code></a>,
-    <code class="Ic">digipeated</code>, <code class="Ic">source</code>
+    <code class="Ic">digipeated</code>, <code class="Ic">name</code>
+    <var class="Ar">name</var> | {<var class="Ar">name ...</var>},
+    <code class="Ic">source</code> <var class="Ar">callsign</var> |
+    {<var class="Ar">callsign ...</var>}, <code class="Ic">path</code>
     <var class="Ar">callsign</var> | {<var class="Ar">callsign ...</var>},
-    <code class="Ic">path</code> <var class="Ar">callsign</var>,
-    <code class="Ic">distance over</code> <var class="Ar">number</var>km</dt>
+    <code class="Ic">distance over</code> |
+    <a class="permalink" href="#under~2"><code class="Ic" id="under~2">under</code></a>
+    <var class="Ar">number</var>km</dt>
   <dd>As in <a class="Sx" href="#Filters">Filters</a>.</dd>
 </dl>
 <p class="Pp">The block also takes <code class="Ic">transmit via</code>
