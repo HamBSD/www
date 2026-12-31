@@ -97,7 +97,13 @@
         <a class="Xr" href="aprsd.8.html" aria-label="aprsd,
         section 8">aprsd(8)</a> if it was for this station, &#x201C;rej&#x201D;
         if it has been rejected, and &#x201C;no&#x201D; if neither has been
-        heard.</p>
+        heard. After this is how many times
+        <a class="Xr" href="aprsd.8.html" aria-label="aprsd,
+        section 8">aprsd(8)</a> has tried to send a message of its own, out of
+        how many it will. While it waits for an answer the column starts with
+        the time until the next try, or until it gives up after the last, so
+        &#x201C;0:15 1/5&#x201D; is a message sent once, and again in 15
+        seconds.</p>
   </dd>
   <dt id="msg~2"><a class="permalink" href="#msg~2"><code class="Cm">msg
     reply</code></a> [<code class="Fl">-p</code> <var class="Ar">port</var>]
@@ -115,9 +121,12 @@
         only on <var class="Ar">port</var>, or only to APRS-IS if that is
         <code class="Cm">aprsis</code>. If it cannot be sent anywhere, it is
         refused.</p>
-    <p class="Pp">Until it is acknowledged or rejected, it is sent up to 5 times
-        in 7.5 minutes, with a longer wait after each. <code class="Cm">msg
-        list</code> shows whether it was acknowledged.</p>
+    <p class="Pp">Until it is acknowledged or rejected, it is sent up to 5
+        times, with a longer wait after each, and given up 8 minutes after the
+        last. The last is 7.5 to 11 minutes after the first: the waits are
+        partly random, so that two stations which send at the same time do not
+        do so again. <code class="Cm">msg list</code> shows whether it was
+        acknowledged, and how many times it was sent.</p>
   </dd>
   <dt id="msg~3"><a class="permalink" href="#msg~3"><code class="Cm">msg
     chat</code></a> [<code class="Fl">-p</code> <var class="Ar">port</var>]
