@@ -191,6 +191,25 @@
       shown when it is sent, and one that is dropped is not shown. Anything but
       printable ASCII is shown as an octal escape. Traffic to and from APRS-IS
       cannot be monitored.</dd>
+  <dt id="dump"><a class="permalink" href="#dump"><code class="Cm">dump</code></a>
+    <code class="Fl">-w</code> <var class="Ar">file port</var></dt>
+  <dd>Write every KISS frame that goes to or from the TNC or the clients of
+      <var class="Ar">port</var> to <var class="Ar">file</var> until
+      interrupted, to find out what is wrong with a TNC or what a client sends.
+      Unlike <code class="Cm">monitor</code>, this includes KISS commands,
+      frames for other channels of the TNC, and those that are not valid AX.25.
+      Frames that are too long or have a bad KISS escape are left out.
+    <p class="Pp">The file is in the format of
+        <a class="Xr" href="https://man.openbsd.org/pcap_open_offline.3" aria-label="pcap_open_offline,
+        section 3">pcap_open_offline(3)</a>, with link type 202: each packet is
+        the KISS command byte and what follows it, without the framing and
+        escapes. It does not say which frames were received and which were sent.
+        Wireshark can show it, but
+        <a class="Xr" href="https://man.openbsd.org/tcpdump.8" aria-label="tcpdump,
+        section 8">tcpdump(8)</a> cannot. If <var class="Ar">file</var> exists
+        it is overwritten, and if it is &#x2018;-&#x2019; standard output is
+        used.</p>
+  </dd>
   <dt id="beacon"><a class="permalink" href="#beacon"><code class="Cm">beacon
     list</code></a></dt>
   <dd>List the station's position and status, and its objects by their kind:
@@ -393,6 +412,10 @@ Station N0CALL-9
 14:02:31 vhf0: rx G4AAA&gt;APRS,WIDE1-1:&gt;testing
 14:02:31 vhf0: tx G4AAA&gt;APRS,N0CALL-10*:&gt;testing</pre>
 </div>
+<p class="Pp">Dump the KISS frames of a port, to look at in Wireshark:</p>
+<div class="Bd Pp Bd-indent Li">
+<pre>$ aprsctl dump -w vhf0.pcap vhf0</pre>
+</div>
 <p class="Pp">Put a picnic area on the map for an afternoon, then take it
   off:</p>
 <div class="Bd Pp Bd-indent Li">
@@ -427,7 +450,9 @@ Station N0CALL-9
 <section class="Sh">
 <h2 class="Sh" id="SEE_ALSO"><a class="permalink" href="#SEE_ALSO">SEE
   ALSO</a></h2>
-<p class="Pp"><a class="Xr" href="aprsd.conf.5.html" aria-label="aprsd.conf,
+<p class="Pp"><a class="Xr" href="https://man.openbsd.org/pcap_open_offline.3" aria-label="pcap_open_offline,
+    section 3">pcap_open_offline(3)</a>,
+    <a class="Xr" href="aprsd.conf.5.html" aria-label="aprsd.conf,
     section 5">aprsd.conf(5)</a>,
     <a class="Xr" href="aprsd.8.html" aria-label="aprsd,
     section 8">aprsd(8)</a></p>
@@ -435,6 +460,6 @@ Station N0CALL-9
 </main>
 <div class="foot" role="doc-pagefooter" aria-label="Manual footer
   line"><span class="foot-left">HamBSD</span> <span class="foot-date">December
-  28, 2026</span> <span class="foot-right">APRSCTL(8)</span></div>
+  31, 2026</span> <span class="foot-right">APRSCTL(8)</span></div>
 </body>
 </html>
