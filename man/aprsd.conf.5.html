@@ -896,10 +896,11 @@ gate from aprsis via &quot;WIDE1-1&quot;</pre>
     [<code class="Ic">permanent</code> | <code class="Ic">temporary</code> |
     <code class="Ic">mobile</code>] <var class="Ar">name</var> {...}</dt>
   <dd>An object, named with 1 to 9 printable characters, the last of which is
-      not a space. It needs a <code class="Ic">position</code> and takes a
-      <code class="Ic">comment</code>, <code class="Ic">transmit on</code>,
-      <code class="Ic">transmit via</code>, <code class="Ic">transmit
-      every</code> and <code class="Ic">transmit distance</code>.
+      not a space. It needs a <code class="Ic">position</code>, which may be
+      that of a satellite, and takes a <code class="Ic">comment</code>,
+      <code class="Ic">transmit on</code>, <code class="Ic">transmit via</code>,
+      <code class="Ic">transmit every</code>, <code class="Ic">transmit
+      distance</code> and <code class="Ic">transmit elevation</code>.
     <p class="Pp" id="none~2">With <code class="Ic">transmit via</code>
         <var class="Ar">path</var> |
         <a class="permalink" href="#none~2"><code class="Ic">none</code></a>,
@@ -912,8 +913,10 @@ gate from aprsis via &quot;WIDE1-1&quot;</pre>
     <p class="Pp"><code class="Ic">transmit every</code>
         <var class="Ar">time</var> sends the object this often, from every 30
         seconds to every 24 hours, in place of the
-        <code class="Ic">net-time</code> of each port and of APRS-IS. A change
-        of its position then goes out at its next turn, so a program can use
+        <code class="Ic">net-time</code> of each port and of APRS-IS. Up to half
+        as much again is added at random each time, so that two stations that
+        send at the same time do not go on doing so. A change of its position
+        then goes out at its next turn, so a program can use
         <code class="Ic">object move</code> of
         <a class="Xr" href="aprsctl.8.html" aria-label="aprsctl,
         section 8">aprsctl(8)</a> as often as it likes. An object that is sent
@@ -926,10 +929,12 @@ gate from aprsis via &quot;WIDE1-1&quot;</pre>
         a <code class="Ic">position</code> in the <code class="Ic">beacon</code>
         block. Either may move. When the object is a tenth beyond that, it is
         sent as killed so that others take it off their maps, but this station
-        keeps it, and sends it again once it is back in range. Both go out at
-        once, even with <code class="Ic">transmit every</code>. It is not sent
-        while the station's own position is not known, as when a GPS receiver
-        has no fix. Both can be on one line:</p>
+        keeps it, and sends it again once it meets the limit itself. Both go out
+        at once, even with <code class="Ic">transmit every</code>. See also
+        <a class="Sx" href="#Satellites">Satellites</a>. It is not sent while
+        the station's own position is not known, as when a GPS receiver has no
+        fix. It can be on one line with <code class="Ic">transmit
+      every</code>:</p>
     <div class="Bd Pp Bd-indent Li">
     <pre>object mobile &quot;LEADER&quot; {
 	position 57.1303N 2.1039W symbol &quot;/&gt;&quot;
@@ -937,6 +942,14 @@ gate from aprsis via &quot;WIDE1-1&quot;</pre>
 	transmit distance under 100km every 2m
 }</pre>
     </div>
+    <p class="Pp"><code class="Ic">transmit elevation over</code>
+        <var class="Ar">degrees</var> is for an object that follows a satellite,
+        in place of <code class="Ic">transmit distance</code>. It sends the
+        object only while the satellite is predicted to be at least this many
+        degrees above the horizon of the station, from 0 to 89. Below that it is
+        sent as killed, at once. This too needs a
+        <code class="Ic">position</code> in the <code class="Ic">beacon</code>
+        block.</p>
     <p class="Pp">The kind says what the object stands for:</p>
     <dl class="Bl-tag">
       <dt id="permanent"><a class="permalink" href="#permanent"><code class="Ic">permanent</code></a></dt>
@@ -973,7 +986,8 @@ gate from aprsis via &quot;WIDE1-1&quot;</pre>
     section 8">aprsctl(8)</a> shows by whom, and can restore it, adopt the other
     station's in its place, or remove it. One that is in
     <code class="Nm">aprsd.conf</code> is also sent again after a restart, until
-    the other is next heard.</p>
+    the other is next heard. An object that follows a satellite is shared
+    instead: see <a class="Sx" href="#Satellites">Satellites</a>.</p>
 <p class="Pp">A permanent object cannot be adopted or replaced by another
     station: this one goes on sending it whatever others send. It is meant for
     permanent, fixed infrastructure. Not all programs handle permanent objects
@@ -1065,6 +1079,53 @@ smartbeaconing fast 5km/h every 5m</pre>
     reports even on a straight road. 500m suits a car, and 100m a bicycle or a
     walker.</p>
 </section>
+<section class="Ss">
+<h3 class="Ss" id="Satellites"><a class="permalink" href="#Satellites">Satellites</a></h3>
+<p class="Pp">In the block of a temporary or mobile object,</p>
+<p class="Pp"></p>
+<div class="Bd Bd-indent"><code class="Li">position satellite
+  <var class="Ar">name</var> [<code class="Ic">symbol</code>
+  <var class="Ar">symbol</var>]</code></div>
+<p class="Pp">puts the object at the point on the ground that a satellite is
+    predicted to be above, each time that the object is sent. With
+    <code class="Ic">transmit elevation</code>, others nearby are told of the
+    satellite while it passes, and its comment can say how to work it:</p>
+<div class="Bd Pp Bd-indent Li">
+<pre>object mobile &quot;ISS&quot; {
+	position satellite &quot;ISS&quot; symbol &quot;\S&quot;
+	comment &quot;APRS 437.825MHz via ARISS&quot;
+	transmit via &quot;RFONLY&quot;
+	transmit elevation over 10 every 1m
+}</pre>
+</div>
+<p class="Pp">The elevation is predicted for this station, with no regard to
+    hills and buildings. A satellite 400km up is 10 degrees above the horizon
+    when the point below it is about 1400km away, and one 700km up when that is
+    1900km.</p>
+<p class="Pp"><var class="Ar">name</var> is that of the satellite in
+    <span class="Pa">/var/db/satpredict</span>, in any case, or its catalogue
+    number in quotes. The files there have the elements of orbits.
+    <a class="Xr" href="satpredict.1.html" aria-label="satpredict,
+    section 1">satpredict(1)</a> downloads them, and says how to keep them up to
+    date. It also lists the names, and the passes to expect.
+    <a class="Xr" href="aprsd.8.html" aria-label="aprsd,
+    section 8">aprsd(8)</a> notices new files within a minute, but the directory
+    has to be there when it starts. The satellite is not sent if it is not in
+    any of them, or if its elements are more than 14 days old. Satellites that
+    take 225 minutes or more for an orbit are not supported. This is only a
+    prediction, and requires an accurate clock, which may be achieved using
+    <a class="Xr" href="https://man.openbsd.org/ntpd.8" aria-label="ntpd,
+    section 8">ntpd(8)</a>.</p>
+<p class="Pp">Other stations may send an object of the same name. This station
+    leaves the object to one that has sent it in the last
+    <code class="Ic">net-time</code>, and logs a warning. It sends the object
+    once the other station has killed it, or has not been heard to send it for
+    that long. If the object goes to several ports, or to APRS-IS too, the
+    longest <code class="Ic">net-time</code> of these counts. If both send it
+    within 10 seconds of each other, this station goes on, but waits a random
+    time before it sends the object again, as with <code class="Ic">transmit
+    every</code>. The one that then sends first keeps it.</p>
+</section>
 </section>
 <section class="Sh">
 <h2 class="Sh" id="FILES"><a class="permalink" href="#FILES">FILES</a></h2>
@@ -1073,6 +1134,8 @@ smartbeaconing fast 5km/h every 5m</pre>
   <dd>Default configuration file.</dd>
   <dt><span class="Pa">/usr/local/share/ham</span></dt>
   <dd>Chat scripts for some TNCs.</dd>
+  <dt><span class="Pa">/var/db/satpredict/*.kvn</span></dt>
+  <dd>Elements of satellites.</dd>
 </dl>
 </section>
 <section class="Sh">
@@ -1177,6 +1240,8 @@ object &quot;NET&quot; {
   ALSO</a></h2>
 <p class="Pp"><a class="Xr" href="https://man.openbsd.org/cu.1" aria-label="cu,
     section 1">cu(1)</a>,
+    <a class="Xr" href="satpredict.1.html" aria-label="satpredict,
+    section 1">satpredict(1)</a>,
     <a class="Xr" href="https://man.openbsd.org/cua.4" aria-label="cua, section
     4">cua(4)</a>,
     <a class="Xr" href="https://man.openbsd.org/nmea.4" aria-label="nmea,

@@ -79,7 +79,9 @@
 <p class="Pp"><code class="Nm">satpredict</code> predicts when satellites pass
     over a location, and shows their orbits. It works these out from files
     containing SGP4 orbital elements, which it can also download and refresh
-    from a remote server.</p>
+    from a remote server.
+    <a class="Xr" href="aprsd.8.html" aria-label="aprsd,
+    section 8">aprsd(8)</a> can use the same files.</p>
 <p class="Pp">The options are as follows:</p>
 <dl class="Bl-tag">
   <dt id="e"><a class="permalink" href="#e"><code class="Fl">-e</code></a>
@@ -122,8 +124,9 @@
   <dt id="show"><a class="permalink" href="#show"><code class="Cm">show</code></a>
     <var class="Ar">satellite</var></dt>
   <dd>Show the elements of a satellite, and the point on the ground that it is
-      over now. If the location of the station is known, also show where the
-      satellite is from there, and the next pass within 10 days.</dd>
+      predicted to be over now. If the location of the station is known, also
+      show its predicted position from there, and the next pass within 10
+    days.</dd>
   <dt id="update"><a class="permalink" href="#update"><code class="Cm">update</code></a>
     [<code class="Fl">-f</code> <var class="Ar">file</var>]</dt>
   <dd>Download new elements with
@@ -170,10 +173,9 @@ weather https://celestrak.org/NORAD/elements/gp.php?GROUP=weather&amp;FORMAT=kvn
     Downloads removed from the configuration will not delete the latest
     download, so this will need to be removed manually to remove the stale
   data.</p>
-<p class="Pp">Positions are worked out with the SGP4 model. Orbits of 225
-    minutes or more are listed, but passes cannot be worked out for them as they
-    require additional calculations to account for the gravity of the sun and
-    moon.</p>
+<p class="Pp">Positions are predicted with the SGP4 model. Orbits of 225 minutes
+    or more are listed, but passes cannot be worked out for them as they require
+    additional calculations to account for the gravity of the sun and moon.</p>
 </section>
 </section>
 <section class="Sh">
@@ -222,7 +224,11 @@ weather https://celestrak.org/NORAD/elements/gp.php?GROUP=weather&amp;FORMAT=kvn
 <h2 class="Sh" id="SEE_ALSO"><a class="permalink" href="#SEE_ALSO">SEE
   ALSO</a></h2>
 <p class="Pp"><a class="Xr" href="https://man.openbsd.org/ftp.1" aria-label="ftp,
-    section 1">ftp(1)</a></p>
+    section 1">ftp(1)</a>,
+    <a class="Xr" href="aprsd.conf.5.html" aria-label="aprsd.conf,
+    section 5">aprsd.conf(5)</a>,
+    <a class="Xr" href="aprsd.8.html" aria-label="aprsd,
+    section 8">aprsd(8)</a></p>
 </section>
 <section class="Sh">
 <h2 class="Sh" id="STANDARDS"><a class="permalink" href="#STANDARDS">STANDARDS</a></h2>
