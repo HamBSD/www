@@ -63,15 +63,18 @@
     list</code></a> [<var class="Ar">port</var>]</dt>
   <dd>List the stations heard on RF and on APRS-IS, and the objects and items
       they sent, most recently heard first. Each is shown with its kind, the
-      port it was last heard on or &#x201C;aprsis&#x201D; for APRS-IS, how long
-      ago that was, the number of packets heard and the path of the last one.
-      &#x201C;direct&#x201D; means that no digipeater had repeated it. An object
-      or item shows who sent it in place of a path. A message that is an object
-      or item, to show where something is, is listed as one too, marked
-      &#x201C;in a message&#x201D;. Permanent objects of different stations are
-      listed separately if they have the same name. With
-      <var class="Ar">port</var>, which may be <code class="Cm">aprsis</code>,
-      list only what was last heard there.
+      port it was last heard on or &#x201C;aprsis&#x201D; for APRS-IS or
+      &#x201C;clients&#x201D; for programs connected to
+      <a class="Xr" href="aprsd.8.html" aria-label="aprsd,
+      section 8">aprsd(8)</a>, how long ago that was, the number of packets
+      heard and the path of the last one. &#x201C;direct&#x201D; means that no
+      digipeater had repeated it. An object or item shows who sent it in place
+      of a path. A message that is an object or item, to show where something
+      is, is listed as one too, marked &#x201C;in a message&#x201D;. Permanent
+      objects of different stations are listed separately if they have the same
+      name. With <var class="Ar">port</var>, which may be
+      <code class="Cm">aprsis</code> or <code class="Cm">clients</code>, list
+      only what was last heard there.
     <p class="Pp">Entries not heard for 2 hours, or for three times the longest
         <code class="Ic">net-time</code> of any port if that is more, are
         forgotten. A killed object or item is forgotten at once.</p>
@@ -89,9 +92,9 @@
       from <code class="Ic">mycall</code> with any SSID, or the
       <code class="Ic">callsign</code> of a port. With
       <code class="Fl">-a</code>, list every message heard. With
-      <var class="Ar">port</var>, which may be <code class="Cm">aprsis</code>,
-      list only those first heard there. The last 500 messages are kept, with up
-      to 67 bytes of text each.
+      <var class="Ar">port</var>, which may be <code class="Cm">aprsis</code> or
+      <code class="Cm">clients</code>, list only those first heard there. The
+      last 500 messages are kept, with up to 67 bytes of text each.
     <p class="Pp">The ACK column shows whether a numbered message has been
         answered: &#x201C;yes&#x201D; if it has been acknowledged, by
         <a class="Xr" href="aprsd.8.html" aria-label="aprsd,
@@ -114,12 +117,15 @@
       contain &#x2018;{&#x2019;, &#x2018;|&#x2019; or &#x2018;~&#x2019;. It may
       be in UTF-8, where a letter with an accent takes 2 bytes and an emoji 3 or
       more, but not every radio can show that.
-    <p class="Pp">It goes first to where the station was last heard, on a port
-        or through APRS-IS, and then more widely, as described in
+    <p class="Pp">It goes first to where the station was last heard, on a port,
+        through APRS-IS or as a client of
+        <a class="Xr" href="aprsd.8.html" aria-label="aprsd,
+        section 8">aprsd(8)</a>, and then more widely, as described in
         <a class="Xr" href="aprsd.8.html" aria-label="aprsd,
         section 8">aprsd(8)</a>. With <code class="Fl">-p</code>, it goes out
         only on <var class="Ar">port</var>, or only to APRS-IS if that is
-        <code class="Cm">aprsis</code>. If it cannot be sent anywhere, it is
+        <code class="Cm">aprsis</code>, or to clients if that is
+        <code class="Cm">clients</code>. If it cannot be sent anywhere, it is
         refused.</p>
     <p class="Pp">Until it is acknowledged or rejected, it is sent up to 5
         times, with a longer wait after each, and given up 8 minutes after the

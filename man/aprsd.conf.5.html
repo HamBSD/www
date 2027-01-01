@@ -231,8 +231,8 @@ hw.ucomnames=ucom0:usb0.0.00002.0,ucom1:usb0.0.00005.0</pre>
       <code class="Ic">callsign</code>, <code class="Ic">batch</code>,
       <code class="Ic">gap</code>, <code class="Ic">queue</code>,
       <code class="Ic">net-time</code>, <code class="Ic">transmit via</code>,
-      <code class="Ic">digipeat</code> or <code class="Ic">gate from
-      aprsis</code>.</dd>
+      <code class="Ic">digipeat</code> or <code class="Ic">gate
+    from</code>.</dd>
   <dt id="batch"><a class="permalink" href="#batch"><code class="Ic">batch</code></a>
     <var class="Ar">number</var></dt>
   <dd>Send at most this many packets in each <code class="Ic">gap</code>, from 1
@@ -284,6 +284,14 @@ hw.ucomnames=ucom0:usb0.0.00002.0,ucom1:usb0.0.00005.0</pre>
       the <code class="Ic">transmit via</code> path of the port. An
       <code class="Ic">aprsis</code> block with a passcode is required. See
       <a class="Sx" href="#Gating_messages">Gating messages</a>.</dd>
+  <dt id="gate~2"><a class="permalink" href="#gate~2"><code class="Ic">gate from
+    clients</code></a> [<var class="Ar">match ...</var>]
+    [<code class="Ic">via</code> <var class="Ar">path</var> |
+    <code class="Ic">via none</code>]</dt>
+  <dd>Send what programs such as Xastir send on this port: see
+      <a class="Sx" href="#Packets_from_clients">Packets from clients</a>. One
+      line may be from both, as <code class="Ic">gate from { aprsis</code>,
+      <code class="Ic">clients }</code>, if it is only for messages.</dd>
   <dt id="digipeat"><a class="permalink" href="#digipeat"><code class="Ic">digipeat</code></a>
     [<var class="Ar">match ...</var>]</dt>
   <dd>Digipeat packets that have the port's own <code class="Ic">callsign</code>
@@ -505,7 +513,7 @@ gate from aprsis via &quot;WIDE1-1&quot;</pre>
 </div>
 <p class="Pp">The path here is that which the message had on APRS-IS. This
     station's own messages and acknowledgements are sent with the path of the
-    port's first line.</p>
+    port's first line that is from <code class="Ic">aprsis</code>.</p>
 <p class="Pp">A station is local to a port if, within three times the port's
     <code class="Ic">net-time</code>, it was heard there through no more
     digipeaters than there are hops in the path for messages, and was not heard
@@ -522,9 +530,9 @@ gate from aprsis via &quot;WIDE1-1&quot;</pre>
     third-party packet, &#x201C;}SENDER&gt;DEST,TCPIP,MYCALL*:message&#x201D;.
     The sender's last position from APRS-IS is sent after it, at most every 30
     minutes on each port, so that stations on RF can see where the sender is. At
-    most 10 packets a minute are gated to each port, counting the
-    acknowledgements of messages to this station, and none that was sent there
-    in the last 30 seconds.</p>
+    most 10 packets a minute are gated to each port, counting those from clients
+    and the acknowledgements of messages to this station, and none that was sent
+    there in the last 30 seconds.</p>
 <p class="Pp">When a message for a station that has been heard on RF is not
     sent, the reason is logged.</p>
 </section>
@@ -580,16 +588,18 @@ gate from aprsis via &quot;WIDE1-1&quot;</pre>
       minutes to 24 hours. As on a port, the position is sent more often than
       this with <code class="Ic">smartbeaconing</code>. The default is 10
       minutes.</dd>
-  <dt id="gate~2"><a class="permalink" href="#gate~2"><code class="Ic">gate
+  <dt id="gate~3"><a class="permalink" href="#gate~3"><code class="Ic">gate
     from</code></a> <var class="Ar">port</var> | {<var class="Ar">port
     ...</var>} [<var class="Ar">match ...</var>] [<code class="Ic">delay</code>
     <var class="Ar">time</var>]</dt>
-  <dd>Upload what is heard on these ports. A passcode is required. There may be
-      up to 32 of these lines, and what they match is described in
-      <a class="Sx" href="#Matching_packets">Matching packets</a>. The first
-      that matches a packet decides its delay, and a packet that matches none is
-      not uploaded. Packets with NOGATE, RFONLY, TCPIP or TCPXX in their path,
-      general queries and malformed third-party packets are not uploaded.
+  <dd>Upload what is heard on these ports. A passcode is required. They may
+      include <code class="Ic">clients</code>, for what programs such as Xastir
+      send. There may be up to 32 of these lines, and what they match is
+      described in <a class="Sx" href="#Matching_packets">Matching packets</a>.
+      The first that matches a packet decides its delay, and a packet that
+      matches none is not uploaded. Packets with NOGATE, RFONLY, TCPIP or TCPXX
+      in their path, general queries and malformed third-party packets are not
+      uploaded.
     <p class="Pp">With <code class="Ic">delay</code>, a packet heard directly
         from its sender is held for <var class="Ar">time</var>, from 1 to 30
         seconds. If a copy from a digipeater is heard and uploaded meanwhile,
@@ -604,13 +614,9 @@ gate from aprsis via &quot;WIDE1-1&quot;</pre>
 <p class="Pp">A <code class="Ic">clients</code> block makes
     <a class="Xr" href="aprsd.8.html" aria-label="aprsd,
     section 8">aprsd(8)</a> an APRS-IS server for programs such as Xastir, so
-    that they show what this station hears and what it gets from APRS-IS, over
-    one connection. They can only listen for now: a packet that a client sends
-    is ignored, and this is logged.</p>
-<p class="Pp">That includes the acknowledgements that a program sends for the
-    messages it shows, so the sender keeps trying. Turn transmitting off in the
-    program, which in Xastir is &#x201C;Allow Transmitting&#x201D; in the
-    settings of the interface, of the type &#x201C;Internet Server&#x201D;.</p>
+    that they show what this station hears and what it gets from APRS-IS, and
+    can send on the radio and to APRS-IS, over one connection. In Xastir this is
+    an interface of the type &#x201C;Internet Server&#x201D;.</p>
 <div class="Bd Pp Bd-indent Li">
 <pre>clients {
 	listen 192.0.2.1 14580
@@ -655,7 +661,7 @@ gate from aprsis via &quot;WIDE1-1&quot;</pre>
       client may use any. None can use <code class="Ic">mycall</code> or the
       <code class="Ic">callsign</code> of a port. Give each program an SSID of
       its own.</dd>
-  <dt id="gate~3"><a class="permalink" href="#gate~3"><code class="Ic">gate
+  <dt id="gate~4"><a class="permalink" href="#gate~4"><code class="Ic">gate
     from</code></a> <var class="Ar">port</var> | {<var class="Ar">port
     ...</var>} [<var class="Ar">match ...</var>]</dt>
   <dd>Send clients the packets from these ports, which may include
@@ -663,10 +669,12 @@ gate from aprsis via &quot;WIDE1-1&quot;</pre>
       those that this station sends itself, such as its beacons and messages.
       There may be up to 32 of these lines, and what they match is described in
       <a class="Sx" href="#Matching_packets">Matching packets</a>. A packet that
-      matches any of them is sent, and without one clients see nothing.</dd>
+      matches any of them is sent, and without one clients see only each
+    other.</dd>
 </dl>
-<p class="Pp">All clients see the same. A server-side filter that a program asks
-    for is ignored.</p>
+<p class="Pp">All clients see the same, apart from their own packets. They share
+    a channel: what one sends, all the others receive, and no line is needed for
+    that. A server-side filter that a program asks for is ignored.</p>
 <p class="Pp">Packets are sent as they came, with the path that they were heard
     with. One that is heard again from a digipeater is sent again. NOGATE and
     RFONLY only keep a packet off APRS-IS, so clients see those that have them.
@@ -679,6 +687,65 @@ gate from aprsis via &quot;WIDE1-1&quot;</pre>
     may be connected.</p>
 <p class="Pp">Turn off any IGate that the program has, and its own connection to
     APRS-IS, or packets take two routes.</p>
+</section>
+<section class="Ss">
+<h3 class="Ss" id="Packets_from_clients"><a class="permalink" href="#Packets_from_clients">Packets
+  from clients</a></h3>
+<p class="Pp">What a client sends goes to the other clients, and to this station
+    if it is a message for it. It goes no further without <code class="Ic">gate
+    from clients</code> in a port, to send it there, or in the
+    <code class="Ic">aprsis</code> block, to upload it:</p>
+<div class="Bd Pp Bd-indent Li">
+<pre>port vhf0 {
+	protocol kiss-tcp
+	connect 8001
+	transmit via &quot;WIDE1-1&quot;
+	gate from aprsis
+	gate from clients
+}
+
+port lora0 {
+	protocol kiss-tcp
+	connect 192.0.2.2 8001
+	callsign N0CALL-11
+	gate from clients type { message, position }
+}
+
+aprsis {
+	passcode 12345
+	gate from { vhf0, clients }
+}</pre>
+</div>
+<p class="Pp">On a port with such a line everything from clients is sent, unless
+    the line says which packets it is for, as in
+    <a class="Sx" href="#Matching_packets">Matching packets</a>, or a
+    <code class="Ic">filter</code> blocks them. The first line of the port that
+    matches a packet decides the path that it is sent with. As it goes out from
+    <code class="Ic">mycall</code>, in a third-party packet like a message from
+    APRS-IS, the operator of this station is responsible for it.</p>
+<p class="Pp">A message, acknowledgement or rejection goes where the addressee
+    is:</p>
+<ul class="Bl-bullet">
+  <li>If that is local to any of the ports with a line for it, it goes there as
+      a message from APRS-IS would, which
+      <a class="Sx" href="#Gating_messages">Gating messages</a> describes.</li>
+  <li>If not, it goes out on all the ports with a line for it.</li>
+  <li>If the addressee is another client that is connected, or this station, it
+      does not go out on any port.</li>
+</ul>
+<p class="Pp">An object or item that has not changed is sent on a port at most
+    once in the port's <code class="Ic">net-time</code>, as some programs repeat
+    them often. One with a new time or position, or that is killed, is sent at
+    once. If it has the name of an object of this station, it replaces that, as
+    one from any other station would.</p>
+<p class="Pp">Everything is uploaded, except for messages to this station,
+    general queries and packets with NOGATE, RFONLY or TCPXX in their path.
+    APRS-IS then sends messages for the client here, so <code class="Ic">gate
+    from aprsis</code> in the <code class="Ic">clients</code> block is needed to
+    receive them.</p>
+<p class="Pp">A client can only send packets from the callsign that it logged in
+    with. Others are ignored, as are third-party packets, and the first is
+    logged.</p>
 </section>
 <section class="Ss">
 <h3 class="Ss" id="Filters"><a class="permalink" href="#Filters">Filters</a></h3>
@@ -705,8 +772,9 @@ gate from aprsis via &quot;WIDE1-1&quot;</pre>
   <dt id="from~2"><a class="permalink" href="#from~2"><code class="Ic">from</code></a>
     <var class="Ar">port</var> | {<var class="Ar">port ...</var>}</dt>
   <dd>The packet came from one of these ports. They may include
-      <code class="Ic">aprsis</code>, and <code class="Ic">engine</code>, which
-      is <a class="Xr" href="aprsd.8.html" aria-label="aprsd,
+      <code class="Ic">aprsis</code>, <code class="Ic">clients</code>, and
+      <code class="Ic">engine</code>, which is
+      <a class="Xr" href="aprsd.8.html" aria-label="aprsd,
       section 8">aprsd(8)</a> itself. Without <code class="Ic">from</code>, the
       rule covers packets from anywhere, including the station's own.</dd>
   <dt id="to"><a class="permalink" href="#to"><code class="Ic">to</code></a>

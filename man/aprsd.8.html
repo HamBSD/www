@@ -147,6 +147,8 @@
     section 8">aprsctl(8)</a>, go first to where the station was last heard:</p>
 <ul class="Bl-bullet">
   <li>If it was heard on a port, on that port only.</li>
+  <li>If it is a program that is connected now, such as Xastir, to such programs
+      only, wherever it was heard.</li>
   <li>If it was heard through APRS-IS, or only in packets that an IGate sent on
       RF, to APRS-IS only. With no connection to APRS-IS, the port that heard
       the IGate is used.</li>
@@ -161,7 +163,8 @@
 <p class="Pp">If the first try was not enough, because a message is not answered
     or the other station repeats one that was acknowledged, the next goes out on
     every port that has heard the station within three times the port's
-    <code class="Ic">net-time</code>, and to APRS-IS.</p>
+    <code class="Ic">net-time</code>, to APRS-IS, and to the programs if it was
+    one of them.</p>
 <p class="Pp">Both use the port's path for messages from APRS-IS, which is
     described in
     <a class="Xr" href="aprsd.conf.5.html" aria-label="aprsd.conf,
