@@ -48,7 +48,11 @@ class="photo">
 </tr>
 <tr>
 <th>Digipeating</th>
-<td>VHF: <code>WIDE1-1</code>, <code>WIDE2-1</code>, <code>WIDE2-2</code><br>VHF to LoRa: <code>LORA</code></td>
+<td>VHF: <code>MB7UVX</code>, <code>WIDE1-1</code>, <code>WIDE2-1</code>, <code>WIDE2-2</code><br>LoRa: <code>MB7UVX-1</code></td>
+</tr>
+<tr>
+<th>Cross-Band</th>
+<td>VHF to LoRa: <code>LORA</code><br>LoRa to VHF: <code>WIDE1-1</code></td>
 </tr>
 <tr>
 <th>Gateway</th>
@@ -103,21 +107,37 @@ gate packets:</p>
 mycall MB7UVX
 
 port vhf0 {
-	...
-	digipeat
-	digipeat wide max-hops 2
-	gate from aprsis
+        ...
+        # By callsign.
+        digipeat
+        # From VHF, WIDE1-1, WIDE2-1, or WIDE2-2
+        digipeat wide max-hops 2
+        # From LoRa, WIDE1-1 only.
+        digipeat wide from lora0
+
+        # Messages for stations heard on this port
+        gate from aprsis
+        gate from aprsis type weather source "GM0VGI-13" via "WIDE2-1"
 }
 
 port lora0 {
-	...
-	digipeat alias LORA from vhf0 preempt
-	gate from aprsis
+        callsign MB7UVX-1
+        ...
+
+        # By callsign.
+        digipeat
+        # From VHF, if LORA is anywhere in the path.
+        digipeat alias LORA from vhf0 preempt
+
+        # Messages for stations heard on this port
+        gate from aprsis
 }
 
 aprsis {
-	...
-	gate from { vhf0, lora0 }
+        ...
+        gate from { vhf0, lora0 }
+        filter "b/GM0VGI-13"
+        server euro.aprs2.net
 }
 </pre>
 
