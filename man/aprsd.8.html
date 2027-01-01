@@ -133,6 +133,14 @@
     from <code class="Ic">mycall</code>. All of them take the
     <code class="Ic">transmit via</code> path of the port, whichever way the
     query came.</p>
+<p class="Pp">Queries from programs that are connected to the
+    <code class="Ic">clients</code> block are answered too, every time. The
+    replies go to all of the clients and nowhere else, even if no
+    <code class="Ic">gate from</code> line asks for what
+    <code class="Ic">engine</code> sends, and do not change when anything is
+    next sent on a port. There, ?APRSO is for the objects that are sent on any
+    port or to APRS-IS, and the numbers in the reply to ?IGATE? are for all
+    ports together.</p>
 </section>
 <section class="Ss">
 <h3 class="Ss" id="Messages"><a class="permalink" href="#Messages">Messages</a></h3>

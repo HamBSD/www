@@ -311,7 +311,10 @@ hw.ucomnames=ucom0:usb0.0.00002.0,ucom1:usb0.0.00005.0</pre>
         minute is about half of the time on the channel. A slow LoRa channel may
         need fewer than 10. No more are sent than <code class="Ic">batch</code>
         and <code class="Ic">gap</code> allow, which by default is 16 a minute
-        for all packets, so a higher limit needs those changed too.</p>
+        for all packets, so a higher limit needs those changed too. Of packets
+        that arrive together, such as from a client, those that do not fit in
+        one batch and the <code class="Ic">queue</code> are dropped, so the
+        queue may have to be longer as well.</p>
   </dd>
   <dt id="digipeat"><a class="permalink" href="#digipeat"><code class="Ic">digipeat</code></a>
     [<var class="Ar">match ...</var>]</dt>
@@ -795,9 +798,11 @@ aprsis {
 <h3 class="Ss" id="Packets_from_clients"><a class="permalink" href="#Packets_from_clients">Packets
   from clients</a></h3>
 <p class="Pp">What a client sends goes to the other clients, and to this station
-    if it is a message for it. It goes no further without <code class="Ic">gate
-    from clients</code> in a port, to send it there, or in the
-    <code class="Ic">aprsis</code> block, to upload it:</p>
+    if it is a message for it or a query, which
+    <a class="Xr" href="aprsd.8.html" aria-label="aprsd,
+    section 8">aprsd(8)</a> answers. It goes no further without
+    <code class="Ic">gate from clients</code> in a port, to send it there, or in
+    the <code class="Ic">aprsis</code> block, to upload it:</p>
 <div class="Bd Pp Bd-indent Li">
 <pre>port vhf0 {
 	protocol kiss-tcp
