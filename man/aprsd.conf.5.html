@@ -256,9 +256,12 @@ hw.ucomnames=ucom0:usb0.0.00002.0,ucom1:usb0.0.00005.0</pre>
   <dd>How often to send each beacon and object on this port, from 5 minutes to
       24 hours. This is also the longest that a station that has just started to
       listen should wait to hear them all. They are spread evenly over this
-      time, in as few groups as <code class="Ic">batch</code> allows. It is an
-      error if there are more than <code class="Ic">batch</code> and
-      <code class="Ic">gap</code> leave time for.
+      time, in as few groups as <code class="Ic">batch</code> allows. Each is
+      sent up to a fifth sooner than this, at random, so that two stations that
+      send at the same time do not go on doing so. The busier the port is, the
+      less room there is for this. It is an error if there are more than
+      <code class="Ic">batch</code> and <code class="Ic">gap</code> leave time
+      for.
     <p class="Pp">With <code class="Ic">smartbeaconing</code>, a moving station
         sends its position more often than this: see
         <a class="Sx" href="#SmartBeaconing">SmartBeaconing</a>. An object may
@@ -654,9 +657,9 @@ aprsis {
   <dt id="net-time~2"><a class="permalink" href="#net-time~2"><code class="Ic">net-time</code></a>
     <var class="Ar">time</var></dt>
   <dd>How often to upload each of the station's beacons and objects, from 5
-      minutes to 24 hours. As on a port, the position is sent more often than
-      this with <code class="Ic">smartbeaconing</code>. The default is 10
-      minutes.</dd>
+      minutes to 24 hours. As on a port, each is sent up to a fifth sooner than
+      this, and the position more often still with
+      <code class="Ic">smartbeaconing</code>. The default is 10 minutes.</dd>
   <dt id="gate~3"><a class="permalink" href="#gate~3"><code class="Ic">gate
     from</code></a> <var class="Ar">port</var> | {<var class="Ar">port
     ...</var>} [<var class="Ar">match ...</var>] [<code class="Ic">delay</code>
