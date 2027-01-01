@@ -280,10 +280,12 @@ hw.ucomnames=ucom0:usb0.0.00002.0,ucom1:usb0.0.00005.0</pre>
     [<code class="Ic">via</code> <var class="Ar">path</var> |
     <code class="Ic">via none</code>]</dt>
   <dd>Send messages from APRS-IS on this port, for stations that are local to
-      it. They are sent through <var class="Ar">path</var>, which by default is
-      the <code class="Ic">transmit via</code> path of the port. An
+      it, or the other packets that the line asks for. They are sent through
+      <var class="Ar">path</var>, which by default is the
+      <code class="Ic">transmit via</code> path of the port. An
       <code class="Ic">aprsis</code> block with a passcode is required. See
-      <a class="Sx" href="#Gating_messages">Gating messages</a>.</dd>
+      <a class="Sx" href="#Gating_messages">Gating messages</a> and
+      <a class="Sx" href="#Gating_other_packets">Gating other packets</a>.</dd>
   <dt id="gate~2"><a class="permalink" href="#gate~2"><code class="Ic">gate from
     clients</code></a> [<var class="Ar">match ...</var>]
     [<code class="Ic">via</code> <var class="Ar">path</var> |
@@ -291,7 +293,7 @@ hw.ucomnames=ucom0:usb0.0.00002.0,ucom1:usb0.0.00005.0</pre>
   <dd>Send what programs such as Xastir send on this port: see
       <a class="Sx" href="#Packets_from_clients">Packets from clients</a>. One
       line may be from both, as <code class="Ic">gate from { aprsis</code>,
-      <code class="Ic">clients }</code>, if it is only for messages.</dd>
+      <code class="Ic">clients }</code>.</dd>
   <dt id="digipeat"><a class="permalink" href="#digipeat"><code class="Ic">digipeat</code></a>
     [<var class="Ar">match ...</var>]</dt>
   <dd>Digipeat packets that have the port's own <code class="Ic">callsign</code>
@@ -513,7 +515,8 @@ gate from aprsis via &quot;WIDE1-1&quot;</pre>
 </div>
 <p class="Pp">The path here is that which the message had on APRS-IS. This
     station's own messages and acknowledgements are sent with the path of the
-    port's first line that is from <code class="Ic">aprsis</code>.</p>
+    port's first line that is for messages from
+  <code class="Ic">aprsis</code>.</p>
 <p class="Pp">A station is local to a port if, within three times the port's
     <code class="Ic">net-time</code>, it was heard there through no more
     digipeaters than there are hops in the path for messages, and was not heard
@@ -530,11 +533,75 @@ gate from aprsis via &quot;WIDE1-1&quot;</pre>
     third-party packet, &#x201C;}SENDER&gt;DEST,TCPIP,MYCALL*:message&#x201D;.
     The sender's last position from APRS-IS is sent after it, at most every 30
     minutes on each port, so that stations on RF can see where the sender is. At
-    most 10 packets a minute are gated to each port, counting those from clients
-    and the acknowledgements of messages to this station, and none that was sent
-    there in the last 30 seconds.</p>
+    most 10 packets a minute are gated to each port, counting those of other
+    types, those from clients and the acknowledgements of messages to this
+    station, and none that was sent there in the last 30 seconds.</p>
 <p class="Pp">When a message for a station that has been heard on RF is not
     sent, the reason is logged.</p>
+</section>
+<section class="Ss">
+<h3 class="Ss" id="Gating_other_packets"><a class="permalink" href="#Gating_other_packets">Gating
+  other packets</a></h3>
+<p class="Pp">APRS-IS carries the traffic of every station, so
+    <code class="Ic">gate from aprsis</code> is for messages to local stations
+    only, unless the line has a <code class="Ic">type</code>,
+    <code class="Ic">name</code> or <code class="Ic">distance</code>:</p>
+<div class="Bd Pp Bd-indent Li">
+<pre>port vhf0 {
+	protocol kiss-tcp
+	connect 8001
+	transmit via &quot;WIDE1-1&quot;
+	gate from aprsis
+	gate from aprsis name &quot;GM3BSQ&quot; source GM3BSQ
+	gate from aprsis type weather distance under 30km via none
+	gate from aprsis addressee &quot;BLN*&quot; source GM3BSQ
+}
+
+aprsis {
+	passcode 12345
+	filter &quot;m/30 o/GM3BSQ g/BLN*&quot;
+}</pre>
+</div>
+<p class="Pp">The server sends only messages for stations here, and the
+    positions of their senders, unless the <code class="Ic">filter</code> in the
+    <code class="Ic">aprsis</code> block asks for more, so that has to cover
+    what these lines are for. Above,
+    &#x2018;<code class="Li">m/30</code>&#x2019; brings in the weather,
+    &#x2018;<code class="Li">o/GM3BSQ</code>&#x2019; the object wherever it is,
+    and &#x2018;<code class="Li">g/BLN*</code>&#x2019; bulletins from
+  everyone.</p>
+<p class="Pp">Bulletins and announcements are messages addressed to
+    &#x201C;BLN&#x201D; and an identifier. No station is local for them, so they
+    are gated only by a line with an <code class="Ic">addressee</code> that
+    matches them.</p>
+<p class="Pp">Anyone can send an object with any name, or a bulletin, so give
+    the <code class="Ic">source</code> as well.</p>
+<p class="Pp">A packet that one of these lines is for is sent when:</p>
+<p class="Pp"></p>
+<ul class="Bl-bullet Bl-compact">
+  <li>its sender has not been heard on the port within three times the port's
+      <code class="Ic">net-time</code>; for an object or item, what counts is
+      whether the object was heard there from that sender;</li>
+  <li>it has changed, or was last sent there more than the
+      <code class="Ic">net-time</code> ago;</li>
+  <li>its path has no NOGATE, RFONLY or TCPXX; and</li>
+  <li>it is not from <code class="Ic">mycall</code> or the callsign of a
+    port.</li>
+</ul>
+<p class="Pp">An object that carries the current time changes whenever it is
+    sent. A line that matches many packets can use up the 10 that a port sends
+    each minute, and messages are then lost too, so limit it with
+    <code class="Ic">source</code> or <code class="Ic">distance</code>.</p>
+<p class="Pp">A port that gates messages from APRS-IS also sends the replies to
+    queries that it heard, even if none of its lines is for positions, status or
+    objects. If a station that is local to the port sends ?APRSP, ?APRSS or
+    ?APRSO in a message to another, and that is uploaded, the next position or
+    status from that station within two minutes is sent there, or all of its
+    objects and items. Replies to other queries are messages. The server is
+    asked for what that station sends until the reply has come, on top of the
+    <code class="Ic">filter</code>. This is done for queries from clients too,
+    which see the reply if their own <code class="Ic">gate from</code> lines
+    pass it.</p>
 </section>
 <section class="Ss">
 <h3 class="Ss" id="APRS-IS"><a class="permalink" href="#APRS-IS">APRS-IS</a></h3>
@@ -568,13 +635,15 @@ gate from aprsis via &quot;WIDE1-1&quot;</pre>
       passcode the server ignores uploads; if so, this is logged at login.</dd>
   <dt id="filter"><a class="permalink" href="#filter"><code class="Ic">filter</code></a>
     <var class="Ar">filter</var></dt>
-  <dd>Ask the server for more than it sends to an IGate by itself. For example,
-      &quot;m/50&quot; adds what is within 50 km of the station's last position
-      on APRS-IS, for
+  <dd>Ask the server for more than it sends to an IGate by itself, for
       <a class="Xr" href="aprsctl.8.html" aria-label="aprsctl,
-      section 8">aprsctl(8)</a> to show. The filters are described in
+      section 8">aprsctl(8)</a> to show, for clients, or to be sent on a port.
+      For example, &quot;m/50&quot; adds what is within 50 km of the station's
+      last position on APRS-IS. The filters are described in
       <a class="Lk" href="http://www.aprs-is.net/javAPRSFilter.aspx">Server-side
-      Filter Commands</a>. Messages can be gated without one.</dd>
+      Filter Commands</a>. Messages can be gated without one, but see
+      <a class="Sx" href="#Gating_other_packets">Gating other packets</a> for
+      the rest.</dd>
   <dt id="no-upload"><a class="permalink" href="#no-upload"><code class="Ic">no-upload</code></a></dt>
   <dd>Log in without a passcode and only receive, so that nothing is uploaded,
       not even the station's own beacons. What is received depends on the
